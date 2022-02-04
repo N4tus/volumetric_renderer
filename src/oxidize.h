@@ -1,6 +1,7 @@
-
 #ifndef OXIDIZE_H
 #define OXIDIZE_H
+#include <variant>
+#include <cstdint>
 
 #define let const auto
 #define fn auto
@@ -16,5 +17,14 @@ using i16 = std::int16_t;
 using i32 = std::int32_t;
 using i64 = std::int64_t;
 using isize = std::intptr_t;
+
+template<typename R, typename E>
+using Result = std::variant<R, E>;
+
+template<typename T>
+using Option = std::optional<T>;
+
+template<class... Ts> struct overloaded : Ts... { using Ts::operator()...; };
+template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
 
 #endif //OXIDIZE_H

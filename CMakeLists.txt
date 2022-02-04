@@ -19,7 +19,7 @@ add_executable(vis_project
         src/main.cpp
         src/oxidize.h
         src/ui/MainApp.cpp src/ui/MainApp.h src/ui/MainApp.ui
-        src/fs/dat.cpp src/fs/dat.h)
+        src/volume/dat_reader.cpp src/volume/dat_reader.h src/volume/volume.h src/volume/volume.cpp src/volume/VolumeTexture.cpp src/volume/VolumeTexture.h)
 target_link_libraries(vis_project
         Qt::Core
         Qt::Gui

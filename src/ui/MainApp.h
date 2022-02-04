@@ -21,6 +21,9 @@ public:
 
     ~MainApp() override;
 
+public slots:
+    fn load_dat() -> void;
+
 private:
     Ui::MainApp *ui;
 };
