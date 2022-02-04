@@ -15,12 +15,12 @@ find_package(Qt6 COMPONENTS
         OpenGLWidgets
         REQUIRED)
 
-add_executable(qttest
+add_executable(vis_project
         src/main.cpp
         src/oxidize.h
         src/ui/MainApp.cpp src/ui/MainApp.h src/ui/MainApp.ui
-        )
-target_link_libraries(qttest
+        src/fs/dat.cpp src/fs/dat.h)
+target_link_libraries(vis_project
         Qt::Core
         Qt::Gui
         Qt::Widgets
