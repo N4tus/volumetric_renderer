@@ -1,0 +1,29 @@
+//
+// Created by janek on 04.02.22.
+//
+
+#ifndef VIS_PROJECT_MAINAPP_H
+#define VIS_PROJECT_MAINAPP_H
+
+#include <QMainWindow>
+#include "../oxidize.h"
+
+
+QT_BEGIN_NAMESPACE
+namespace Ui { class MainApp; }
+QT_END_NAMESPACE
+
+class MainApp : public QMainWindow {
+Q_OBJECT
+
+public:
+    explicit MainApp(QWidget *parent = nullptr);
+
+    ~MainApp() override;
+
+private:
+    Ui::MainApp *ui;
+};
+
+
+#endif //VIS_PROJECT_MAINAPP_H
