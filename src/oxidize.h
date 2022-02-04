@@ -1,6 +1,6 @@
 
-#ifndef QTTEST_OXIDIZE_H
-#define QTTEST_OXIDIZE_H
+#ifndef OXIDIZE_H
+#define OXIDIZE_H
 
 #define let const auto
 #define fn auto
@@ -17,4 +17,4 @@ using i32 = std::int32_t;
 using i64 = std::int64_t;
 using isize = std::intptr_t;
 
-#endif //QTTEST_OXIDIZE_H
+#endif //OXIDIZE_H
