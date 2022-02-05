@@ -22,8 +22,8 @@ public:
 
     template<usize V, usize I>
     GeometryBuffer(QVector3D (&vert)[V], u16 (&indi)[I]) :
-            vertex_buffer{new QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}},
-            index_buffer{new QOpenGLBuffer{QOpenGLBuffer::IndexBuffer}},
+            vertex_buffer{std::move(std::make_unique<QOpenGLBuffer>(QOpenGLBuffer::VertexBuffer))},
+            index_buffer{std::move(std::make_unique<QOpenGLBuffer>(QOpenGLBuffer::IndexBuffer))},
             vertices{vert},
             indices{indi},
             vertices_count{V},
@@ -32,14 +32,13 @@ public:
         qDebug() << "vertex count:" << V << "index count:" << I;
     }
 
-    GeometryBuffer(GeometryBuffer&& buffer) noexcept;
-    GeometryBuffer& operator=(GeometryBuffer&& buffer) noexcept;
-    ~GeometryBuffer();
+    GeometryBuffer(GeometryBuffer&& buffer) noexcept = default;
+    GeometryBuffer& operator=(GeometryBuffer&& buffer) noexcept = default;
 
-    fn bind() const -> void;
-    fn unbind() const -> void;
+    fn bind() -> void;
+    fn unbind() -> void;
     fn draw() const -> void;
-    fn create() const -> void;
+    fn create() -> void;
 
 private:
     // static
@@ -47,8 +46,8 @@ private:
     u16* indices;
 
     // allocated
-    QOpenGLBuffer* vertex_buffer;
-    QOpenGLBuffer* index_buffer;
+    std::unique_ptr<QOpenGLBuffer> vertex_buffer;
+    std::unique_ptr<QOpenGLBuffer> index_buffer;
 
     //normal
     usize vertices_count;

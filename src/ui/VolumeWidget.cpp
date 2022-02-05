@@ -12,10 +12,10 @@ fn gen_model_view_mat() -> QMatrix4x4 {
     return mat;
 }
 
-VolumeWidget::VolumeWidget(GeometryBuffer&& cube_buffer, QWidget *parent, Qt::WindowFlags f) :
+VolumeWidget::VolumeWidget(GeometryBuffer&& cube_buffer, std::shared_ptr<VolumeTexture> volTex, QWidget *parent, Qt::WindowFlags f) :
     QOpenGLWidget{parent, f},
     cube_buffer{std::move(cube_buffer)},
-    vol_tex{std::nullopt},
+    vol_tex{std::move(volTex)},
     cube_program{},
     projection_matrix{},
     model_view_matrix{gen_model_view_mat()},
@@ -24,6 +24,8 @@ VolumeWidget::VolumeWidget(GeometryBuffer&& cube_buffer, QWidget *parent, Qt::Wi
     previous_x{0},
     previous_y{0}
 {
+    //TODO: QOpenGLWidget::update is a slot but I cannot bind it.
+    connect(&*vol_tex, &VolumeTexture::request_update, this, &VolumeWidget::update2);
 }
 
 fn VolumeWidget::initializeGL() -> void {
@@ -59,7 +61,7 @@ fn VolumeWidget::paintGL() -> void {
     glClearColor(1.0f,1.0f,1.0f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    if (vol_tex.has_value()) {
+    if (vol_tex->hasTexture()) {
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
 
@@ -71,7 +73,7 @@ fn VolumeWidget::paintGL() -> void {
 
         glActiveTexture(GL_TEXTURE0);
         cube_program.setUniformValue("volumeTexture", 0);
-        vol_tex.value().bind();
+        vol_tex->bind();
 
         cube_buffer.bind();
 
@@ -82,7 +84,7 @@ fn VolumeWidget::paintGL() -> void {
         cube_buffer.draw();
 
         glActiveTexture(GL_TEXTURE0);
-        vol_tex.value().unbind();
+        vol_tex->unbind();
 
         cube_program.release();
     }
@@ -143,12 +145,6 @@ fn VolumeWidget::arcballVector(f32 x, f32 y) const -> QVector3D {
     return p;
 }
 
-fn VolumeWidget::setVolume(Volume &&volume) -> void {
-    qDebug() << "width:" << volume.width << "height:" << volume.height << "depth:" << volume.depth;
-    if (vol_tex.has_value()) {
-        vol_tex.value().override_volume(std::move(volume));
-    } else {
-        vol_tex.emplace(std::move(volume));
-    }
+fn VolumeWidget::update2() -> void {
     update();
 }

@@ -8,6 +8,7 @@
 #include <QMainWindow>
 #include "VolumeWidget.h"
 
+#include "../util/MoveCell.h"
 #include "../oxidize.h"
 
 QT_BEGIN_NAMESPACE
@@ -24,6 +25,9 @@ public:
 
 public slots:
     fn load_dat() -> void;
+
+signals:
+    fn dat_loaded(MoveCell<Volume> volume) -> void;
 
 private:
     VolumeWidget vol_wid;

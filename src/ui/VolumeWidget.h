@@ -17,9 +17,15 @@
 class VolumeWidget : public QOpenGLWidget, protected  QOpenGLExtraFunctions {
     Q_OBJECT
 public:
-    explicit VolumeWidget(GeometryBuffer&& cube_buffer, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
+    VolumeWidget(GeometryBuffer&& cube_buffer, std::shared_ptr<VolumeTexture> volTex, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
     ~VolumeWidget() override = default;
-    fn setVolume(Volume&& volume) -> void;
+
+    inline fn volumeTexture() -> std::shared_ptr<VolumeTexture> {
+        return this->vol_tex;
+    }
+
+public slots:
+    fn update2() -> void;
 
 protected:
     fn initializeGL() -> void override;
@@ -29,10 +35,10 @@ protected:
     fn mouseMoveEvent(QMouseEvent* event) -> void override;
 
 private:
-    fn arcballVector(f32 x, f32 y) const -> QVector3D;
+    [[nodiscard]] fn arcballVector(f32 x, f32 y) const -> QVector3D;
 
     GeometryBuffer cube_buffer;
-    Option<VolumeTexture> vol_tex;
+    std::shared_ptr<VolumeTexture> vol_tex;
     QOpenGLShaderProgram cube_program;
     QMatrix4x4 projection_matrix;
     QMatrix4x4 model_view_matrix;

@@ -10,10 +10,10 @@
 #include "../oxidize.h"
 
 struct Volume {
-    NO_COPY(Volume);
-
-    Volume(Volume&& volume) = default;
     Volume(QList<u16>&& data, u16 width, u16 height, u16 depth);
+
+    NO_COPY(Volume);
+    Volume(Volume&& volume) = default;
     Volume& operator=(Volume&& volume) = default;
 
     u16 width{0}, height{0}, depth{0};

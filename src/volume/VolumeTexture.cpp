@@ -2,33 +2,19 @@
 // Created by janek on 04.02.22.
 //
 
+#include <QDebug>
 #include "VolumeTexture.h"
 
-VolumeTexture::VolumeTexture(QObject* parent, Volume&& volume) :
-        QObject{parent},
-        volume{std::move(volume)},
-        tex{QOpenGLTexture::Target3D},
-        flags{Flags::Dirty}
-{
-}
-
-VolumeTexture::VolumeTexture(Volume&& volume) :
-        QObject{nullptr},
-        volume{std::move(volume)},
-        tex{QOpenGLTexture::Target3D},
-        flags{Flags::Dirty}
-{
-}
-
-VolumeTexture::VolumeTexture(QObject* parent) :
-        QObject{parent},
-        volume{std::nullopt},
-        tex{QOpenGLTexture::Target3D},
-        flags{Flags::Dirty}
+VolumeTexture::VolumeTexture() :
+    volume{std::nullopt},
+    tex{QOpenGLTexture::Target3D},
+    flags{Flags::Dirty}
 {
 }
 
 fn VolumeTexture::bind() -> void {
+    using Flags = VolumeTexture::Flags;
+
     if (flags & Flags::Initialized) {
         initializeOpenGLFunctions();
         flags &= ~Flags::Initialized;
@@ -65,7 +51,18 @@ fn VolumeTexture::unbind() -> void {
     }
 }
 
-fn VolumeTexture::override_volume(Volume&& vol) -> void {
-    volume = std::move(vol);
-    flags |= Flags::Dirty;
+fn VolumeTexture::override_volume(MoveCell<Volume> vol) -> void {
+    auto takenVolume{ vol.take() };
+    if (takenVolume.has_value()) {
+        volume = std::move(takenVolume.value());
+        flags |= VolumeTexture::Flags::Dirty;
+        emit request_update();
+    } else {
+        qCritical() << "Volume was empty";
+    }
 }
+
+fn VolumeTexture::hasTexture() const -> bool {
+    return volume.has_value();
+}
+

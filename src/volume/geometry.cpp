@@ -51,41 +51,12 @@ constinit u16 CUBE_INDEX_DATA[36] {
         6, 7, 3
 };
 
-GeometryBuffer::GeometryBuffer(GeometryBuffer&& buffer) noexcept :
-    index_buffer{buffer.index_buffer},
-    vertex_buffer{buffer.vertex_buffer},
-    vertices{buffer.vertices},
-    indices{buffer.indices},
-    vertices_count{buffer.vertices_count},
-    indices_count{buffer.indices_count}
-{
-    buffer.index_buffer = nullptr;
-    buffer.vertex_buffer = nullptr;
-}
-
-GeometryBuffer& GeometryBuffer::operator=(GeometryBuffer &&buffer) noexcept {
-    index_buffer = buffer.index_buffer;
-    vertex_buffer = buffer.vertex_buffer;
-    buffer.index_buffer = nullptr;
-    buffer.vertex_buffer = nullptr;
-    vertices = buffer.vertices;
-    indices = buffer.indices;
-    vertices_count = buffer.vertices_count;
-    indices_count = buffer.indices_count;
-    return *this;
-}
-
-GeometryBuffer::~GeometryBuffer() {
-    delete index_buffer;
-    delete vertex_buffer;
-}
-
-fn GeometryBuffer::bind() const -> void {
+fn GeometryBuffer::bind() -> void {
     vertex_buffer->bind();
     index_buffer->bind();
 }
 
-fn GeometryBuffer::unbind() const -> void {
+fn GeometryBuffer::unbind() -> void {
     vertex_buffer->release();
     index_buffer->release();
 }
@@ -94,7 +65,7 @@ fn GeometryBuffer::draw() const -> void {
     glDrawElements(GL_TRIANGLES, static_cast<i32>(indices_count), GL_UNSIGNED_SHORT, nullptr);
 }
 
-fn GeometryBuffer::create() const -> void {
+fn GeometryBuffer::create() -> void {
     index_buffer->create();
     index_buffer->bind();
     index_buffer->allocate(indices, static_cast<i32>(indices_count * sizeof(u16)));
