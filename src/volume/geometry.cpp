@@ -2,7 +2,7 @@
 // Created by janek on 04.02.22.
 //
 
-#include "Geometry.h"
+#include "geometry.h"
 
 constinit QVector3D QUAD_VERTEX_DATA[4] {
         QVector3D{-1.0f, -1.0f,  0.0f}, // bottom left corner
@@ -51,7 +51,7 @@ constinit u16 CUBE_INDEX_DATA[36] {
         6, 7, 3
 };
 
-Buffer::Buffer(Buffer&& buffer) noexcept :
+GeometryBuffer::GeometryBuffer(GeometryBuffer&& buffer) noexcept :
     index_buffer{buffer.index_buffer},
     vertex_buffer{buffer.vertex_buffer},
     vertices{buffer.vertices},
@@ -63,7 +63,7 @@ Buffer::Buffer(Buffer&& buffer) noexcept :
     buffer.vertex_buffer = nullptr;
 }
 
-Buffer& Buffer::operator=(Buffer &&buffer) noexcept {
+GeometryBuffer& GeometryBuffer::operator=(GeometryBuffer &&buffer) noexcept {
     index_buffer = buffer.index_buffer;
     vertex_buffer = buffer.vertex_buffer;
     buffer.index_buffer = nullptr;
@@ -75,26 +75,26 @@ Buffer& Buffer::operator=(Buffer &&buffer) noexcept {
     return *this;
 }
 
-Buffer::~Buffer() {
+GeometryBuffer::~GeometryBuffer() {
     delete index_buffer;
     delete vertex_buffer;
 }
 
-fn Buffer::bind() const -> void {
+fn GeometryBuffer::bind() const -> void {
     this->vertex_buffer->bind();
     this->index_buffer->bind();
 }
 
-fn Buffer::unbind() -> void {
+fn GeometryBuffer::unbind() -> void {
     this->vertex_buffer->release();
     this->index_buffer->release();
 }
 
-fn Buffer::draw() const -> void {
+fn GeometryBuffer::draw() const -> void {
     glDrawElements(GL_TRIANGLES, static_cast<i32>(indices_count), GL_UNSIGNED_SHORT, nullptr);
 }
 
-fn Buffer::create() -> void {
+fn GeometryBuffer::create() -> void {
     this->index_buffer->create();
     this->index_buffer->bind();
     this->index_buffer->allocate(this->indices, static_cast<i32>(this->indices_count * sizeof(u16)));

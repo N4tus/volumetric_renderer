@@ -6,7 +6,7 @@
 MainApp::MainApp(QWidget *parent) :
         QMainWindow{parent},
         ui{new Ui::MainApp},
-        vol_wid{Buffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA} }
+        vol_wid{GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA} }
 {
     ui->setupUi(this);
     connect(ui->actionQuit, &QAction::triggered, this, &QMainWindow::close);

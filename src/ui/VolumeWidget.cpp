@@ -12,7 +12,7 @@ fn gen_model_view_mat() -> QMatrix4x4 {
     return mat;
 }
 
-VolumeWidget::VolumeWidget(Buffer&& cube_buffer, QWidget *parent, Qt::WindowFlags f) :
+VolumeWidget::VolumeWidget(GeometryBuffer&& cube_buffer, QWidget *parent, Qt::WindowFlags f) :
     QOpenGLWidget{parent, f},
     cube_buffer{std::move(cube_buffer)},
     vol_tex{std::nullopt},

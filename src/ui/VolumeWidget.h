@@ -12,12 +12,12 @@
 
 #include "../oxidize.h"
 #include "../volume/VolumeTexture.h"
-#include "../volume/Geometry.h"
+#include "../volume/geometry.h"
 
 class VolumeWidget : public QOpenGLWidget, protected  QOpenGLExtraFunctions {
     Q_OBJECT
 public:
-    explicit VolumeWidget(Buffer&& cube_buffer, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
+    explicit VolumeWidget(GeometryBuffer&& cube_buffer, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
     ~VolumeWidget() override = default;
     fn setVolume(Volume&& volume) -> void;
 
@@ -31,7 +31,7 @@ protected:
 private:
     fn arcballVector(f32 x, f32 y) -> QVector3D;
 
-    Buffer cube_buffer;
+    GeometryBuffer cube_buffer;
     Option<VolumeTexture> vol_tex;
     QOpenGLShaderProgram cube_program;
     QMatrix4x4 projection_matrix;

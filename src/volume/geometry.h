@@ -16,12 +16,12 @@ extern constinit u16 QUAD_INDEX_DATA[6];
 extern constinit QVector3D CUBE_VERTEX_DATA[8];
 extern constinit u16 CUBE_INDEX_DATA[36];
 
-class Buffer {
+class GeometryBuffer {
 public:
-    NO_COPY(Buffer);
+    NO_COPY(GeometryBuffer);
 
     template<usize V, usize I>
-    Buffer(QVector3D (&vert)[V], u16 (&indi)[I]) :
+    GeometryBuffer(QVector3D (&vert)[V], u16 (&indi)[I]) :
             vertex_buffer{new QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}},
             index_buffer{new QOpenGLBuffer{QOpenGLBuffer::IndexBuffer}},
             vertices{vert},
@@ -32,9 +32,9 @@ public:
         qDebug() << "vertex count:" << V << "index count:" << I;
     }
 
-    Buffer(Buffer&& buffer) noexcept;
-    Buffer& operator=(Buffer&& buffer) noexcept;
-    ~Buffer();
+    GeometryBuffer(GeometryBuffer&& buffer) noexcept;
+    GeometryBuffer& operator=(GeometryBuffer&& buffer) noexcept;
+    ~GeometryBuffer();
 
     fn bind() const -> void;
     fn unbind() -> void;
