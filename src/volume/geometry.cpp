@@ -81,25 +81,25 @@ GeometryBuffer::~GeometryBuffer() {
 }
 
 fn GeometryBuffer::bind() const -> void {
-    this->vertex_buffer->bind();
-    this->index_buffer->bind();
+    vertex_buffer->bind();
+    index_buffer->bind();
 }
 
-fn GeometryBuffer::unbind() -> void {
-    this->vertex_buffer->release();
-    this->index_buffer->release();
+fn GeometryBuffer::unbind() const -> void {
+    vertex_buffer->release();
+    index_buffer->release();
 }
 
 fn GeometryBuffer::draw() const -> void {
     glDrawElements(GL_TRIANGLES, static_cast<i32>(indices_count), GL_UNSIGNED_SHORT, nullptr);
 }
 
-fn GeometryBuffer::create() -> void {
-    this->index_buffer->create();
-    this->index_buffer->bind();
-    this->index_buffer->allocate(this->indices, static_cast<i32>(this->indices_count * sizeof(u16)));
+fn GeometryBuffer::create() const -> void {
+    index_buffer->create();
+    index_buffer->bind();
+    index_buffer->allocate(indices, static_cast<i32>(indices_count * sizeof(u16)));
 
-    this->vertex_buffer->create();
-    this->vertex_buffer->bind();
-    this->vertex_buffer->allocate(this->vertices, static_cast<i32>(this->vertices_count * sizeof(QVector3D)));
+    vertex_buffer->create();
+    vertex_buffer->bind();
+    vertex_buffer->allocate(vertices, static_cast<i32>(vertices_count * sizeof(QVector3D)));
 }

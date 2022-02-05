@@ -29,43 +29,43 @@ VolumeTexture::VolumeTexture(QObject* parent) :
 }
 
 fn VolumeTexture::bind() -> void {
-    if (this->flags & Flags::Initialized) {
+    if (flags & Flags::Initialized) {
         initializeOpenGLFunctions();
-        this->flags &= ~Flags::Initialized;
+        flags &= ~Flags::Initialized;
     }
-    if (this->flags & Flags::Dirty) {
+    if (flags & Flags::Dirty) {
         if (tex.isCreated()) {
             tex.destroy();
         }
-        if (this->volume.has_value()) {
-            auto& vol{ this->volume.value() };
-            auto& t{ this->tex };
+        if (volume.has_value()) {
+            auto& vol{ volume.value() };
+            auto& t{ tex };
             t.setBorderColor(1.0f, 1.0f, 1.0f, 1.0f);
             t.setWrapMode(QOpenGLTexture::ClampToBorder);
             t.setFormat(QOpenGLTexture::R16F);
             t.setMinificationFilter(QOpenGLTexture::Linear);
             t.setMagnificationFilter(QOpenGLTexture::Linear);
             t.setAutoMipMapGenerationEnabled(false);
-            t.setSize(this->volume->width, this->volume->height, this->volume->depth);
+            t.setSize(volume->width, volume->height, volume->depth);
             t.allocateStorage();
 
             let data{ reinterpret_cast<const void*>(vol.data.data()) };
             t.setData(0, 0, 0, vol.width, vol.height, vol.depth, QOpenGLTexture::Red, QOpenGLTexture::UInt16, data);
-            this->flags &= ~Flags::Dirty;
+            flags &= ~Flags::Dirty;
         }
     }
-    if (this->tex.isCreated()) {
-        this->tex.bind();
+    if (tex.isCreated()) {
+        tex.bind();
     }
 }
 
 fn VolumeTexture::unbind() -> void {
-    if (this->tex.isCreated()){
-        this->tex.release();
+    if (tex.isCreated()){
+        tex.release();
     }
 }
 
 fn VolumeTexture::override_volume(Volume&& vol) -> void {
-    this->volume = std::move(vol);
-    this->flags |= Flags::Dirty;
+    volume = std::move(vol);
+    flags |= Flags::Dirty;
 }

@@ -37,9 +37,9 @@ public:
     ~GeometryBuffer();
 
     fn bind() const -> void;
-    fn unbind() -> void;
+    fn unbind() const -> void;
     fn draw() const -> void;
-    fn create() -> void;
+    fn create() const -> void;
 
 private:
     // static

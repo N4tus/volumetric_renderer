@@ -20,24 +20,25 @@ MainApp::~MainApp() {
 
 fn MainApp::load_dat() -> void {
     auto vol{ read_volume_dat_with_dialog(this) };
-    if (std::holds_alternative<Option<Volume>>(vol)) {
-        auto volume{ std::move(std::get<Option<Volume>>(vol)) };
-        if (volume.has_value()){
-            this->vol_wid.setVolume(std::move(volume.value()));
+    std::visit(overloaded{
+        [this](Option<Volume>& volume) {
+            if (volume.has_value()){
+                vol_wid.setVolume(std::move(volume.value()));
+            }
+        },
+        [](const ReadVolumeDatError& err) {
+            switch (err) {
+                case ReadVolumeDatError::FILE_NOT_FOUND:
+                    qWarning() << "File not found";
+                    break;
+                case ReadVolumeDatError::ERROR_READING_FILE:
+                    qWarning() << "error reading file";
+                    break;
+                case ReadVolumeDatError::FILE_TOO_BIG:
+                    qWarning() << "file too big";
+                    break;
+            }
         }
-    } else if (std::holds_alternative<ReadVolumeDatError>(vol)) {
-        let& err{ std::get<ReadVolumeDatError>(vol) };
-        switch (err) {
-            case ReadVolumeDatError::FILE_NOT_FOUND:
-                qWarning() << "File not found";
-                break;
-            case ReadVolumeDatError::ERROR_READING_FILE:
-                qWarning() << "error reading file";
-                break;
-            case ReadVolumeDatError::FILE_TOO_BIG:
-                qWarning() << "file too big";
-                break;
-        }
-    }
+    }, vol);
 }
 

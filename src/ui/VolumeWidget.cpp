@@ -29,7 +29,7 @@ VolumeWidget::VolumeWidget(GeometryBuffer&& cube_buffer, QWidget *parent, Qt::Wi
 fn VolumeWidget::initializeGL() -> void {
     initializeOpenGLFunctions();
 
-    this->cube_buffer.create();
+    cube_buffer.create();
 
     if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Vertex, ":/shaders/cube-vs.glsl")) {
         qDebug() << "Could not load vertex shader!";
@@ -59,7 +59,7 @@ fn VolumeWidget::paintGL() -> void {
     glClearColor(1.0f,1.0f,1.0f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    if (this->vol_tex.has_value()) {
+    if (vol_tex.has_value()) {
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
 
@@ -71,18 +71,18 @@ fn VolumeWidget::paintGL() -> void {
 
         glActiveTexture(GL_TEXTURE0);
         cube_program.setUniformValue("volumeTexture", 0);
-        this->vol_tex.value().bind();
+        vol_tex.value().bind();
 
-        this->cube_buffer.bind();
+        cube_buffer.bind();
 
         let location{ cube_program.attributeLocation("vertexPosition") };
         cube_program.enableAttributeArray(location);
         cube_program.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
 
-        this->cube_buffer.draw();
+        cube_buffer.draw();
 
         glActiveTexture(GL_TEXTURE0);
-        this->vol_tex.value().unbind();
+        vol_tex.value().unbind();
 
         cube_program.release();
     }
@@ -129,7 +129,7 @@ fn VolumeWidget::mouseMoveEvent(QMouseEvent* event) -> void {
 }
 
 
-fn VolumeWidget::arcballVector(f32 x, f32 y) -> QVector3D {
+fn VolumeWidget::arcballVector(f32 x, f32 y) const -> QVector3D {
     auto p{ QVector3D(2.0f*x / static_cast<f32>(width())-1.0f, -2.0f*y / static_cast<f32>(height())+1.0f, 0.0) };
 
     let length2{ p.x()*p.x() + p.y()*p.y() };
@@ -145,10 +145,10 @@ fn VolumeWidget::arcballVector(f32 x, f32 y) -> QVector3D {
 
 fn VolumeWidget::setVolume(Volume &&volume) -> void {
     qDebug() << "width:" << volume.width << "height:" << volume.height << "depth:" << volume.depth;
-    if (this->vol_tex.has_value()) {
-        this->vol_tex.value().override_volume(std::move(volume));
+    if (vol_tex.has_value()) {
+        vol_tex.value().override_volume(std::move(volume));
     } else {
-        this->vol_tex.emplace(std::move(volume));
+        vol_tex.emplace(std::move(volume));
     }
     update();
 }

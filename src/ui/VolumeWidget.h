@@ -29,7 +29,7 @@ protected:
     fn mouseMoveEvent(QMouseEvent* event) -> void override;
 
 private:
-    fn arcballVector(f32 x, f32 y) -> QVector3D;
+    fn arcballVector(f32 x, f32 y) const -> QVector3D;
 
     GeometryBuffer cube_buffer;
     Option<VolumeTexture> vol_tex;
