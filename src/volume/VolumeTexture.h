@@ -13,6 +13,8 @@
 
 
 class VolumeTexture : public QObject, protected QOpenGLExtraFunctions {
+    Q_OBJECT
+public:
     explicit VolumeTexture(QObject* parent, Volume&& volume);
     explicit VolumeTexture(Volume&& volume);
     explicit VolumeTexture(QObject* parent = nullptr);

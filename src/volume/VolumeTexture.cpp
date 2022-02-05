@@ -38,9 +38,9 @@ fn VolumeTexture::bind() -> void {
             tex.destroy();
         }
         if (this->volume.has_value()) {
-            let& vol{ this->volume.value() };
+            auto& vol{ this->volume.value() };
             auto& t{ this->tex };
-            t.setBorderColor(0, 0, 0, 0);
+            t.setBorderColor(1.0f, 1.0f, 1.0f, 1.0f);
             t.setWrapMode(QOpenGLTexture::ClampToBorder);
             t.setFormat(QOpenGLTexture::R16F);
             t.setMinificationFilter(QOpenGLTexture::Linear);

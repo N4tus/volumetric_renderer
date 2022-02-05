@@ -27,4 +27,10 @@ using Option = std::optional<T>;
 template<class... Ts> struct overloaded : Ts... { using Ts::operator()...; };
 template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
 
+#define NO_COPY(clazz) \
+    clazz(const clazz& o) = delete; \
+    clazz(clazz& o) = delete; \
+    clazz& operator=(const clazz& o) = delete; \
+    clazz& operator=(clazz& o) = delete
+
 #endif //OXIDIZE_H

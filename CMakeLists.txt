@@ -15,11 +15,14 @@ find_package(Qt6 COMPONENTS
         OpenGLWidgets
         REQUIRED)
 
+qt6_add_resources(resources_vis shaders.qrc)
+
 add_executable(vis_project
         src/main.cpp
         src/oxidize.h
-        src/ui/MainApp.cpp src/ui/MainApp.h src/ui/MainApp.ui
-        src/volume/dat_reader.cpp src/volume/dat_reader.h src/volume/volume.h src/volume/volume.cpp src/volume/VolumeTexture.cpp src/volume/VolumeTexture.h)
+        src/ui/MainApp.cpp src/ui/MainApp.h src/ui/MainApp.ui src/ui/VolumeWidget.cpp src/ui/VolumeWidget.h
+        src/volume/dat_reader.cpp src/volume/dat_reader.h src/volume/volume.h src/volume/volume.cpp src/volume/VolumeTexture.cpp src/volume/VolumeTexture.h src/volume/Geometry.cpp src/volume/Geometry.h
+        ${resources_vis})
 target_link_libraries(vis_project
         Qt::Core
         Qt::Gui

@@ -6,8 +6,9 @@
 #define VIS_PROJECT_MAINAPP_H
 
 #include <QMainWindow>
-#include "../oxidize.h"
+#include "VolumeWidget.h"
 
+#include "../oxidize.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainApp; }
@@ -25,6 +26,7 @@ public slots:
     fn load_dat() -> void;
 
 private:
+    VolumeWidget vol_wid;
     Ui::MainApp *ui;
 };
 
