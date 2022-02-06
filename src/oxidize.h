@@ -33,4 +33,7 @@ template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
     clazz& operator=(const clazz& o) = delete; \
     clazz& operator=(clazz& o) = delete
 
+/// never pass in a expression, only a variable
+#define CHECK(val) if ((val).index() == 1) { return std::get<1>(val); }
+
 #endif //OXIDIZE_H
