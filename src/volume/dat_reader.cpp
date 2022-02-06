@@ -50,9 +50,11 @@ fn read_volume_dat_with_dialog(QWidget* parent) -> Result<Option<Volume>, ReadVo
         return std::nullopt;
     }
     auto res{ read_volume_dat(std::filesystem::path{fileName.toStdString()}) };
-    if (std::holds_alternative<ReadVolumeDatError>(res)) {
-        return std::get<ReadVolumeDatError>(res);
-    } else {
-        return std::make_optional(std::move(std::get<Volume>(res)));
-    }
+
+    return std::visit<Result<Option<Volume>, ReadVolumeDatError>>(overloaded{
+        [](Volume& vol){
+            return std::make_optional(std::move(vol));
+        },
+        std::identity{},
+    }, res);
 }
