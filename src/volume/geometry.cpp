@@ -61,11 +61,12 @@ fn GeometryBuffer::unbind() -> void {
     index_buffer->release();
 }
 
-fn GeometryBuffer::draw() const -> void {
+fn GeometryBuffer::draw() -> void {
     glDrawElements(GL_TRIANGLES, static_cast<i32>(indices_count), GL_UNSIGNED_SHORT, nullptr);
 }
 
 fn GeometryBuffer::create() -> void {
+    initializeOpenGLFunctions();
     index_buffer->create();
     index_buffer->bind();
     index_buffer->allocate(indices, static_cast<i32>(indices_count * sizeof(u16)));

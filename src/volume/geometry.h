@@ -6,6 +6,7 @@
 #define VIS_PROJECT_GEOMETRY_H
 
 #include <QOpenGLBuffer>
+#include <QOpenGLExtraFunctions>
 #include <QVector3D>
 #include <QDebug>
 
@@ -16,7 +17,7 @@ extern constinit u16 QUAD_INDEX_DATA[6];
 extern constinit QVector3D CUBE_VERTEX_DATA[8];
 extern constinit u16 CUBE_INDEX_DATA[36];
 
-class GeometryBuffer {
+class GeometryBuffer : protected QOpenGLExtraFunctions {
 public:
     NO_COPY(GeometryBuffer);
 
@@ -37,7 +38,7 @@ public:
 
     fn bind() -> void;
     fn unbind() -> void;
-    fn draw() const -> void;
+    fn draw() -> void;
     fn create() -> void;
 
 private:

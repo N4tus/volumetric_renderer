@@ -12,6 +12,11 @@ int main(int argc, char *argv[]) {
     f.setProfile(QSurfaceFormat::CompatibilityProfile);
     f.setOption(QSurfaceFormat::DeprecatedFunctions, true);
     QSurfaceFormat::setDefaultFormat(f);
+
+    QHash<usize, QString> map{};
+    map.insert(3, "333");
+    map.insert(5, "55555");
+
     MainApp app{};
     app.show();
     return QApplication::exec();
