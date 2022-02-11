@@ -14,7 +14,7 @@
 #include "../volume/VolumeTexture.h"
 #include "../volume/geometry.h"
 
-class VolumeWidget : public QOpenGLWidget, protected  QOpenGLExtraFunctions {
+class VolumeWidget : public QOpenGLWidget, protected QOpenGLExtraFunctions {
     Q_OBJECT
 public:
     VolumeWidget(GeometryBuffer&& cube_buffer, std::shared_ptr<VolumeTexture> volTex, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});

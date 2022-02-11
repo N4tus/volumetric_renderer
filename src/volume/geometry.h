@@ -33,8 +33,8 @@ public:
         qDebug() << "vertex count:" << V << "index count:" << I;
     }
 
-    GeometryBuffer(GeometryBuffer&& buffer) noexcept = default;
-    GeometryBuffer& operator=(GeometryBuffer&& buffer) noexcept = default;
+    GeometryBuffer(GeometryBuffer&& buffer) = default;
+    GeometryBuffer& operator=(GeometryBuffer&& buffer) = default;
 
     fn bind() -> void;
     fn unbind() -> void;
