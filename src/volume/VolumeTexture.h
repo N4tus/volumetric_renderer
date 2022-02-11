@@ -39,7 +39,7 @@ private:
         Dirty = 1 << 0,
         Initialized = 1 << 1,
     };
-    std::optional<Volume> volume;
+    Option<Volume> volume;
     QOpenGLTexture tex;
     u8 flags;
 };
