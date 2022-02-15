@@ -24,6 +24,8 @@ using Result = std::variant<R, E>;
 template<typename T>
 using Option = std::optional<T>;
 
+inline constexpr std::nullopt_t None { std::nullopt_t::_Construct::_Token };
+
 template<class... Ts> struct overloaded : Ts... { using Ts::operator()...; };
 template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
 

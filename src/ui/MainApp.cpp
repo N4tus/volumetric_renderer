@@ -5,13 +5,14 @@
 MainApp::MainApp(QWidget *parent) :
         QMainWindow{parent},
         ui{new Ui::MainApp},
+        view_area{},
         vol_wid{GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA}, std::move(std::make_shared<VolumeTexture>()) }
 {
     ui->setupUi(this);
     connect(ui->actionQuit, &QAction::triggered, this, &QMainWindow::close);
     connect(ui->actionLoadDat, &QAction::triggered, this, &MainApp::load_dat);
     connect(this, &MainApp::dat_loaded, &*vol_wid.volumeTexture(), &VolumeTexture::override_volume);
-    setCentralWidget(&vol_wid);
+    setCentralWidget(&view_area);
 }
 
 MainApp::~MainApp() {

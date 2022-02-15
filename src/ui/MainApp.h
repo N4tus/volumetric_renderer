@@ -7,6 +7,7 @@
 
 #include <QMainWindow>
 #include "VolumeWidget.h"
+#include "ViewArea.h"
 
 #include "../util/MoveCell.h"
 #include "../oxidize.h"
@@ -31,6 +32,7 @@ signals:
 
 private:
     VolumeWidget vol_wid;
+    ViewArea view_area;
     Ui::MainApp *ui;
 };
 
