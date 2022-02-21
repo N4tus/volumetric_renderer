@@ -5,13 +5,17 @@
 MainApp::MainApp(QWidget *parent) :
         QMainWindow{parent},
         ui{new Ui::MainApp},
-        view_area{},
-        vol_wid{GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA}, std::move(std::make_shared<VolumeTexture>()) }
+        view_area{}
 {
     ui->setupUi(this);
+#ifdef QT_DEBUG
+    let reloadAction{ new QAction{"Reload Shader"} };
+    ui->menuBar->addAction(reloadAction);
+    connect(reloadAction, &QAction::triggered, &view_area, &ViewArea::reloadShader);
+#endif
     connect(ui->actionQuit, &QAction::triggered, this, &QMainWindow::close);
     connect(ui->actionLoadDat, &QAction::triggered, this, &MainApp::load_dat);
-    connect(this, &MainApp::dat_loaded, &*vol_wid.volumeTexture(), &VolumeTexture::override_volume);
+    connect(this, &MainApp::dat_loaded, &*view_area.volumeTexture(), &VolumeTexture::overrideVolume);
     setCentralWidget(&view_area);
 }
 
@@ -23,8 +27,8 @@ fn MainApp::load_dat() -> void {
     auto vol{ read_volume_dat_with_dialog(this) };
     std::visit(overloaded{
         [this](Option<Volume>& volume) {
-            if (volume.has_value()){
-                emit dat_loaded(MoveCell{std::move(volume.value())});
+            if (volume){
+                emit dat_loaded(MoveCell{std::move(*volume)});
             }
         },
         [](const ReadVolumeDatError& err) {
@@ -41,5 +45,9 @@ fn MainApp::load_dat() -> void {
             }
         }
     }, vol);
+}
+
+fn MainApp::closeEvent(QCloseEvent* event) -> void {
+    view_area.volumeTexture()->deleteTexture();
 }
 

@@ -2,7 +2,7 @@
 // Created by janek on 04.02.22.
 //
 
-#include "geometry.h"
+#include "GeometryBuffer.h"
 
 constinit QVector3D QUAD_VERTEX_DATA[4] {
         QVector3D{-1.0f, -1.0f,  0.0f}, // bottom left corner

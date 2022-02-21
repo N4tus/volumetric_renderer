@@ -8,23 +8,22 @@
 VolumeTexture::VolumeTexture() :
     volume{std::nullopt},
     tex{QOpenGLTexture::Target3D},
-    flags{Flags::Dirty}
+    flags{Flags::Initialize}
 {
 }
 
 fn VolumeTexture::bind() -> void {
     using Flags = VolumeTexture::Flags;
 
-    if (flags & Flags::Initialized) {
+    if (flags & Flags::Initialize) {
         initializeOpenGLFunctions();
-        flags &= ~Flags::Initialized;
+        flags &= ~Flags::Initialize;
     }
     if (flags & Flags::Dirty) {
         if (tex.isCreated()) {
             tex.destroy();
         }
-        if (volume.has_value()) {
-            auto& vol{ volume.value() };
+        if (volume) {
             auto& t{ tex };
             t.setBorderColor(1.0f, 1.0f, 1.0f, 1.0f);
             t.setWrapMode(QOpenGLTexture::ClampToBorder);
@@ -35,8 +34,18 @@ fn VolumeTexture::bind() -> void {
             t.setSize(volume->width, volume->height, volume->depth);
             t.allocateStorage();
 
-            let data{ reinterpret_cast<const void*>(vol.data.data()) };
-            t.setData(0, 0, 0, vol.width, vol.height, vol.depth, QOpenGLTexture::Red, QOpenGLTexture::UInt16, data);
+            let data{ reinterpret_cast<const void*>(volume->data.data()) };
+            t.setData(
+                    0,
+                  0,
+                  0,
+                volume->width,
+                volume->height,
+                volume->depth,
+                  QOpenGLTexture::Red,
+                  QOpenGLTexture::UInt16,
+                data
+            );
             flags &= ~Flags::Dirty;
         }
     }
@@ -51,12 +60,11 @@ fn VolumeTexture::unbind() -> void {
     }
 }
 
-fn VolumeTexture::override_volume(MoveCell<Volume> vol) -> void {
-    auto takenVolume{ vol.take() };
-    if (takenVolume.has_value()) {
-        volume = std::move(takenVolume.value());
+fn VolumeTexture::overrideVolume(MoveCell<Volume> pVol) -> void {
+    if (auto vol{ pVol.take() }) {
+        volume = std::move(vol.value());
         flags |= VolumeTexture::Flags::Dirty;
-        emit request_update();
+        emit requestUpdate();
     } else {
         qCritical() << "Volume was empty";
     }
@@ -64,5 +72,11 @@ fn VolumeTexture::override_volume(MoveCell<Volume> vol) -> void {
 
 fn VolumeTexture::hasTexture() const -> bool {
     return volume.has_value();
+}
+
+fn VolumeTexture::deleteTexture() -> void {
+    if (tex.isCreated()) {
+        tex.destroy();
+    }
 }
 

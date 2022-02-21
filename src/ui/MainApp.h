@@ -24,6 +24,8 @@ public:
 
     ~MainApp() override;
 
+    fn closeEvent(QCloseEvent* event) -> void override;
+
 public slots:
     fn load_dat() -> void;
 
@@ -31,7 +33,6 @@ signals:
     fn dat_loaded(MoveCell<Volume> volume) -> void;
 
 private:
-    VolumeWidget vol_wid;
     ViewArea view_area;
     Ui::MainApp *ui;
 };

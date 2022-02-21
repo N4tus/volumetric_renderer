@@ -29,15 +29,16 @@ public:
     fn unbind() -> void;
 
 signals:
-    fn request_update() -> void;
+    fn requestUpdate() -> void;
 
 public slots:
-    fn override_volume(MoveCell<Volume> vol) -> void;
+    fn overrideVolume(MoveCell<Volume> vol) -> void;
+    fn deleteTexture() -> void;
 
 private:
     enum Flags : u8 {
         Dirty = 1 << 0,
-        Initialized = 1 << 1,
+        Initialize = 1 << 1,
     };
     Option<Volume> volume;
     QOpenGLTexture tex;

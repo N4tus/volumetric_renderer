@@ -2,8 +2,8 @@
 // Created by janek on 04.02.22.
 //
 
-#ifndef VIS_PROJECT_GEOMETRY_H
-#define VIS_PROJECT_GEOMETRY_H
+#ifndef VIS_PROJECT_GEOMETRYBUFFER_H
+#define VIS_PROJECT_GEOMETRYBUFFER_H
 
 #include <QOpenGLBuffer>
 #include <QOpenGLExtraFunctions>
@@ -55,4 +55,4 @@ private:
     usize indices_count;
 };
 
-#endif //VIS_PROJECT_GEOMETRY_H
+#endif //VIS_PROJECT_GEOMETRYBUFFER_H

@@ -12,7 +12,7 @@
 
 #include "../oxidize.h"
 #include "../volume/VolumeTexture.h"
-#include "../volume/geometry.h"
+#include "../volume/DataRenderer.h"
 
 class VolumeWidget : public QOpenGLWidget, protected QOpenGLExtraFunctions {
     Q_OBJECT
@@ -20,30 +20,24 @@ public:
     VolumeWidget(GeometryBuffer&& cube_buffer, std::shared_ptr<VolumeTexture> volTex, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
     ~VolumeWidget() override = default;
 
-    inline fn volumeTexture() -> std::shared_ptr<VolumeTexture> {
-        return this->vol_tex;
-    }
-
 public slots:
-    fn update2() -> void;
+    fn reloadShader() -> void;
 
 protected:
     fn initializeGL() -> void override;
     fn resizeGL(int w, int h) -> void override;
     fn paintGL() -> void override;
     fn mousePressEvent(QMouseEvent* event) -> void override;
+    fn mouseReleaseEvent(QMouseEvent* event) -> void override;
     fn mouseMoveEvent(QMouseEvent* event) -> void override;
 
-private:
-    [[nodiscard]] fn arcballVector(f32 x, f32 y) const -> QVector3D;
+private slots:
+    fn update2() -> void;
 
-    GeometryBuffer cube_buffer;
+private:
+
+    DataRenderer data_renderer;
     std::shared_ptr<VolumeTexture> vol_tex;
-    QOpenGLShaderProgram cube_program;
-    QMatrix4x4 projection_matrix;
-    QMatrix4x4 model_view_matrix;
-    f32 current_x, current_y;
-    f32 previous_x, previous_y;
 };
 
 

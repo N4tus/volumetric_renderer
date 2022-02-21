@@ -1,6 +1,6 @@
 <RCC>
-    <qresource prefix="/shaders">
-        <file alias="cube-fs.glsl">shader_src/cube-fs.glsl</file>
-        <file alias="cube-vs.glsl">shader_src/cube-vs.glsl</file>
+    <qresource>
+        <file>shader_src/cube-fs.glsl</file>
+        <file>shader_src/cube-vs.glsl</file>
     </qresource>
 </RCC>

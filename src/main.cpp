@@ -1,6 +1,6 @@
 #include <QApplication>
-#include <QLabel>
 #include <QSurfaceFormat>
+#include <QDir>
 #include "ui/MainApp.h"
 
 int main(int argc, char *argv[]) {
@@ -12,6 +12,14 @@ int main(int argc, char *argv[]) {
     f.setProfile(QSurfaceFormat::CompatibilityProfile);
     f.setOption(QSurfaceFormat::DeprecatedFunctions, true);
     QSurfaceFormat::setDefaultFormat(f);
+
+#ifdef QT_DEBUG
+    QDir dir{ QGuiApplication::applicationDirPath() };
+    dir.cd("../shader_src");
+    QDir::setSearchPaths("shader", QStringList(dir.absolutePath()));
+#else
+    QDir::setSearchPaths("shader", {":/shader_src"});
+#endif
 
     MainApp app{};
     app.show();

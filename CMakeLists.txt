@@ -21,7 +21,7 @@ add_executable(vis_project
         src/main.cpp
         src/oxidize.h
         src/ui/MainApp.cpp src/ui/MainApp.h src/ui/MainApp.ui src/ui/VolumeWidget.cpp src/ui/VolumeWidget.h src/ui/InstanceSplitter.cpp src/ui/InstanceSplitter.h src/ui/ViewArea.cpp src/ui/ViewArea.h
-        src/volume/dat_reader.cpp src/volume/dat_reader.h src/volume/volume.h src/volume/volume.cpp src/volume/VolumeTexture.cpp src/volume/VolumeTexture.h src/volume/geometry.cpp src/volume/geometry.h
+        src/volume/dat_reader.cpp src/volume/dat_reader.h src/volume/volume.h src/volume/volume.cpp src/volume/VolumeTexture.cpp src/volume/VolumeTexture.h src/volume/GeometryBuffer.cpp src/volume/GeometryBuffer.h src/volume/DataRenderer.cpp src/volume/DataRenderer.h src/volume/renderer.cpp src/volume/renderer_types.h
         src/util/MoveCell.cpp src/util/MoveCell.h
         ${resources_vis})
 
