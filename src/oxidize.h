@@ -2,6 +2,7 @@
 #define OXIDIZE_H
 #include <variant>
 #include <cstdint>
+#include <tl/expected.hpp>
 
 #define let const auto
 #define fn auto
@@ -19,7 +20,7 @@ using i64 = std::int64_t;
 using isize = std::intptr_t;
 
 template<typename R, typename E>
-using Result = std::variant<R, E>;
+using Result = tl::expected<R, E>;
 
 template<typename T>
 using Option = std::optional<T>;
@@ -34,8 +35,5 @@ template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
     clazz(clazz& o) = delete; \
     clazz& operator=(const clazz& o) = delete; \
     clazz& operator=(clazz& o) = delete
-
-/// never pass in a expression, only a variable
-#define CHECK(val) if ((val).index() == 1) { return std::get<1>(val); }
 
 #endif //OXIDIZE_H

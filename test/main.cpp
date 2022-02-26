@@ -9,6 +9,7 @@
 
 #include "../src/oxidize.h"
 #include "example_tests.h"
+#include "UpdateDispatcherTest.h"
 
 #define ADD_TEST(testName, className,...) allTests.insert(#testName, [](){ return new className{ __VA_ARGS__ };})
 #define ADD_SIMPLE_TEST(className,...) ADD_TEST(className, className, __VA_ARGS__)
@@ -17,6 +18,7 @@ int main(int argc, char *argv[]) {
 
     QHash<QString, std::function<QObject*()>> allTests{};
     ADD_SIMPLE_TEST(SimpleTest);
+    ADD_SIMPLE_TEST(UpdateDispatcherTest);
     ADD_TEST(upper, ParameterTest, true);
     ADD_TEST(lower, ParameterTest, false);
 

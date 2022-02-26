@@ -13,15 +13,23 @@
 #include "../oxidize.h"
 #include "../volume/VolumeTexture.h"
 #include "../volume/DataRenderer.h"
+#include "../volume/UpdateDispatcher.h"
+#include "../volume/property_link.h"
+#include "../volume/SharedProperties.h"
 
 class VolumeWidget : public QOpenGLWidget, protected QOpenGLExtraFunctions {
     Q_OBJECT
 public:
-    VolumeWidget(GeometryBuffer&& cube_buffer, std::shared_ptr<VolumeTexture> volTex, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
+    VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
     ~VolumeWidget() override = default;
 
 public slots:
     fn reloadShader() -> void;
+    fn update2(PropertyLinkType link) -> void;
+
+    fn link(LinkToken token) -> void;
+    fn unlink(LinkToken token) -> void;
+    fn detachFromRenderer() -> void;
 
 protected:
     fn initializeGL() -> void override;
@@ -31,13 +39,17 @@ protected:
     fn mouseReleaseEvent(QMouseEvent* event) -> void override;
     fn mouseMoveEvent(QMouseEvent* event) -> void override;
 
-private slots:
-    fn update2() -> void;
+private:
+    fn getTokenByType(PropertyLinkType linkType) -> LinkToken;
 
 private:
 
-    DataRenderer data_renderer;
-    std::shared_ptr<VolumeTexture> vol_tex;
+    std::shared_ptr<UpdateDispatcher> dispatcher;
+    std::shared_ptr<SharedProperties> properties;
+    RendererIndex data_renderer;
+
+    static_assert(PROPERTY_LINK_COUNT == 1, "LinkTokens are missing");
+    LinkToken camera_token;
 };
 
 

@@ -5,7 +5,9 @@ This project uses CMake, C++20, and Qt6.2. You also need to set the environment 
 to the cmake folder of your Qt installation (for example on linux: `QT_CMAKE_PREFIX_PATH=~/Qt/6.2.2/gcc_64/lib/cmake`).  
 If you are using CLion, then set these in the cmake profiles under Settings -> Build, Execution, Deployment -> CMake for each profile.  
 
-The name of any *.ui file has to be exactly the same as the class-name, otherwise case-sensitive operating-systems cannot find them.
+The name of any *.ui file has to be exactly the same as the class-name, otherwise case-sensitive operating-systems cannot find them.  
+
+This project uses git-submodules, so cloning should be done with the `git clone https://git.app.uib.no/Janek.Greif/vis_project --recursive` command, or initialize the submodules with `git submodule update --init --recursive`
 
 ### gdb debugger
 This project comes with a pretty-printer extension for gdb to improve debugging of Qt-Classes. There is already a `.gdbinit` and `qt.py`

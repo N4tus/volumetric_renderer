@@ -8,11 +8,13 @@
 #include <QOpenGLExtraFunctions>
 #include <QOpenGLShaderProgram>
 #include <QMouseEvent>
+#include <QList>
 #include "VolumeTexture.h"
 
 #include "GeometryBuffer.h"
 #include "renderer_types.h"
 #include "../oxidize.h"
+#include "property_link.h"
 
 class VolumeWidget;
 
@@ -22,6 +24,8 @@ public:
     explicit DataRenderer(std::shared_ptr<VolumeTexture> volTex, GeometryBuffer&& cubeBuffer);
 
     fn init(VolumeWidget* volWid) -> void;
+    fn detachFromRenderer() -> void;
+    fn update() -> void;
 
     fn render() -> void;
     fn reinit(const Renderer& rend) -> void;
@@ -35,6 +39,12 @@ public:
 
     fn reloadShader() -> void;
     fn renderChange(Renderer r) -> void;
+
+    fn markForRedraw() -> void;
+
+    fn needsRedraw() -> bool;
+    fn link(LinkProperty property, bool firstLink) -> void;
+    fn unlink(PropertyLinkType linkType) -> void;
 
 private: // implemented in renderer.cpp
 
@@ -60,6 +70,13 @@ private: // implemented in renderer.cpp
     fn mouseSlice(QMouseEvent*, const SliceRenderer& r) -> bool;
     fn mouseContour(QMouseEvent*, const ContourRenderer& r) -> bool;
 
+#ifdef Q_TEST
+    fn initEmpty(const EmptyRenderer& r) -> void;
+    fn renderEmpty(const EmptyRenderer& r) -> void;
+    fn reinitEmpty(const EmptyRenderer& r) -> void;
+    fn mouseEmpty(QMouseEvent*, const EmptyRenderer& r) -> bool;
+#endif
+
 private:
     std::shared_ptr<VolumeTexture> vol_tex;
     Renderer renderer;
@@ -68,10 +85,18 @@ private:
     GeometryBuffer cube_buffer;
     QOpenGLShaderProgram cube_program;
     QMatrix4x4 projection_matrix;
-    QMatrix4x4 model_view_matrix;
     f32 current_x, current_y;
     f32 previous_x, previous_y;
     i32 width{}, height{};
+    bool initialized;
+    bool needs_redraw;
+
+    CameraPosition camera_position;
+
+#ifdef Q_TEST
+public:
+    usize render_update_count{ 0 };
+#endif
 };
 
 

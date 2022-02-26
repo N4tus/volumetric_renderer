@@ -11,6 +11,12 @@ struct XRayRenderer {};
 struct SliceRenderer {};
 struct ContourRenderer {};
 
+#ifdef Q_TEST
+struct EmptyRenderer {};
+using Renderer = std::variant<VolumeRenderer, XRayRenderer, SliceRenderer, ContourRenderer, EmptyRenderer>;
+#else
 using Renderer = std::variant<VolumeRenderer, XRayRenderer, SliceRenderer, ContourRenderer>;
+#endif
+
 
 #endif //VIS_PROJECT_RENDERER_TYPES_H

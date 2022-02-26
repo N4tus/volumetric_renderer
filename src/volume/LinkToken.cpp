@@ -1,0 +1,27 @@
+//
+// Created by janek on 25.02.22.
+//
+
+#include "LinkToken.h"
+#include "property_link_count.h"
+
+LinkToken::LinkToken(PropertyLinkType type, u8 id, u8 generation) : type{type}, id{id}, generation{generation} {}
+
+LinkToken::LinkToken() : type{PropertyLinkType::CAMERA_POS}, id{255}, generation{0} {
+
+}
+
+constexpr LinkToken::operator bool() const noexcept {
+    return id <= PROPERTY_LINK_COUNT;
+}
+
+std::ostream &operator<<(std::ostream& out, const LinkToken& token) {
+    out << "LinkToken(";
+    static_assert(PROPERTY_LINK_COUNT == 1, "include other properties");
+    switch(token.type) {
+        case PropertyLinkType::CAMERA_POS:
+            out << "CAMERA_POS";
+            break;
+    }
+    return out << ", " << std::to_string(token.id) << "," << std::to_string(token.generation) << ")";
+}

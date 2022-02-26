@@ -18,13 +18,24 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, GeometryBuffer
         cube_buffer{std::move(cubeBuffer)},
         cube_program{},
         projection_matrix{},
-        model_view_matrix{gen_model_view_mat()},
         current_x{0},
         current_y{0},
         previous_x{0},
         previous_y{0},
+        initialized{ false },
+        needs_redraw{ false },
+        camera_position{},
+#ifdef Q_TEST
+        renderer{ EmptyRenderer{} }
+#else
         renderer{ VolumeRenderer{} }
+#endif
 {
+    QObject::connect(&*vol_tex, &VolumeTexture::requestUpdate, [this](){
+        if (initialized) {
+            vol_wid->update();
+        }
+    });
 }
 
 fn DataRenderer::reloadShader() -> void {
@@ -46,24 +57,43 @@ fn DataRenderer::reloadShader() -> void {
 
 
 fn DataRenderer::init(VolumeWidget* volWid) -> void {
+    if (!initialized && volWid != nullptr) {
+        // don't initialize, if there is no VolumeWidget given
+        initializeOpenGLFunctions();
+
+        cube_buffer.create();
+
+        if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Vertex, "shader:cube-vs.glsl")) {
+            qDebug() << "Could not load vertex shader!";
+        }
+
+        if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Fragment, "shader:cube-fs.glsl")) {
+            qDebug() << "Could not load fragment shader!";
+        }
+
+        if (!cube_program.link()) {
+            qDebug() << "Could not link shader program!";
+        }
+
+        initialized = true;
+    }
+
     vol_wid = volWid;
-    initializeOpenGLFunctions();
-
-    cube_buffer.create();
-
-    if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Vertex, "shader:cube-vs.glsl")) {
-        qDebug() << "Could not load vertex shader!";
-    }
-
-    if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Fragment, "shader:cube-fs.glsl")) {
-        qDebug() << "Could not load fragment shader!";
-    }
-
-    if (!cube_program.link()) {
-        qDebug() << "Could not link shader program!";
-    }
-
     initRenderer();
+}
+
+fn DataRenderer::detachFromRenderer() -> void {
+    vol_wid = nullptr;
+}
+
+fn DataRenderer::update() -> void {
+#ifdef Q_TEST
+    render();
+#else
+    if (vol_wid) {
+        vol_wid->update();
+    }
+#endif
 }
 
 fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
@@ -78,6 +108,9 @@ fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
             [this, event](const XRayRenderer& r){return mouseXRay(event, r);},
             [this, event](const SliceRenderer& r){return mouseSlice(event, r);},
             [this, event](const ContourRenderer& r){return mouseContour(event, r);},
+#ifdef Q_TEST
+            [this, event](const EmptyRenderer& r){return mouseEmpty(event, r);},
+#endif
         }, renderer)
     };
 
@@ -85,7 +118,7 @@ fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
     previous_y = current_y;
 
     if (update){
-        vol_wid->update();
+        vol_wid->update2(PropertyLinkType::CAMERA_POS);
     }
 }
 
@@ -108,7 +141,11 @@ fn DataRenderer::render() -> void {
         [this](const XRayRenderer& r){renderXRay(r);},
         [this](const SliceRenderer& r){renderSlice(r);},
         [this](const ContourRenderer& r){renderContour(r);},
+#ifdef Q_TEST
+        [this](const EmptyRenderer& r){return renderEmpty(r);},
+#endif
     }, renderer);
+    needs_redraw = false;
 }
 
 fn DataRenderer::reinit(const Renderer& rend) -> void {
@@ -117,6 +154,9 @@ fn DataRenderer::reinit(const Renderer& rend) -> void {
         [this](const XRayRenderer& r){reinitXRay(r);},
         [this](const SliceRenderer& r){reinitSlice(r);},
         [this](const ContourRenderer& r){reinitContour(r);},
+#ifdef Q_TEST
+        [this](const EmptyRenderer& r){return reinitEmpty(r);},
+#endif
     }, rend);
 }
 
@@ -126,6 +166,9 @@ fn DataRenderer::initRenderer() -> void {
         [this](const XRayRenderer& r){initXRay(r);},
         [this](const SliceRenderer& r){initSlice(r);},
         [this](const ContourRenderer& r){initContour(r);},
+#ifdef Q_TEST
+        [this](const EmptyRenderer& r){return initEmpty(r);},
+#endif
     }, renderer);
 }
 
@@ -147,3 +190,35 @@ fn DataRenderer::resize(i32 w, i32 h) -> void {
     projection_matrix.perspective(fov, aspectRatio, nearPlane, farPlane);
 }
 
+fn DataRenderer::markForRedraw() -> void {
+    needs_redraw = true;
+}
+
+fn DataRenderer::needsRedraw() -> bool {
+    return needs_redraw;
+}
+
+fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
+    std::visit(overloaded{
+        [this, firstLink](CameraPosition& cameraPosition) {
+            if (firstLink) {
+                *cameraPosition.data = *camera_position.data;
+                camera_position.data = cameraPosition.data;
+            } else {
+                camera_position.data = cameraPosition.data;
+                update();
+            }
+        }
+    }, property);
+}
+
+fn DataRenderer::unlink(PropertyLinkType linkType) -> void {
+    static_assert(PROPERTY_LINK_COUNT == 1, "switch-case is missing other cases");
+    switch(linkType) {
+        case PropertyLinkType::CAMERA_POS: {
+            let cameraMatrix{ *camera_position.data };
+            camera_position = CameraPosition{cameraMatrix};
+            break;
+        }
+    }
+}

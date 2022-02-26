@@ -1,0 +1,115 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+participant Renderer
+collections LinkedRenderer
+participant UpdateDispatcher
+collections AllRenderer
+participant QtRuntime
+
+note over UpdateDispatcher
+    Start in State ""**Idle**""
+end note
+
+Renderer -> Renderer : new_redraw(updated_property)
+activate Renderer
+loop for all linked renderers\n with property `updated_property`
+    Renderer -> LinkedRenderer : mark_for_redraw
+    activate LinkedRenderer
+    LinkedRenderer --> Renderer
+    deactivate LinkedRenderer
+end
+Renderer -> UpdateDispatcher : global_update(this)
+activate UpdateDispatcher
+
+alt state = EventPause
+    UpdateDispatcher -> UpdateDispatcher : cancel_previous_update
+    activate UpdateDispatcher
+    UpdateDispatcher --> UpdateDispatcher
+    deactivate UpdateDispatcher
+end
+note over UpdateDispatcher
+    Transition to State ""**StartUpdate**""
+end note
+
+
+
+UpdateDispatcher -> Renderer : redraw
+
+
+activate Renderer
+Renderer --> UpdateDispatcher
+deactivate Renderer
+
+note over UpdateDispatcher
+    Transition to State ""**DirectUpdate**""
+end note
+
+loop for all renderers and time < 200ms
+    UpdateDispatcher -> AllRenderer : ready_update
+    activate AllRenderer
+    alt marked for update
+        AllRenderer -> AllRenderer : redraw
+        activate AllRenderer
+        AllRenderer --> AllRenderer
+        deactivate AllRenderer
+    end
+    AllRenderer --> UpdateDispatcher
+    deactivate AllRenderer
+end
+alt not finished updating
+    note over UpdateDispatcher
+        Transition to State ""**EventPause**""
+    end note
+    UpdateDispatcher ->> QtRuntime : update_more(not_updated_renderers)
+
+    UpdateDispatcher --> Renderer
+else
+    note over UpdateDispatcher
+        Transition to State ""**Idle**""
+    end note
+    UpdateDispatcher --> Renderer
+end
+
+
+deactivate UpdateDispatcher
+Renderer --> Renderer
+deactivate Renderer
+
+==Next Event-Loop Cycle==
+
+QtRuntime -> UpdateDispatcher : continue_update(not_updated_renderers)
+activate UpdateDispatcher
+alt not canceled
+    note over UpdateDispatcher
+        Transition to State ""**DirectUpdate**""
+    end note
+    loop for all not_updated_renderers and time < 200ms
+        UpdateDispatcher -> AllRenderer : ready_update
+        activate AllRenderer
+        alt marked for update
+            AllRenderer -> AllRenderer : redraw
+            activate AllRenderer
+            AllRenderer --> AllRenderer
+            deactivate AllRenderer
+        end
+        AllRenderer --> UpdateDispatcher
+        deactivate AllRenderer
+    end
+    alt not finished updating
+        note over UpdateDispatcher
+            Transition to State ""**EventPause**""
+        end note
+
+        UpdateDispatcher ->> QtRuntime : update_more(not_updated_renderers)
+        UpdateDispatcher --> QtRuntime
+    else
+        note over UpdateDispatcher
+            Transition to State ""**Idle**""
+        end note
+        UpdateDispatcher --> QtRuntime
+    end
+end
+deactivate UpdateDispatcher
+
+@enduml

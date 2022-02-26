@@ -12,7 +12,7 @@ fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
 
-        let modelViewProjectionMatrix{ projection_matrix * model_view_matrix };
+        let modelViewProjectionMatrix{ projection_matrix * *camera_position.data };
 
 
         cube_program.bind();
@@ -116,10 +116,10 @@ fn DataRenderer::mouseVolume(QMouseEvent* event, const VolumeRenderer& vr) -> bo
                 let angle{ std::acos(std::max(-1.0f, std::min(1.0f, QVector3D::dotProduct(va, vb)))) };
                 let axis{ QVector3D::crossProduct(va,vb) };
 
-                let inverseModelViewMatrix{ model_view_matrix.inverted() };
+                let inverseModelViewMatrix{ camera_position.data->inverted() };
                 let transformedAxis{ inverseModelViewMatrix * QVector4D{axis, 0.0f} };
 
-                model_view_matrix.rotate(qRadiansToDegrees(angle), transformedAxis.toVector3D());
+                camera_position.data->rotate(qRadiansToDegrees(angle), transformedAxis.toVector3D());
                 return true;
             }
         }
@@ -138,4 +138,22 @@ fn DataRenderer::mouseSlice(QMouseEvent* event, const SliceRenderer& sr) -> bool
 fn DataRenderer::mouseContour(QMouseEvent* event, const ContourRenderer& cr) -> bool {
     return false;
 }
+
+#ifdef Q_TEST
+fn DataRenderer::initEmpty(const EmptyRenderer &r) -> void {
+
+}
+
+fn DataRenderer::renderEmpty(const EmptyRenderer &r) -> void {
+    render_update_count++;
+}
+
+fn DataRenderer::reinitEmpty(const EmptyRenderer &r) -> void {
+
+}
+
+fn DataRenderer::mouseEmpty(QMouseEvent* event, const EmptyRenderer& cr) -> bool {
+    return false;
+}
+#endif
 

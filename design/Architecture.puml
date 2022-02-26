@@ -1,0 +1,156 @@
+@startuml
+enum RendererType {
+    Slice
+    X-Ray
+    Volume
+    Contour
+}
+
+class UpdateDispatcher <<Shared>> {
+    +requestRenderer(VolumeWidget*): RendererIndex?
+    +globalUpdate(RendererIndex)
+    +transferFunction(RendererIndex): TransferFunction*
+    +isoValues(RendererIndex): IsoValues*
+    +resize(RendererIndex, i32, i32)
+    +render(RendererIndex, RendererType)
+    +mouseRelease(RendererIndex, QMouseEvent*)
+    +mousePress(RendererIndex, QMouseEvent*)
+    +mouseMove(RendererIndex, QMouseEvent*)
+    +reloadShader(RendererIndex)
+}
+
+class LinkToken {
+    -id
+}
+class DatasetToken {
+    -id
+}
+
+class Ui {
+    +loadDataset()
+}
+
+class ViewArea {
+    +createVolumeWidget()
+}
+
+class SideCard {
+    -description
+    +hide()
+    +show()
+    +showDescription(DatasetToken)
+}
+
+class VolumeWidget {
+    +removeVolumeWidget()
+    +switchRendererType(RendererType)
+    +switchDataset(DatasetToken)
+    +mouseRelease(QMouseEvent*)
+    +mousePress(QMouseEvent*)
+    +mouseMove(QMouseEvent*)
+    +linkProperty(LinkToken)
+    +unlinkProperty(LinkToken)
+    +dock()
+    +undock()
+    +reloadShader()
+}
+
+class TransferFunction {}
+class IsoValues {}
+class Renderer {
+    -CameraPosition*
+    -CameraZoom*
+    -CameraPanning*
+    -Points*
+    -SlicePosition*
+    -CuttingPlanes*
+    -Light*
+    -TransferFunction*
+    -DataSet*
+    +renderVolume()
+    +renderXRay()
+    +renderContour()
+    +renderSlice()
+    +reloadShader()
+}
+
+class Shader <<Shared>> {
+    +vertex_source
+    +fragment_source
+    +reloadShader()
+}
+
+class RendererIndex {
+    -id
+}
+
+class SharedProperties <<Shared>> {
+    +camera_position(LinkToken): CameraPosition*
+    +camera_zoom(LinkToken): CameraZoom*
+    +camera_panning(LinkToken): CameraPanning*
+    +point\t(LinkToken): Points*
+    +slice_position(LinkToken): SlicePosition*
+    +cutting_planes(LinkToken): CuttingPlanes*
+    +light\t(LinkToken): Light*
+    +transfer_function(LinkToken): TransferFunction*
+}
+
+enum PropertyType {
+    CameraPosition
+    CameraZoom
+    CameraPanning
+    Points
+    SlicePosition
+    CuttingPlanes
+    Light
+    TransferFunction
+}
+
+class DataSet {
+    -volumeData
+}
+
+class DatasetStore <<Shared>> {
+    +getDataSet(DatasetToken): DataSet
+}
+
+Ui *--> "8.." LinkToken
+Ui *--> "*" DatasetToken
+Ui *--> "1" SideCard
+Ui *--> "1" ViewArea
+
+ViewArea *--> "1..6" VolumeWidget
+
+SideCard *--> "0..1" RendererIndex
+SideCard *--> "0..1" DatasetToken
+SideCard o--> "1" UpdateDispatcher
+
+VolumeWidget *--> "0..1" DatasetToken
+VolumeWidget *--> "0..8" LinkToken
+VolumeWidget *--> "1" RendererType
+VolumeWidget o--> "1" SharedProperties
+VolumeWidget o--> "1" UpdateDispatcher
+VolumeWidget o--> "1" DatasetStore
+VolumeWidget *--> "1" RendererIndex
+
+RendererIndex --> "1" Renderer : identifies >
+
+Renderer o--> "4" Shader
+Renderer o..> "1" VolumeWidget
+Renderer *--> "1" TransferFunction
+Renderer *--> "1" IsoValues
+
+UpdateDispatcher *--> "6" Renderer
+
+LinkToken *--> "1" PropertyType
+LinkToken --> "1" SharedProperties : identifies\none property >
+
+DatasetStore *--> "*" DataSet
+DatasetToken --> "1" DataSet : identifies >
+
+Ui -[dotted]-> VolumeWidget : SIGNAL\nreloadShader
+Ui -[dotted]-> DatasetStore : SIGNAL\nloadVolume(Volume)
+Ui -[dotted]-> DatasetStore : SIGNAL\nunloadVolume(Volume)
+
+
+@enduml

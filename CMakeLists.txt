@@ -8,6 +8,14 @@ set(CMAKE_AUTOUIC ON)
 
 set(CMAKE_PREFIX_PATH $ENV{QT_CMAKE_PREFIX_PATH})
 
+function(addprefix prefix list_name out_list)
+    set(TMP_LIST)
+    foreach(l ${${list_name}})
+        list(APPEND TMP_LIST ${prefix}${l})
+    endforeach()
+    set(${out_list} ${TMP_LIST} PARENT_SCOPE)
+endfunction()
+
 find_package(Qt6 COMPONENTS
         Core
         Gui
@@ -26,15 +34,42 @@ set(LIBS
         Qt::Widgets
         Qt6::OpenGLWidgets)
 
+set(VOLUME_SRC # src/volume/
+        dat_reader.cpp dat_reader.h
+        volume.h volume.cpp
+        VolumeTexture.cpp VolumeTexture.h
+        GeometryBuffer.cpp GeometryBuffer.h
+        DataRenderer.cpp DataRenderer.h
+        renderer.cpp
+        renderer_types.h
+        DataRendererStore.cpp DataRendererStore.h
+        UpdateDispatcher.cpp UpdateDispatcher.h
+        RendererIndex.cpp RendererIndex.h
+        property_link.h
+        SharedProperties.cpp SharedProperties.h
+        LinkToken.cpp LinkToken.h
+        property_link_count.h
+        )
+
+set(UI_SRC # src/ui/
+        MainApp.cpp MainApp.h MainApp.ui
+        VolumeWidget.cpp VolumeWidget.h
+        InstanceSplitter.cpp InstanceSplitter.h
+        ViewArea.cpp ViewArea.h
+        )
+
+addprefix(src/volume/ VOLUME_SRC _VOLUME_SRC)
+addprefix(src/ui/ UI_SRC _UI_SRC)
+
 set(SOURCE
         src/oxidize.h
-        src/ui/MainApp.cpp src/ui/MainApp.h src/ui/MainApp.ui src/ui/VolumeWidget.cpp src/ui/VolumeWidget.h src/ui/InstanceSplitter.cpp src/ui/InstanceSplitter.h src/ui/ViewArea.cpp src/ui/ViewArea.h
-        src/volume/dat_reader.cpp src/volume/dat_reader.h src/volume/volume.h src/volume/volume.cpp src/volume/VolumeTexture.cpp src/volume/VolumeTexture.h src/volume/GeometryBuffer.cpp src/volume/GeometryBuffer.h src/volume/DataRenderer.cpp src/volume/DataRenderer.h src/volume/renderer.cpp src/volume/renderer_types.h
         src/util/MoveCell.cpp src/util/MoveCell.h
+        ${_UI_SRC}
+        ${_VOLUME_SRC}
         ${resources_vis})
 
 set(TEST_SOURCE
-        test/example_tests.cpp test/example_tests.h)
+        test/example_tests.cpp test/example_tests.h test/UpdateDispatcherTest.cpp test/UpdateDispatcherTest.h)
 
 add_executable(vis_project src/main.cpp ${SOURCE})
 
@@ -43,10 +78,23 @@ add_executable(vis_project_tests
         ${SOURCE}
         ${TEST_SOURCE} )
 
+if (WIN32)
+    set(CMAKE_SHARED_LIBRARY_PREFIX "")
+endif ()
+
+add_subdirectory(vendor/expected)
+target_include_directories(vis_project PRIVATE vendor/expected/include)
+target_include_directories(vis_project_tests PRIVATE vendor/expected/include)
+
+target_compile_options (vis_project PUBLIC -fno-exceptions)
+
 target_link_libraries(vis_project ${LIBS})
 target_link_libraries(vis_project_tests Qt6::Test ${LIBS})
+
+target_compile_definitions(vis_project_tests PUBLIC Q_TEST)
 
 add_test(NAME test_lower COMMAND vis_project_tests -Tlower)
 add_test(NAME test_upper COMMAND vis_project_tests -Tupper)
 add_test(NAME test_simple COMMAND vis_project_tests -Tmysimpletest)
+add_test(NAME update_dispatcher COMMAND vis_project_tests -TUpdateDispatcherTest)
 

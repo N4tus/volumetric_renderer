@@ -8,7 +8,7 @@
 fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolumeDatError> {
     QFile file{name};
     if (!file.open(QIODevice::ReadOnly)){
-        return ReadVolumeDatError::FILE_NOT_FOUND;
+        return tl::make_unexpected(ReadVolumeDatError::FILE_NOT_FOUND);
     }
 
     QDataStream stream{&file};
@@ -27,10 +27,10 @@ fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolu
     data.reserve(size);
     let read_bytes{ stream.readRawData(reinterpret_cast<char*>(data.data()), byte_size) };
     if (read_bytes == -1) {
-        return ReadVolumeDatError::ERROR_READING_FILE;
+        return tl::make_unexpected(ReadVolumeDatError::ERROR_READING_FILE);
     }
     if (read_bytes != byte_size) {
-        return ReadVolumeDatError::FILE_TOO_BIG;
+        return tl::make_unexpected(ReadVolumeDatError::FILE_TOO_BIG);
     }
     for (auto& voxel : data) {
         voxel *= 16;
@@ -47,9 +47,8 @@ fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolu
 fn read_volume_dat_with_dialog(QWidget* parent) -> Result<Option<Volume>, ReadVolumeDatError> {
     let fileName{ QFileDialog::getOpenFileName(parent, "Open Volume File", "", "*.dat") };
     if (fileName.isEmpty()){
-        return std::nullopt;
+        return None;
     }
     auto res{ read_volume_dat(std::filesystem::path{fileName.toStdString()}) };
-    CHECK(res);
-    return std::make_optional(std::move(std::get<Volume>(res)));
+    return res.map([](Volume& r){ return std::make_optional(std::move(r)); });
 }

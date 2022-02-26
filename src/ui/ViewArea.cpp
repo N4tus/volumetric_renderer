@@ -5,6 +5,7 @@
 #include <random>
 #include <QVBoxLayout>
 #include <QPushButton>
+#include <iostream>
 
 #include "ViewArea.h"
 #include "InstanceSplitter.h"
@@ -12,19 +13,22 @@
 
 const QColor colors[6] { Qt::GlobalColor::red, Qt::GlobalColor::green, Qt::GlobalColor::blue, Qt::GlobalColor::magenta, Qt::GlobalColor::yellow, Qt::GlobalColor::cyan };
 
-ViewArea::ViewArea(QWidget* parent) :
+ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, QWidget* parent) :
         InstanceSplitter{{
             .parent = parent,
             .orientation = Qt::Orientation::Horizontal,
             .maximum = 3
         }},
-        vol_tex{ std::move(std::make_shared<VolumeTexture>()) }
+        dispatcher{std::move(dispatcher)},
+        properties{std::move(properties)},
+        camera_token{cameraToken}
 {
     connect(this, &InstanceSplitter::contentEmpty, this, &ViewArea::addSingleElement);
+    std::cout << "ViewAres: " << camera_token << "\n";
 }
 
 fn ViewArea::newElement() -> InstanceElement* {
-    return new VerticalElement{ vol_tex, this};
+    return new VerticalElement{dispatcher, properties, camera_token, this};
 }
 
 fn ViewArea::addSingleElement() -> void {
@@ -51,15 +55,19 @@ fn ViewArea::reloadShader() -> void {
     }
 }
 
-VerticalElement::VerticalElement(std::shared_ptr<VolumeTexture> volTex, ViewArea* area) :
+VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area) :
     InstanceElement{area},
-    vol_tex{std::move(volTex)},
+    dispatcher{std::move(dispatcher)},
+    properties{std::move(properties)},
+    camera_token{cameraToken},
     area{area}
-{}
+{
+    std::cout << "VerticalElement: " << camera_token << "\n";
+}
 
 fn VerticalElement::instantiate() -> void {
     let layout{ new QVBoxLayout{ this } };
-    let area{ new VerticalArea{ vol_tex, this->area, this} };
+    let area{ new VerticalArea{ dispatcher, properties, camera_token, this->area, this} };
     connect(area, &InstanceSplitter::contentEmpty, this, &VerticalElement::remove);
     layout->addWidget(area);
     setLayout(layout);
@@ -69,22 +77,30 @@ VerticalElement::~VerticalElement() {
     qDebug() << "delete vertical element";
 }
 
-VerticalArea::VerticalArea(std::shared_ptr<VolumeTexture> volTex, ViewArea* area, QWidget *parent) :
+VerticalArea::VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area, QWidget *parent) :
     InstanceSplitter{{ .parent = parent, .maximum = 2}},
-    vol_tex{ std::move(volTex) },
+    dispatcher{std::move(dispatcher)},
+    properties{std::move(properties)},
+    camera_token{cameraToken},
     area{area}
-{}
+{
+    std::cout << "VerticalArea: " << camera_token << "\n";
+}
 
 
 fn VerticalArea::newElement() -> InstanceElement* {
-    return new VolumeElement{ vol_tex, area, this };
+    return new VolumeElement{ dispatcher, properties, camera_token, area, this } ;
 }
 
-VolumeElement::VolumeElement(std::shared_ptr<VolumeTexture> volTex, ViewArea* area, QWidget* parent) :
+VolumeElement::VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area, QWidget* parent) :
     InstanceElement{ parent },
-    vol_tex{ std::move(volTex) },
+    dispatcher{std::move(dispatcher)},
+    properties{std::move(properties)},
+    camera_token{cameraToken},
     area{area}
-{}
+{
+    std::cout << "VolumeElement: " << camera_token << "\n";
+}
 
 fn VolumeElement::instantiate() -> void {
     QPalette p{};
@@ -93,16 +109,33 @@ fn VolumeElement::instantiate() -> void {
     std::uniform_int_distribution<i32> distribution{0, 5};
     p.setColor(QPalette::Window, colors[distribution(generator)]);
     setPalette(p);
-    let layout{ new QVBoxLayout{this} };
-    setLayout(layout);
-    let removeBtn{ new QPushButton{this} };
-    removeBtn->setText("remove");
-    layout->addWidget(removeBtn);
-    let vol{ new VolumeWidget{ GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA}, vol_tex, this} };
+
+    let layout{ new QVBoxLayout{} };
+    let buttonLayout{ new QHBoxLayout{} };
+    let removeBtn{ new QPushButton{"remove"} };
+    let linkBtn{ new QPushButton{"link"} };
+    let vol{ new VolumeWidget{dispatcher, properties, camera_token} };
+
+    buttonLayout->addWidget(removeBtn);
+    buttonLayout->addWidget(linkBtn);
+
+    layout->addLayout(buttonLayout);
     layout->addWidget(vol);
+
+    setLayout(layout);
     connect(removeBtn, &QPushButton::pressed, [this, vol](){
         area->removeVolumeWidget(vol);
+        vol->detachFromRenderer();
         remove();
+    });
+    connect(linkBtn, &QPushButton::pressed, [this, vol, linkBtn](){
+        if (linkBtn->text() == "link") {
+            vol->link(camera_token);
+            linkBtn->setText("unlink");
+        } else {
+            vol->unlink(camera_token);
+            linkBtn->setText("link");
+        }
     });
     area->addVolumeWidget(vol);
 }
