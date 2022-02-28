@@ -1,5 +1,6 @@
 #ifndef OXIDIZE_H
 #define OXIDIZE_H
+#include <optional>
 #include <variant>
 #include <cstdint>
 #include <tl/expected.hpp>
