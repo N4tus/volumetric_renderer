@@ -38,22 +38,24 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, GeometryBuffer
     });
 }
 
-fn DataRenderer::reloadShader() -> void {
-    cube_program.removeAllShaders();
-    cube_program.release();
-    if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Vertex, "shader:cube-vs.glsl")) {
-        qDebug() << "Could not load vertex shader!";
-    }
+#ifdef QT_DEBUG
+    fn DataRenderer::reloadShader() -> void {
+        cube_program.removeAllShaders();
+        cube_program.release();
+        if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Vertex, "shader:cube-vs.glsl")) {
+            qDebug() << "Could not load vertex shader!";
+        }
 
-    if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Fragment, "shader:cube-fs.glsl")) {
-        qDebug() << "Could not load fragment shader!";
-    }
+        if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Fragment, "shader:cube-fs.glsl")) {
+            qDebug() << "Could not load fragment shader!";
+        }
 
-    if (!cube_program.link()) {
-        qDebug() << "Could not link shader program!";
+        if (!cube_program.link()) {
+            qDebug() << "Could not link shader program!";
+        }
+        vol_wid->update();
     }
-    vol_wid->update();
-}
+#endif
 
 
 fn DataRenderer::init(VolumeWidget* volWid) -> void {
@@ -83,7 +85,7 @@ fn DataRenderer::init(VolumeWidget* volWid) -> void {
 }
 
 fn DataRenderer::detachFromRenderer() -> void {
-    vol_wid = nullptr;
+//    vol_wid = nullptr;
 }
 
 fn DataRenderer::update() -> void {

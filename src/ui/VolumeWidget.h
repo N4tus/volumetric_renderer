@@ -21,10 +21,11 @@ class VolumeWidget : public QOpenGLWidget, protected QOpenGLExtraFunctions {
     Q_OBJECT
 public:
     VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
-    ~VolumeWidget() override = default;
 
 public slots:
+#ifdef QT_DEBUG
     fn reloadShader() -> void;
+#endif
     fn update2(PropertyLinkType link) -> void;
 
     fn link(LinkToken token) -> void;
@@ -52,5 +53,10 @@ private:
     LinkToken camera_token;
 };
 
+class VolumeWidgetWrapper : public QWidget {
+public:
+    explicit VolumeWidgetWrapper(VolumeWidget* volWid, QWidget* parent = nullptr);
+
+};
 
 #endif //VIS_PROJECT_VOLUMEWIDGET_H

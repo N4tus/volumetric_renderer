@@ -52,7 +52,7 @@ fn InstanceSplitter::init() -> void {
 fn InstanceSplitter::removeWidget(InstanceElement* widget) -> void {
     if (indexOf(widget) >= 0) {
         instantiated_elements--;
-        widget->deleteLater();
+        delete widget;
         if (instantiated_elements == 0) {
             emit contentEmpty();
         } else if (!creators) {

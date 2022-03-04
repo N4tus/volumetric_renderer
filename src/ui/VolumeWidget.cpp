@@ -1,10 +1,21 @@
 //
 // Created by janek on 04.02.22.
 //
+#include <utility>
+#include <QVBoxLayout>
+
 #include "VolumeWidget.h"
 
-#include <utility>
 
+VolumeWidgetWrapper::VolumeWidgetWrapper(VolumeWidget* volWid, QWidget* parent) :
+    QWidget{parent}
+{
+    let layout{ new QVBoxLayout{} };
+    layout->addWidget(volWid);
+    layout->setSpacing(0);
+    layout->setContentsMargins(0, 0, 0, 0);
+    setLayout(layout);
+}
 
 VolumeWidget::VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, QWidget *parent, Qt::WindowFlags f) :
     QOpenGLWidget{parent, f},
@@ -13,9 +24,11 @@ VolumeWidget::VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
     properties{std::move(properties)},
     camera_token{cameraToken}
 {
+    qDebug() << "create volume widget";
 }
 
 fn VolumeWidget::initializeGL() -> void {
+    qDebug() << "init volume widget";
     initializeOpenGLFunctions();
     if (let idx{ dispatcher->requestRenderer(this) }; idx) {
         let i{ *idx };
@@ -52,9 +65,11 @@ fn VolumeWidget::update2(PropertyLinkType link) -> void {
     dispatcher->globalUpdate(data_renderer);
 }
 
-fn VolumeWidget::reloadShader() -> void {
-    dispatcher->reloadShader(data_renderer);
-}
+#ifdef QT_DEBUG
+    fn VolumeWidget::reloadShader() -> void {
+        dispatcher->reloadShader(data_renderer);
+    }
+#endif
 
 fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
     static_assert(PROPERTY_LINK_COUNT == 1, "switch-case is missing cases");
@@ -82,3 +97,4 @@ fn VolumeWidget::detachFromRenderer() -> void {
     dispatcher->detachFromRenderer(data_renderer);
     properties->removeAllLinks(data_renderer);
 }
+

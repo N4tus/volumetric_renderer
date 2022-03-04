@@ -40,7 +40,10 @@ public:
     fn mouseRelease(RendererIndex idx, QMouseEvent* event) -> void;
     fn mousePress(RendererIndex idx, QMouseEvent* event) -> void;
     fn mouseMove(RendererIndex idx, QMouseEvent* event) -> void;
+
+#ifdef QT_DEBUG
     fn reloadShader(RendererIndex idx) -> void;
+#endif
 
     fn markForRedraw(const std::vector<RendererIndex>& other_renderers) -> void;
     fn detachFromRenderer(RendererIndex idx) -> void;

@@ -1,4 +1,4 @@
-#include <iostream>
+#include <QVBoxLayout>
 #include "MainApp.h"
 #include "ui_MainApp.h"
 #include "../volume/dat_reader.h"
@@ -8,21 +8,28 @@ MainApp::MainApp(QWidget *parent) :
         ui{new Ui::MainApp}
 {
     ui->setupUi(this);
-    let volTex{ std::make_shared<VolumeTexture>() };
-    let dispatcher{std::make_shared<UpdateDispatcher>(volTex) };
+    let volTex{     std::make_shared<VolumeTexture>() };
+    let dispatcher{ std::make_shared<UpdateDispatcher>(volTex) };
     let properties{ std::make_shared<SharedProperties>() };
     let cameraLinkToken{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
-    std::cout << cameraLinkToken << "\n";
     view_area = new ViewArea{ dispatcher, properties, cameraLinkToken };
+    let layout{ new QVBoxLayout{} };
+    layout->setSpacing(0);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(view_area);
+
+    let centerWidget{ new QWidget{} };
+    centerWidget->setLayout(layout);
+    view_area->setSaveLayout(layout);
 #ifdef QT_DEBUG
     let reloadAction{ new QAction{"Reload Shader"} };
     ui->menuBar->addAction(reloadAction);
     connect(reloadAction, &QAction::triggered, view_area, &ViewArea::reloadShader);
 #endif
-    connect(ui->actionQuit, &QAction::triggered, this, &QMainWindow::close);
+    connect(ui->actionQuit,    &QAction::triggered, this, &QMainWindow::close);
     connect(ui->actionLoadDat, &QAction::triggered, this, &MainApp::load_dat);
     connect(this, &MainApp::dat_loaded, &*volTex, &VolumeTexture::overrideVolume);
-    setCentralWidget(view_area);
+    setCentralWidget(centerWidget);
 }
 
 MainApp::~MainApp() {

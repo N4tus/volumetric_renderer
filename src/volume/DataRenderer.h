@@ -37,7 +37,9 @@ public:
 
     fn resize(i32 w, i32 h) -> void;
 
+#ifdef QT_DEBUG
     fn reloadShader() -> void;
+#endif
     fn renderChange(Renderer r) -> void;
 
     fn markForRedraw() -> void;

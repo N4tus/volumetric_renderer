@@ -86,11 +86,13 @@ fn UpdateDispatcher::mouseMove(RendererIndex idx, QMouseEvent* event) -> void {
     }
 }
 
-fn UpdateDispatcher::reloadShader(RendererIndex idx) -> void {
-    if (let r{ all_renderers.get(idx) }; r) {
-        r->reloadShader();
+#ifdef QT_DEBUG
+    fn UpdateDispatcher::reloadShader(RendererIndex idx) -> void {
+        if (let r{ all_renderers.get(idx) }; r) {
+            r->reloadShader();
+        }
     }
-}
+#endif
 
 fn UpdateDispatcher::markForRedraw(const std::vector<RendererIndex>& other_renderers) -> void {
     for (let indices : other_renderers) {

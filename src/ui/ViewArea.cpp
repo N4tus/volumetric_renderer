@@ -21,7 +21,9 @@ ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
         }},
         dispatcher{std::move(dispatcher)},
         properties{std::move(properties)},
-        camera_token{cameraToken}
+        camera_token{cameraToken},
+        initial_widget{nullptr},
+        need_initial_widget{false}
 {
     connect(this, &InstanceSplitter::contentEmpty, this, &ViewArea::addSingleElement);
     std::cout << "ViewAres: " << camera_token << "\n";
@@ -37,22 +39,54 @@ fn ViewArea::addSingleElement() -> void {
     insertWidget(1, elem);
 }
 
-fn ViewArea::addVolumeWidget(VolumeWidget* volWidget) -> void {
-    if (vol_widgets.indexOf(volWidget) < 0) {
-        vol_widgets.push_back(volWidget);
+#ifdef QT_DEBUG
+    fn ViewArea::addVolumeWidget(VolumeWidget* volWidget) -> void {
+        if (vol_widgets.indexOf(volWidget) < 0) {
+            vol_widgets.push_back(volWidget);
+        }
+    }
+
+    fn ViewArea::removeVolumeWidget(VolumeWidget* volWidget) -> void {
+        if (let idx{ vol_widgets.indexOf(volWidget) }; idx >= 0) {
+            vol_widgets.remove(idx);
+        }
+    }
+
+    fn ViewArea::reloadShader() -> void {
+        for (let& item : vol_widgets) {
+            item->reloadShader();
+        }
+    }
+
+#endif
+
+fn ViewArea::setInitialWidget(VolumeWidget* widget) -> void{
+    if (initial_widget == nullptr) {
+        initial_widget = widget;
     }
 }
 
-fn ViewArea::removeVolumeWidget(VolumeWidget* volWidget) -> void {
-    if (let idx{ vol_widgets.indexOf(volWidget) }; idx >= 0) {
-        vol_widgets.remove(idx);
+fn ViewArea::initialWidget() -> VolumeWidget* {
+    if (initial_widget) {
+        initial_widget->show();
     }
+    return initial_widget;
 }
 
-fn ViewArea::reloadShader() -> void {
-    for (let& item : vol_widgets) {
-        item->reloadShader();
-    }
+fn ViewArea::takeNeedInitialWidget() -> bool {
+    let res{ need_initial_widget };
+    need_initial_widget = false;
+    return res;
+}
+
+fn ViewArea::saveVolumeWidget(VolumeWidget *volWid) -> void {
+    save_layout->addWidget(volWid);
+    need_initial_widget = true;
+    volWid->hide();
+}
+
+fn ViewArea::setSaveLayout(QVBoxLayout* saveLayout) -> void {
+    save_layout = saveLayout;
 }
 
 VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area) :
@@ -62,7 +96,6 @@ VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, s
     camera_token{cameraToken},
     area{area}
 {
-    std::cout << "VerticalElement: " << camera_token << "\n";
 }
 
 fn VerticalElement::instantiate() -> void {
@@ -84,7 +117,6 @@ VerticalArea::VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
     camera_token{cameraToken},
     area{area}
 {
-    std::cout << "VerticalArea: " << camera_token << "\n";
 }
 
 
@@ -99,7 +131,6 @@ VolumeElement::VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::
     camera_token{cameraToken},
     area{area}
 {
-    std::cout << "VolumeElement: " << camera_token << "\n";
 }
 
 fn VolumeElement::instantiate() -> void {
@@ -114,18 +145,24 @@ fn VolumeElement::instantiate() -> void {
     let buttonLayout{ new QHBoxLayout{} };
     let removeBtn{ new QPushButton{"remove"} };
     let linkBtn{ new QPushButton{"link"} };
-    let vol{ new VolumeWidget{dispatcher, properties, camera_token} };
+    let vol{ area->takeNeedInitialWidget() ? area->initialWidget() : new VolumeWidget{dispatcher, properties, camera_token} };
+    area->setInitialWidget(vol);
 
     buttonLayout->addWidget(removeBtn);
     buttonLayout->addWidget(linkBtn);
 
     layout->addLayout(buttonLayout);
-    layout->addWidget(vol);
+    layout->addWidget(new VolumeWidgetWrapper{vol, this});
 
     setLayout(layout);
     connect(removeBtn, &QPushButton::pressed, [this, vol](){
+#ifdef QT_DEBUG
         area->removeVolumeWidget(vol);
+#endif
         vol->detachFromRenderer();
+        if (area->initialWidget() == vol) {
+            area->saveVolumeWidget(vol);
+        }
         remove();
     });
     connect(linkBtn, &QPushButton::pressed, [this, vol, linkBtn](){
@@ -137,5 +174,8 @@ fn VolumeElement::instantiate() -> void {
             linkBtn->setText("link");
         }
     });
+
+#ifdef QT_DEBUG
     area->addVolumeWidget(vol);
+#endif
 }
