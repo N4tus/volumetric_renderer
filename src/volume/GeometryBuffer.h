@@ -28,7 +28,8 @@ public:
             vertices{vert},
             indices{indi},
             vertices_count{V},
-            indices_count{I}
+            indices_count{I},
+            created{false}
     {
         qDebug() << "vertex count:" << V << "index count:" << I;
     }
@@ -53,6 +54,8 @@ private:
     //normal
     usize vertices_count;
     usize indices_count;
+
+    bool created;
 };
 
 #endif //VIS_PROJECT_GEOMETRYBUFFER_H

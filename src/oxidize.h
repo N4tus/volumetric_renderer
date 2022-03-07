@@ -37,4 +37,22 @@ template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
     clazz& operator=(const clazz& o) = delete; \
     clazz& operator=(clazz& o) = delete
 
+template<typename Fn>
+concept DeferFn = requires(Fn f) {
+    { f() } -> std::same_as<void>;
+};
+
+template<DeferFn Fn>
+class Defer{
+public:
+    inline explicit Defer(Fn&& f) : f{std::move(f)} {};
+    inline ~Defer(){
+        f();
+    };
+private:
+    Fn f;
+};
+
+#define defer(expr) Defer deferName##__LINE__{[&](){expr;}}
+
 #endif //OXIDIZE_H

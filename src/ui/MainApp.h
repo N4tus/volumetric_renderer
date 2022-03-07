@@ -25,10 +25,14 @@ public:
     ~MainApp() override;
 
 public slots:
-    fn load_dat() -> void;
+    fn loadDat() -> void;
 
 signals:
-    fn dat_loaded(MoveCell<Volume> volume) -> void;
+    fn datLoaded(MoveCell<Volume> volume) -> void;
+    fn closeRequest() -> void;
+
+protected:
+    fn closeEvent(QCloseEvent* event) -> void override ;
 
 private:
     ViewArea* view_area;

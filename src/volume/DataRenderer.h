@@ -9,23 +9,24 @@
 #include <QOpenGLShaderProgram>
 #include <QMouseEvent>
 #include <QList>
-#include "VolumeTexture.h"
 
-#include "GeometryBuffer.h"
+#include "VolumeTexture.h"
 #include "renderer_types.h"
-#include "../oxidize.h"
 #include "property_link.h"
+#include "geometry_environment.h"
+#include "Fbo.h"
+#include "../oxidize.h"
 
 class VolumeWidget;
 
 
 class DataRenderer : protected QOpenGLExtraFunctions {
 public:
-    explicit DataRenderer(std::shared_ptr<VolumeTexture> volTex, GeometryBuffer&& cubeBuffer);
+    explicit DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> genEnv);
 
     fn init(VolumeWidget* volWid) -> void;
     fn detachFromRenderer() -> void;
-    fn update() -> void;
+    fn update(u32 count = 1) -> void;
 
     fn render() -> void;
     fn reinit(const Renderer& rend) -> void;
@@ -62,6 +63,11 @@ private: // implemented in renderer.cpp
     fn renderSlice(const SliceRenderer& r) -> void;
     fn renderContour(const ContourRenderer& r) -> void;
 
+    fn renderImGuiVolume(const VolumeRenderer& r) -> void;
+    fn renderImGuiXRay(const XRayRenderer& r) -> void;
+    fn renderImGuiSlice(const SliceRenderer& r) -> void;
+    fn renderImGuiContour(const ContourRenderer& r) -> void;
+
     fn reinitVolume(const VolumeRenderer& r) -> void;
     fn reinitXRay(const XRayRenderer& r) -> void;
     fn reinitSlice(const SliceRenderer& r) -> void;
@@ -75,6 +81,7 @@ private: // implemented in renderer.cpp
 #ifdef Q_TEST
     fn initEmpty(const EmptyRenderer& r) -> void;
     fn renderEmpty(const EmptyRenderer& r) -> void;
+    fn renderImGuiEmpty(const EmptyRenderer& r) -> void;
     fn reinitEmpty(const EmptyRenderer& r) -> void;
     fn mouseEmpty(QMouseEvent*, const EmptyRenderer& r) -> bool;
 #endif
@@ -83,15 +90,19 @@ private:
     std::shared_ptr<VolumeTexture> vol_tex;
     Renderer renderer;
     VolumeWidget* vol_wid;
+    Fbo renderer_fbo;
 
-    GeometryBuffer cube_buffer;
+    std::shared_ptr<GeometryEnvironment> geo_env;
     QOpenGLShaderProgram cube_program;
+    QOpenGLShaderProgram texture_quad_program;
     QMatrix4x4 projection_matrix;
     f32 current_x, current_y;
     f32 previous_x, previous_y;
     i32 width{}, height{};
+    bool mouse_pressed;
     bool initialized;
     bool needs_redraw;
+    u32 update_count;
 
     CameraPosition camera_position;
 

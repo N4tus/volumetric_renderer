@@ -1,30 +1,28 @@
 //
 // Created by janek on 15.02.22.
 //
+#include <imgui.h>
+#include <ImGuizmo.h>
 
 #include "DataRenderer.h"
 #include "../ui/VolumeWidget.h"
 
-fn gen_model_view_mat() -> QMatrix4x4 {
-    QMatrix4x4 mat{};
-    mat.setToIdentity();
-    mat.translate(0.0, 0.0, -2.0f*std::sqrt(3.0f));
-    return mat;
-}
-
-DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, GeometryBuffer&& cubeBuffer):
+DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv):
         vol_tex{std::move(volTex)},
         vol_wid{nullptr},
-        cube_buffer{std::move(cubeBuffer)},
+        geo_env{std::move(geoEnv)},
         cube_program{},
+        texture_quad_program{},
         projection_matrix{},
         current_x{0},
         current_y{0},
         previous_x{0},
         previous_y{0},
+        mouse_pressed{false},
         initialized{ false },
         needs_redraw{ false },
         camera_position{},
+        renderer_fbo{},
 #ifdef Q_TEST
         renderer{ EmptyRenderer{} }
 #else
@@ -33,7 +31,9 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, GeometryBuffer
 {
     QObject::connect(&*vol_tex, &VolumeTexture::requestUpdate, [this](){
         if (initialized) {
-            vol_wid->update();
+            qDebug() << "update cause texture requested an update";
+            markForRedraw();
+            update();
         }
     });
 }
@@ -53,7 +53,9 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, GeometryBuffer
         if (!cube_program.link()) {
             qDebug() << "Could not link shader program!";
         }
-        vol_wid->update();
+        qDebug() << "update cause shader reload";
+        markForRedraw();
+        update();
     }
 #endif
 
@@ -63,7 +65,7 @@ fn DataRenderer::init(VolumeWidget* volWid) -> void {
         // don't initialize, if there is no VolumeWidget given
         initializeOpenGLFunctions();
 
-        cube_buffer.create();
+        geo_env->create();
 
         if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Vertex, "shader:cube-vs.glsl")) {
             qDebug() << "Could not load vertex shader!";
@@ -77,6 +79,18 @@ fn DataRenderer::init(VolumeWidget* volWid) -> void {
             qDebug() << "Could not link shader program!";
         }
 
+        if (!texture_quad_program.addShaderFromSourceFile(QOpenGLShader::Vertex, "shader:depth_texture_quad-vs.glsl")) {
+            qDebug() << "Could not load texture quad vertex shader!";
+        }
+
+        if (!texture_quad_program.addShaderFromSourceFile(QOpenGLShader::Fragment, "shader:depth_texture_quad-fs.glsl")) {
+            qDebug() << "Could not load texture quad fragment shader!";
+        }
+
+        if (!texture_quad_program.link()) {
+            qDebug() << "Could not link texture quad shader program!";
+        }
+
         initialized = true;
     }
 
@@ -88,7 +102,8 @@ fn DataRenderer::detachFromRenderer() -> void {
 //    vol_wid = nullptr;
 }
 
-fn DataRenderer::update() -> void {
+fn DataRenderer::update(u32 count) -> void {
+    update_count = count;
 #ifdef Q_TEST
     render();
 #else
@@ -99,55 +114,108 @@ fn DataRenderer::update() -> void {
 }
 
 fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
-    let pos{ event->position() };
-    current_x = static_cast<f32>(pos.x());
-    current_y = static_cast<f32>(pos.y());
+    if (!ImGuizmo::IsOver() && !ImGuizmo::IsUsing() && mouse_pressed) {
+        let pos{ event->position() };
+        current_x = static_cast<f32>(pos.x());
+        current_y = static_cast<f32>(pos.y());
 
-
-    let update{
-        std::visit(overloaded{
-            [this, event](const VolumeRenderer& r){return mouseVolume(event, r);},
-            [this, event](const XRayRenderer& r){return mouseXRay(event, r);},
-            [this, event](const SliceRenderer& r){return mouseSlice(event, r);},
-            [this, event](const ContourRenderer& r){return mouseContour(event, r);},
+        let update{
+            std::visit(overloaded{
+                [this, event](const VolumeRenderer& r){return mouseVolume(event, r);},
+                [this, event](const XRayRenderer& r){return mouseXRay(event, r);},
+                [this, event](const SliceRenderer& r){return mouseSlice(event, r);},
+                [this, event](const ContourRenderer& r){return mouseContour(event, r);},
 #ifdef Q_TEST
-            [this, event](const EmptyRenderer& r){return mouseEmpty(event, r);},
+                [this, event](const EmptyRenderer& r){return mouseEmpty(event, r);},
 #endif
-        }, renderer)
-    };
+            }, renderer)
+        };
 
-    previous_x = current_x;
-    previous_y = current_y;
+        previous_x = current_x;
+        previous_y = current_y;
 
-    if (update){
-        vol_wid->update2(PropertyLinkType::CAMERA_POS);
+        if (update){
+            vol_wid->update2(PropertyLinkType::CAMERA_POS);
+        }
+    } else {
+        this->update();
     }
 }
 
 fn DataRenderer::mousePress(QMouseEvent* event) -> void {
+    mouse_pressed = true;
     let pos{ event->position() };
     current_x = static_cast<f32>(pos.x());
     current_y = static_cast<f32>(pos.y());
 
     previous_x = current_x;
     previous_y = current_y;
+
+    update(2);
 }
 
 fn DataRenderer::mouseRelease(QMouseEvent* event) -> void {
-
+    mouse_pressed = false;
+    update(2);
 }
 
 fn DataRenderer::render() -> void {
-    std::visit(overloaded{
-        [this](const VolumeRenderer& r){renderVolume(r);},
-        [this](const XRayRenderer& r){renderXRay(r);},
-        [this](const SliceRenderer& r){renderSlice(r);},
-        [this](const ContourRenderer& r){renderContour(r);},
+    if (width != vol_wid->width() || height != vol_wid->height()) {
+//        resize(vol_wid->width(), vol_wid->height());
+    }
+    if (renderer_fbo && needs_redraw) {
+        renderer_fbo.bind();
+
+        std::visit(overloaded{
+                [this](const VolumeRenderer &r) { renderVolume(r); },
+                [this](const XRayRenderer &r) { renderXRay(r); },
+                [this](const SliceRenderer &r) { renderSlice(r); },
+                [this](const ContourRenderer &r) { renderContour(r); },
 #ifdef Q_TEST
-        [this](const EmptyRenderer& r){return renderEmpty(r);},
+                [this](const EmptyRenderer& r){return renderEmpty(r);},
+#endif
+        }, renderer);
+
+        renderer_fbo.unbind();
+
+        needs_redraw = false;
+    }
+
+    glClearColor(1.0f,1.0f,1.0f,1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    if (renderer_fbo) {
+        texture_quad_program.bind();
+
+        glActiveTexture(GL_TEXTURE1);
+        renderer_fbo.bindTex();
+        texture_quad_program.setUniformValue("screenTexture", 1);
+
+        glActiveTexture(GL_TEXTURE2);
+        renderer_fbo.bindDepth();
+        texture_quad_program.setUniformValue("depthTexture", 2);
+
+        geo_env->quad.bind();
+
+        let location{ texture_quad_program.attributeLocation("vertexPosition") };
+        texture_quad_program.enableAttributeArray(location);
+        texture_quad_program.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
+
+        geo_env->quad.draw();
+    }
+
+    std::visit(overloaded{
+            [this](const VolumeRenderer& r){return renderImGuiVolume(r);},
+            [this](const XRayRenderer& r){return renderImGuiXRay(r);},
+            [this](const SliceRenderer& r){return renderImGuiSlice(r);},
+            [this](const ContourRenderer& r){return renderImGuiContour(r);},
+#ifdef Q_TEST
+            [this](const EmptyRenderer& r){return renderImGuiEmpty(r);},
 #endif
     }, renderer);
-    needs_redraw = false;
+    if (update_count > 1) {
+        update_count--;
+        update(update_count);
+    }
 }
 
 fn DataRenderer::reinit(const Renderer& rend) -> void {
@@ -190,6 +258,9 @@ fn DataRenderer::resize(i32 w, i32 h) -> void {
 
     projection_matrix.setToIdentity();
     projection_matrix.perspective(fov, aspectRatio, nearPlane, farPlane);
+
+    markForRedraw();
+    renderer_fbo = Fbo{width, height};
 }
 
 fn DataRenderer::markForRedraw() -> void {
@@ -208,6 +279,7 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
                 camera_position.data = cameraPosition.data;
             } else {
                 camera_position.data = cameraPosition.data;
+                markForRedraw();
                 update();
             }
         }

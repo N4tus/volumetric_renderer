@@ -4,7 +4,7 @@
 
 #include "UpdateDispatcher.h"
 
-UpdateDispatcher::UpdateDispatcher(std::shared_ptr<VolumeTexture> allRenderers, QObject* parent) : QObject{parent}, all_renderers{ std::move(allRenderers) } {
+UpdateDispatcher::UpdateDispatcher(std::shared_ptr<VolumeTexture> allRenderers, QObject* parent) : QObject{parent}, all_renderers{ std::move(allRenderers), std::make_shared<GeometryEnvironment>() } {
 
 }
 

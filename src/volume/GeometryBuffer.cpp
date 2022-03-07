@@ -66,12 +66,16 @@ fn GeometryBuffer::draw() -> void {
 }
 
 fn GeometryBuffer::create() -> void {
-    initializeOpenGLFunctions();
-    index_buffer->create();
-    index_buffer->bind();
-    index_buffer->allocate(indices, static_cast<i32>(indices_count * sizeof(u16)));
+    if (!created) {
+        initializeOpenGLFunctions();
+        index_buffer->create();
+        index_buffer->bind();
+        index_buffer->allocate(indices, static_cast<i32>(indices_count * sizeof(u16)));
 
-    vertex_buffer->create();
-    vertex_buffer->bind();
-    vertex_buffer->allocate(vertices, static_cast<i32>(vertices_count * sizeof(QVector3D)));
+        vertex_buffer->create();
+        vertex_buffer->bind();
+        vertex_buffer->allocate(vertices, static_cast<i32>(vertices_count * sizeof(QVector3D)));
+
+        created = true;
+    }
 }

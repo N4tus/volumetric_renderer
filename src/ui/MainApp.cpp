@@ -27,8 +27,9 @@ MainApp::MainApp(QWidget *parent) :
     connect(reloadAction, &QAction::triggered, view_area, &ViewArea::reloadShader);
 #endif
     connect(ui->actionQuit,    &QAction::triggered, this, &QMainWindow::close);
-    connect(ui->actionLoadDat, &QAction::triggered, this, &MainApp::load_dat);
-    connect(this, &MainApp::dat_loaded, &*volTex, &VolumeTexture::overrideVolume);
+    connect(ui->actionLoadDat, &QAction::triggered, this, &MainApp::loadDat);
+    connect(this, &MainApp::datLoaded, &*volTex, &VolumeTexture::overrideVolume);
+    connect(this, &MainApp::closeRequest, &*volTex, &VolumeTexture::deleteTexture);
     setCentralWidget(centerWidget);
 }
 
@@ -36,11 +37,11 @@ MainApp::~MainApp() {
     delete ui;
 }
 
-fn MainApp::load_dat() -> void {
+fn MainApp::loadDat() -> void {
     auto vol{ read_volume_dat_with_dialog(this) };
     if (vol.has_value()) {
         if (*vol) {
-            emit dat_loaded(MoveCell{std::move(**vol)});
+            emit datLoaded(MoveCell{std::move(**vol)});
         }
     } else {
         switch (vol.error()) {
@@ -55,5 +56,9 @@ fn MainApp::load_dat() -> void {
                 break;
         }
     }
+}
+
+fn MainApp::closeEvent(QCloseEvent* event) -> void {
+    emit closeRequest();
 }
 

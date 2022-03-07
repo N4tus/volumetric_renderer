@@ -1,3 +1,9 @@
 [submodule "vendor/expected"]
 	path = vendor/expected
 	url = https://github.com/TartanLlama/expected
+[submodule "vendor/qtimgui"]
+	path = vendor/qtimgui
+	url = https://github.com/N4tus/qtimgui
+[submodule "vendor/imguizmo"]
+	path = vendor/imguizmo
+	url = https://github.com/N4tus/ImGuizmo

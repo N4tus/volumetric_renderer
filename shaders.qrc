@@ -2,5 +2,7 @@
     <qresource>
         <file>shader_src/cube-fs.glsl</file>
         <file>shader_src/cube-vs.glsl</file>
+        <file>shader_src/depth_texture_quad-vs.glsl</file>
+        <file>shader_src/depth_texture_quad-fs.glsl</file>
     </qresource>
 </RCC>

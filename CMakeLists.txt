@@ -28,12 +28,6 @@ qt6_add_resources(resources_vis shaders.qrc)
 
 enable_testing(true)
 
-set(LIBS
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
-        Qt6::OpenGLWidgets)
-
 set(VOLUME_SRC # src/volume/
         dat_reader.cpp dat_reader.h
         volume.h volume.cpp
@@ -49,6 +43,8 @@ set(VOLUME_SRC # src/volume/
         SharedProperties.cpp SharedProperties.h
         LinkToken.cpp LinkToken.h
         property_link_count.h
+        geometry_environment.cpp geometry_environment.h
+        Fbo.cpp Fbo.h
         )
 
 set(UI_SRC # src/ui/
@@ -58,14 +54,25 @@ set(UI_SRC # src/ui/
         ViewArea.cpp ViewArea.h
         )
 
+set(IMGUIZMO # vendor/imguizmo/
+        GraphEditor.cpp GraphEditor.h
+        ImCurveEdit.cpp ImCurveEdit.h
+        ImGradient.cpp ImGradient.h
+        ImGuizmo.cpp ImGuizmo.h
+        ImSequencer.cpp ImSequencer.h
+        ImZoomSlider.h
+        )
+
 addprefix(src/volume/ VOLUME_SRC _VOLUME_SRC)
 addprefix(src/ui/ UI_SRC _UI_SRC)
+addprefix(vendor/imguizmo/ IMGUIZMO _IMGUIZMO)
 
 set(SOURCE
         src/oxidize.h
         src/util/MoveCell.cpp src/util/MoveCell.h
         ${_UI_SRC}
         ${_VOLUME_SRC}
+        ${_IMGUIZMO}
         ${resources_vis})
 
 set(TEST_SOURCE
@@ -86,7 +93,27 @@ add_subdirectory(vendor/expected)
 target_include_directories(vis_project PRIVATE vendor/expected/include)
 target_include_directories(vis_project_tests PRIVATE vendor/expected/include)
 
-target_compile_options (vis_project PUBLIC -fno-exceptions)
+add_subdirectory(vendor/qtimgui)
+target_include_directories(vis_project PRIVATE vendor/qtimgui/src)
+target_include_directories(vis_project_tests PRIVATE vendor/qtimgui/src)
+target_include_directories(vis_project PRIVATE vendor/qtimgui/modules/imgui)
+target_include_directories(vis_project_tests PRIVATE vendor/qtimgui/modules/imgui)
+target_include_directories(vis_project PRIVATE vendor/qtimgui/modules/implot)
+target_include_directories(vis_project_tests PRIVATE vendor/qtimgui/modules/implot)
+
+target_include_directories(vis_project PRIVATE vendor/imguizmo)
+target_include_directories(vis_project_tests PRIVATE vendor/imguizmo)
+
+target_compile_options(vis_project PUBLIC -fno-exceptions)
+
+
+set(LIBS
+        Qt::Core
+        Qt::Gui
+        Qt::Widgets
+        Qt6::OpenGLWidgets
+        qt_imgui_widgets
+        )
 
 target_link_libraries(vis_project ${LIBS})
 target_link_libraries(vis_project_tests Qt6::Test ${LIBS})

@@ -3,6 +3,8 @@
 //
 #include <utility>
 #include <QVBoxLayout>
+#include <QtImGui.h>
+#include <QTimer>
 
 #include "VolumeWidget.h"
 
@@ -17,23 +19,29 @@ VolumeWidgetWrapper::VolumeWidgetWrapper(VolumeWidget* volWid, QWidget* parent) 
     setLayout(layout);
 }
 
-VolumeWidget::VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, QWidget *parent, Qt::WindowFlags f) :
+VolumeWidget::VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, QWidget *parent, Qt::WindowFlags f) :
     QOpenGLWidget{parent, f},
     data_renderer{},
     dispatcher{std::move(dispatcher)},
     properties{std::move(properties)},
-    camera_token{cameraToken}
+    camera_token{},
+    ref{nullptr}
 {
+    setMouseTracking(true);
     qDebug() << "create volume widget";
 }
 
 fn VolumeWidget::initializeGL() -> void {
     qDebug() << "init volume widget";
     initializeOpenGLFunctions();
+    ref = QtImGui::initialize(this, false);
     if (let idx{ dispatcher->requestRenderer(this) }; idx) {
         let i{ *idx };
         data_renderer = i;
     }
+//    let timer{ new QTimer{} };
+//    QObject::connect(timer, SIGNAL(timeout()), this, SLOT(update()));
+//    timer->start(32);
 }
 
 fn VolumeWidget::resizeGL(i32 w, i32 h) -> void {
@@ -57,7 +65,7 @@ fn VolumeWidget::mouseMoveEvent(QMouseEvent* event) -> void {
 }
 
 fn VolumeWidget::update2(PropertyLinkType link) -> void {
-    if (let linkedRenderers{ properties->getLinkedRenderers(getTokenByType(link)) }; linkedRenderers) {
+    if (let linkedRenderers{ properties->getLinkedRenderers(getTokenByType(link)) }; linkedRenderers.has_value() && !(*linkedRenderers)->empty()) {
         dispatcher->markForRedraw(**linkedRenderers);
     } else {
         dispatcher->markForRedraw(std::vector<RendererIndex>{ data_renderer });
@@ -84,11 +92,27 @@ fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
 fn VolumeWidget::link(LinkToken token) -> void {
     if (let res{ properties->addLink(token, data_renderer) }; res){
         auto[property, firstLink]{ *res };
+        static_assert(PROPERTY_LINK_COUNT == 1, "switch-case is missing cases");
+        switch(token.linkType()) {
+            case PropertyLinkType::CAMERA_POS:
+                camera_token = token;
+                break;
+            default:
+                qFatal("switch-case is missing cases");
+        }
         dispatcher->link(data_renderer, std::move(property), firstLink);
     }
 }
 
 fn VolumeWidget::unlink(LinkToken token) -> void {
+    static_assert(PROPERTY_LINK_COUNT == 1, "switch-case is missing cases");
+    switch(token.linkType()) {
+        case PropertyLinkType::CAMERA_POS:
+            camera_token = LinkToken{};
+            break;
+        default:
+            qFatal("switch-case is missing cases");
+    }
     properties->removeLink(token, data_renderer);
     dispatcher->unlink(data_renderer, token.linkType());
 }
@@ -97,4 +121,3 @@ fn VolumeWidget::detachFromRenderer() -> void {
     dispatcher->detachFromRenderer(data_renderer);
     properties->removeAllLinks(data_renderer);
 }
-

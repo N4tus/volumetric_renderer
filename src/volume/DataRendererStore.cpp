@@ -4,13 +4,13 @@
 
 #include "DataRendererStore.h"
 
-DataRendererStore::DataRendererStore(std::shared_ptr<VolumeTexture> volTex) :
-    r0{volTex, GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA}},
-    r1{volTex, GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA}},
-    r2{volTex, GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA}},
-    r3{volTex, GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA}},
-    r4{volTex, GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA}},
-    r5{std::move(volTex), GeometryBuffer{CUBE_VERTEX_DATA, CUBE_INDEX_DATA}},
+DataRendererStore::DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv) :
+    r0{volTex, geoEnv},
+    r1{volTex, geoEnv},
+    r2{volTex, geoEnv},
+    r3{volTex, geoEnv},
+    r4{volTex, geoEnv},
+    r5{std::move(volTex), geoEnv},
     g0{0},
     g1{0},
     g2{0},

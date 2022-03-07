@@ -5,7 +5,6 @@
 #include <random>
 #include <QVBoxLayout>
 #include <QPushButton>
-#include <iostream>
 
 #include "ViewArea.h"
 #include "InstanceSplitter.h"
@@ -26,7 +25,6 @@ ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
         need_initial_widget{false}
 {
     connect(this, &InstanceSplitter::contentEmpty, this, &ViewArea::addSingleElement);
-    std::cout << "ViewAres: " << camera_token << "\n";
 }
 
 fn ViewArea::newElement() -> InstanceElement* {
@@ -100,9 +98,9 @@ VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, s
 
 fn VerticalElement::instantiate() -> void {
     let layout{ new QVBoxLayout{ this } };
-    let area{ new VerticalArea{ dispatcher, properties, camera_token, this->area, this} };
-    connect(area, &InstanceSplitter::contentEmpty, this, &VerticalElement::remove);
-    layout->addWidget(area);
+    let newArea{ new VerticalArea{ dispatcher, properties, camera_token, this->area, this} };
+    connect(newArea, &InstanceSplitter::contentEmpty, this, &VerticalElement::remove);
+    layout->addWidget(newArea);
     setLayout(layout);
 }
 
@@ -145,7 +143,7 @@ fn VolumeElement::instantiate() -> void {
     let buttonLayout{ new QHBoxLayout{} };
     let removeBtn{ new QPushButton{"remove"} };
     let linkBtn{ new QPushButton{"link"} };
-    let vol{ area->takeNeedInitialWidget() ? area->initialWidget() : new VolumeWidget{dispatcher, properties, camera_token} };
+    let vol{ area->takeNeedInitialWidget() ? area->initialWidget() : new VolumeWidget{dispatcher, properties} };
     area->setInitialWidget(vol);
 
     buttonLayout->addWidget(removeBtn);

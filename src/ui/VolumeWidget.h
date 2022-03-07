@@ -10,6 +10,8 @@
 #include <QOpenGLExtraFunctions>
 #include <QOpenGLShaderProgram>
 
+#include <QtImGui.h>
+
 #include "../oxidize.h"
 #include "../volume/VolumeTexture.h"
 #include "../volume/DataRenderer.h"
@@ -20,7 +22,11 @@
 class VolumeWidget : public QOpenGLWidget, protected QOpenGLExtraFunctions {
     Q_OBJECT
 public:
-    VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
+    VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
+
+    inline fn getImGuiRef() -> QtImGui::RenderRef {
+        return ref;
+    };
 
 public slots:
 #ifdef QT_DEBUG
@@ -51,6 +57,8 @@ private:
 
     static_assert(PROPERTY_LINK_COUNT == 1, "LinkTokens are missing");
     LinkToken camera_token;
+
+    QtImGui::RenderRef ref;
 };
 
 class VolumeWidgetWrapper : public QWidget {

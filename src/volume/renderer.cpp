@@ -2,7 +2,11 @@
 // Created by janek on 15.02.22.
 //
 
+#include <QtImGui.h>
+#include <imgui.h>
+#include <ImGuizmo.h>
 #include "DataRenderer.h"
+#include "../ui/VolumeWidget.h"
 
 fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
     glClearColor(1.0f,1.0f,1.0f,1.0f);
@@ -22,13 +26,13 @@ fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
         cube_program.setUniformValue("volumeTexture", 0);
         vol_tex->bind();
 
-        cube_buffer.bind();
+        geo_env->cube.bind();
 
         let location{ cube_program.attributeLocation("vertexPosition") };
         cube_program.enableAttributeArray(location);
         cube_program.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
 
-        cube_buffer.draw();
+        geo_env->cube.draw();
 
         glActiveTexture(GL_TEXTURE0);
         vol_tex->unbind();
@@ -50,6 +54,40 @@ fn DataRenderer::renderContour(const ContourRenderer& cr) -> void {
 }
 
 
+fn DataRenderer::renderImGuiVolume(const VolumeRenderer &r) -> void {
+    let ref{ vol_wid->getImGuiRef() };
+    QtImGui::newFrame(ref);
+    ImGuizmo::BeginFrame();
+    ImGuizmo::Enable(true);
+
+    ImGui::Text("Hello");
+    ImGui::Button("Test");
+
+    static QMatrix4x4 matrix{};
+    static bool init = true;
+    if (init) {
+        matrix.setToIdentity();
+        init = false;
+    }
+    ImGuizmo::SetRect(0, 0, width, height);
+    ImGuizmo::Manipulate(camera_position.data->data(), projection_matrix.data(), ImGuizmo::ROTATE, ImGuizmo::WORLD, matrix.data(),
+                         nullptr, nullptr);
+    // more widgets...
+    ImGui::Render();
+    QtImGui::render(ref);
+}
+
+fn DataRenderer::renderImGuiXRay(const XRayRenderer &r) -> void {
+
+}
+
+fn DataRenderer::renderImGuiSlice(const SliceRenderer &r) -> void {
+
+}
+
+fn DataRenderer::renderImGuiContour(const ContourRenderer &r) -> void {
+
+}
 
 
 fn DataRenderer::initVolume(const VolumeRenderer& vr) -> void {
@@ -139,6 +177,7 @@ fn DataRenderer::mouseContour(QMouseEvent* event, const ContourRenderer& cr) -> 
     return false;
 }
 
+
 #ifdef Q_TEST
 fn DataRenderer::initEmpty(const EmptyRenderer &r) -> void {
 
@@ -146,6 +185,10 @@ fn DataRenderer::initEmpty(const EmptyRenderer &r) -> void {
 
 fn DataRenderer::renderEmpty(const EmptyRenderer &r) -> void {
     render_update_count++;
+}
+
+fn DataRenderer::renderImGuiEmpty(const EmptyRenderer &r) -> void {
+
 }
 
 fn DataRenderer::reinitEmpty(const EmptyRenderer &r) -> void {
