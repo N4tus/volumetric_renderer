@@ -118,6 +118,8 @@ set(LIBS
 target_link_libraries(vis_project ${LIBS})
 target_link_libraries(vis_project_tests Qt6::Test ${LIBS})
 
+target_compile_definitions(vis_project PUBLIC PROJECT_DIR="${PROJECT_SOURCE_DIR}")
+target_compile_definitions(vis_project_tests PUBLIC PROJECT_DIR="${PROJECT_SOURCE_DIR}")
 target_compile_definitions(vis_project_tests PUBLIC Q_TEST)
 
 add_test(NAME test_lower COMMAND vis_project_tests -Tlower)

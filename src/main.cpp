@@ -14,8 +14,8 @@ int main(int argc, char *argv[]) {
     QSurfaceFormat::setDefaultFormat(f);
 
 #ifdef QT_DEBUG
-    QDir dir{ QGuiApplication::applicationDirPath() };
-    dir.cd("../shader_src");
+    QDir dir{ PROJECT_DIR };
+    dir.cd("shader_src");
     QDir::setSearchPaths("shader", QStringList(dir.absolutePath()));
 #else
     QDir::setSearchPaths("shader", {":/shader_src"});
