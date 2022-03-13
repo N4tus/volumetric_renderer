@@ -80,12 +80,6 @@ public:
 public slots:
     fn addSingleElement() -> void;
 
-#ifdef QT_DEBUG
-    fn addVolumeWidget(VolumeWidget* volWidget) -> void;
-    fn removeVolumeWidget(VolumeWidget* volWidget) -> void;
-    fn reloadShader() -> void;
-#endif
-
 protected:
     fn newElement() -> InstanceElement* override;
 
@@ -93,9 +87,6 @@ private:
     std::shared_ptr<UpdateDispatcher> dispatcher;
     std::shared_ptr<SharedProperties> properties;
     LinkToken camera_token;
-#ifdef QT_DEBUG
-    QList<VolumeWidget*> vol_widgets;
-#endif
     VolumeWidget* initial_widget;
     bool need_initial_widget;
     QVBoxLayout* save_layout;

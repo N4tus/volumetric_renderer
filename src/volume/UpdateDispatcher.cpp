@@ -4,7 +4,7 @@
 
 #include "UpdateDispatcher.h"
 
-UpdateDispatcher::UpdateDispatcher(std::shared_ptr<VolumeTexture> allRenderers, QObject* parent) : QObject{parent}, all_renderers{ std::move(allRenderers), std::make_shared<GeometryEnvironment>() } {
+UpdateDispatcher::UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> allRenderers, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent) : QObject{parent}, all_renderers{ std::move(allRenderers), std::move(geoEnv), std::move(shaderEnv) } {
 
 }
 
@@ -85,14 +85,6 @@ fn UpdateDispatcher::mouseMove(RendererIndex idx, QMouseEvent* event) -> void {
         r->mouseMove(event);
     }
 }
-
-#ifdef QT_DEBUG
-    fn UpdateDispatcher::reloadShader(RendererIndex idx) -> void {
-        if (let r{ all_renderers.get(idx) }; r) {
-            r->reloadShader();
-        }
-    }
-#endif
 
 fn UpdateDispatcher::markForRedraw(const std::vector<RendererIndex>& other_renderers) -> void {
     for (let indices : other_renderers) {

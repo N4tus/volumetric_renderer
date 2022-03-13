@@ -25,6 +25,11 @@ ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
         need_initial_widget{false}
 {
     connect(this, &InstanceSplitter::contentEmpty, this, &ViewArea::addSingleElement);
+    setAutoFillBackground(true);
+    QPalette p{};
+    p.setColor(QPalette::Window, QColor{170, 170, 127});
+    setPalette(p);
+    setHandleWidth(10);
 }
 
 fn ViewArea::newElement() -> InstanceElement* {
@@ -36,27 +41,6 @@ fn ViewArea::addSingleElement() -> void {
     instantiateElement(elem);
     insertWidget(1, elem);
 }
-
-#ifdef QT_DEBUG
-    fn ViewArea::addVolumeWidget(VolumeWidget* volWidget) -> void {
-        if (vol_widgets.indexOf(volWidget) < 0) {
-            vol_widgets.push_back(volWidget);
-        }
-    }
-
-    fn ViewArea::removeVolumeWidget(VolumeWidget* volWidget) -> void {
-        if (let idx{ vol_widgets.indexOf(volWidget) }; idx >= 0) {
-            vol_widgets.remove(idx);
-        }
-    }
-
-    fn ViewArea::reloadShader() -> void {
-        for (let& item : vol_widgets) {
-            item->reloadShader();
-        }
-    }
-
-#endif
 
 fn ViewArea::setInitialWidget(VolumeWidget* widget) -> void{
     if (initial_widget == nullptr) {
@@ -94,10 +78,16 @@ VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, s
     camera_token{cameraToken},
     area{area}
 {
+    setContentsMargins(0, 0, 0, 0);
+    setAutoFillBackground(true);
+    QPalette p{};
+    p.setColor(QPalette::Window, QColor{127, 170, 170});
+    setPalette(p);
 }
 
 fn VerticalElement::instantiate() -> void {
     let layout{ new QVBoxLayout{ this } };
+    layout->setContentsMargins(0, 0, 0, 0);
     let newArea{ new VerticalArea{ dispatcher, properties, camera_token, this->area, this} };
     connect(newArea, &InstanceSplitter::contentEmpty, this, &VerticalElement::remove);
     layout->addWidget(newArea);
@@ -115,6 +105,8 @@ VerticalArea::VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
     camera_token{cameraToken},
     area{area}
 {
+    setContentsMargins(0, 0, 0, 0);
+    setHandleWidth(10);
 }
 
 
@@ -129,6 +121,8 @@ VolumeElement::VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::
     camera_token{cameraToken},
     area{area}
 {
+    setAutoFillBackground(true);
+    setContentsMargins(0, 0, 0, 0);
 }
 
 fn VolumeElement::instantiate() -> void {
@@ -154,9 +148,6 @@ fn VolumeElement::instantiate() -> void {
 
     setLayout(layout);
     connect(removeBtn, &QPushButton::pressed, [this, vol](){
-#ifdef QT_DEBUG
-        area->removeVolumeWidget(vol);
-#endif
         vol->detachFromRenderer();
         if (area->initialWidget() == vol) {
             area->saveVolumeWidget(vol);
@@ -172,8 +163,4 @@ fn VolumeElement::instantiate() -> void {
             linkBtn->setText("link");
         }
     });
-
-#ifdef QT_DEBUG
-    area->addVolumeWidget(vol);
-#endif
 }

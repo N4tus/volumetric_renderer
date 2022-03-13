@@ -61,8 +61,8 @@ fn VolumeTexture::unbind() -> void {
 }
 
 fn VolumeTexture::overrideVolume(MoveCell<Volume> pVol) -> void {
-    if (auto vol{ pVol.take() }) {
-        volume = std::move(vol.value());
+    if (auto vol{ pVol.take() }; vol) {
+        volume = std::move(*vol);
         flags |= VolumeTexture::Flags::Dirty;
         emit requestUpdate();
     } else {
@@ -78,5 +78,9 @@ fn VolumeTexture::deleteTexture() -> void {
     if (tex.isCreated()) {
         tex.destroy();
     }
+}
+
+fn VolumeTexture::getVolume() -> Option<Volume>& {
+    return volume;
 }
 

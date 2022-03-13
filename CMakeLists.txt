@@ -45,6 +45,9 @@ set(VOLUME_SRC # src/volume/
         property_link_count.h
         geometry_environment.cpp geometry_environment.h
         Fbo.cpp Fbo.h
+        ShaderEnvironment.cpp ShaderEnvironment.h
+        histogram.cpp histogram.h
+        TransferFunction.cpp TransferFunction.h
         )
 
 set(UI_SRC # src/ui/
@@ -52,6 +55,8 @@ set(UI_SRC # src/ui/
         VolumeWidget.cpp VolumeWidget.h
         InstanceSplitter.cpp InstanceSplitter.h
         ViewArea.cpp ViewArea.h
+        TransferFnWidget.cpp TransferFnWidget.h
+        SideCard.cpp SideCard.h
         )
 
 set(IMGUIZMO # vendor/imguizmo/
@@ -103,6 +108,10 @@ target_include_directories(vis_project_tests PRIVATE vendor/qtimgui/modules/impl
 
 target_include_directories(vis_project PRIVATE vendor/imguizmo)
 target_include_directories(vis_project_tests PRIVATE vendor/imguizmo)
+
+add_subdirectory(vendor/range-v3)
+target_include_directories(vis_project PRIVATE vendor/range-v3/include)
+target_include_directories(vis_project_tests PRIVATE vendor/range-v3/include)
 
 target_compile_options(vis_project PUBLIC -fno-exceptions)
 

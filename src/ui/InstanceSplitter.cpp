@@ -81,10 +81,6 @@ InstanceElement::InstanceElement(QWidget* parent) :
     QWidget{parent},
     orientation{Qt::Orientation::Horizontal}
 {
-    setAutoFillBackground(true);
-    QPalette p{};
-    p.setColor(QPalette::Window, QColor{170, 170, 127});
-    setPalette(p);
 }
 
 fn InstanceElement::init(Qt::Orientation orientation) -> void {

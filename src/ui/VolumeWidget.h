@@ -29,9 +29,6 @@ public:
     };
 
 public slots:
-#ifdef QT_DEBUG
-    fn reloadShader() -> void;
-#endif
     fn update2(PropertyLinkType link) -> void;
 
     fn link(LinkToken token) -> void;

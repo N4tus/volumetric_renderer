@@ -41,7 +41,7 @@ public:
     };
 
 public:
-    DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv);
+    DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv);
 
     fn remove(RendererIndex idx) -> bool;
     fn requestNew(VolumeWidget* volWidget) -> Option<RendererIndex>;

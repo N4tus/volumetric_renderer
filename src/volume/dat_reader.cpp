@@ -24,7 +24,7 @@ fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolu
     let size{ width * height * depth };
     let byte_size{ size * static_cast<i32>(sizeof(u16)) };
     QList<u16> data{};
-    data.reserve(size);
+    data.resize(size);
     let read_bytes{ stream.readRawData(reinterpret_cast<char*>(data.data()), byte_size) };
     if (read_bytes == -1) {
         return tl::make_unexpected(ReadVolumeDatError::ERROR_READING_FILE);

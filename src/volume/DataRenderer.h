@@ -15,6 +15,7 @@
 #include "property_link.h"
 #include "geometry_environment.h"
 #include "Fbo.h"
+#include "ShaderEnvironment.h"
 #include "../oxidize.h"
 
 class VolumeWidget;
@@ -22,7 +23,7 @@ class VolumeWidget;
 
 class DataRenderer : protected QOpenGLExtraFunctions {
 public:
-    explicit DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> genEnv);
+    DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> genEnv, std::shared_ptr<ShaderEnvironment> shaderEnv);
 
     fn init(VolumeWidget* volWid) -> void;
     fn detachFromRenderer() -> void;
@@ -38,9 +39,6 @@ public:
 
     fn resize(i32 w, i32 h) -> void;
 
-#ifdef QT_DEBUG
-    fn reloadShader() -> void;
-#endif
     fn renderChange(Renderer r) -> void;
 
     fn markForRedraw() -> void;
@@ -93,8 +91,7 @@ private:
     Fbo renderer_fbo;
 
     std::shared_ptr<GeometryEnvironment> geo_env;
-    QOpenGLShaderProgram cube_program;
-    QOpenGLShaderProgram texture_quad_program;
+    std::shared_ptr<ShaderEnvironment> shader;
     QMatrix4x4 projection_matrix;
     f32 current_x, current_y;
     f32 previous_x, previous_y;

@@ -1,0 +1,36 @@
+//
+// Created by janek on 08.03.22.
+//
+
+#ifndef VIS_PROJECT_SHADERENVIRONMENT_H
+#define VIS_PROJECT_SHADERENVIRONMENT_H
+
+#include <QObject>
+#include <QOpenGLShaderProgram>
+#include <QOpenGLExtraFunctions>
+#include "../oxidize.h"
+
+class ShaderEnvironment : public QObject, protected QOpenGLExtraFunctions{
+    Q_OBJECT
+public:
+    NO_COPY(ShaderEnvironment);
+    ShaderEnvironment();
+
+    fn init() -> void;
+
+#ifdef QT_DEBUG
+public slots:
+    fn reload() -> void;
+#endif
+
+public:
+    QOpenGLShaderProgram cube;
+    QOpenGLShaderProgram depth_texture;
+    QOpenGLShaderProgram histogram;
+
+private:
+    bool initialized;
+};
+
+
+#endif //VIS_PROJECT_SHADERENVIRONMENT_H

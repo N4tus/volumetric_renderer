@@ -28,7 +28,7 @@ class UpdateDispatcher : public QObject{
 
     NO_COPY(UpdateDispatcher);
 public:
-    explicit UpdateDispatcher(std::shared_ptr<VolumeTexture> volTex, QObject* parent = nullptr);
+    UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent = nullptr);
 
     fn requestRenderer(VolumeWidget* volWidget) -> Option<RendererIndex>;
     fn globalUpdate(RendererIndex idx) -> void;
@@ -40,10 +40,6 @@ public:
     fn mouseRelease(RendererIndex idx, QMouseEvent* event) -> void;
     fn mousePress(RendererIndex idx, QMouseEvent* event) -> void;
     fn mouseMove(RendererIndex idx, QMouseEvent* event) -> void;
-
-#ifdef QT_DEBUG
-    fn reloadShader(RendererIndex idx) -> void;
-#endif
 
     fn markForRedraw(const std::vector<RendererIndex>& other_renderers) -> void;
     fn detachFromRenderer(RendererIndex idx) -> void;

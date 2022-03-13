@@ -7,12 +7,11 @@
 #include "DataRenderer.h"
 #include "../ui/VolumeWidget.h"
 
-DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv):
+DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv):
         vol_tex{std::move(volTex)},
         vol_wid{nullptr},
         geo_env{std::move(geoEnv)},
-        cube_program{},
-        texture_quad_program{},
+        shader{std::move(shaderEnv)},
         projection_matrix{},
         current_x{0},
         current_y{0},
@@ -38,59 +37,13 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
     });
 }
 
-#ifdef QT_DEBUG
-    fn DataRenderer::reloadShader() -> void {
-        cube_program.removeAllShaders();
-        cube_program.release();
-        if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Vertex, "shader:cube-vs.glsl")) {
-            qDebug() << "Could not load vertex shader!";
-        }
-
-        if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Fragment, "shader:cube-fs.glsl")) {
-            qDebug() << "Could not load fragment shader!";
-        }
-
-        if (!cube_program.link()) {
-            qDebug() << "Could not link shader program!";
-        }
-        qDebug() << "update cause shader reload";
-        markForRedraw();
-        update();
-    }
-#endif
-
-
 fn DataRenderer::init(VolumeWidget* volWid) -> void {
     if (!initialized && volWid != nullptr) {
         // don't initialize, if there is no VolumeWidget given
         initializeOpenGLFunctions();
 
         geo_env->create();
-
-        if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Vertex, "shader:cube-vs.glsl")) {
-            qDebug() << "Could not load vertex shader!";
-        }
-
-        if (!cube_program.addShaderFromSourceFile(QOpenGLShader::Fragment, "shader:cube-fs.glsl")) {
-            qDebug() << "Could not load fragment shader!";
-        }
-
-        if (!cube_program.link()) {
-            qDebug() << "Could not link shader program!";
-        }
-
-        if (!texture_quad_program.addShaderFromSourceFile(QOpenGLShader::Vertex, "shader:depth_texture_quad-vs.glsl")) {
-            qDebug() << "Could not load texture quad vertex shader!";
-        }
-
-        if (!texture_quad_program.addShaderFromSourceFile(QOpenGLShader::Fragment, "shader:depth_texture_quad-fs.glsl")) {
-            qDebug() << "Could not load texture quad fragment shader!";
-        }
-
-        if (!texture_quad_program.link()) {
-            qDebug() << "Could not link texture quad shader program!";
-        }
-
+        shader->init();
         initialized = true;
     }
 
@@ -184,21 +137,21 @@ fn DataRenderer::render() -> void {
     glClearColor(1.0f,1.0f,1.0f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (renderer_fbo) {
-        texture_quad_program.bind();
+        shader->depth_texture.bind();
 
         glActiveTexture(GL_TEXTURE1);
         renderer_fbo.bindTex();
-        texture_quad_program.setUniformValue("screenTexture", 1);
+        shader->depth_texture.setUniformValue("screenTexture", 1);
 
         glActiveTexture(GL_TEXTURE2);
         renderer_fbo.bindDepth();
-        texture_quad_program.setUniformValue("depthTexture", 2);
+        shader->depth_texture.setUniformValue("depthTexture", 2);
 
         geo_env->quad.bind();
 
-        let location{ texture_quad_program.attributeLocation("vertexPosition") };
-        texture_quad_program.enableAttributeArray(location);
-        texture_quad_program.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
+        let location{ shader->depth_texture.attributeLocation("vertexPosition") };
+        shader->depth_texture.enableAttributeArray(location);
+        shader->depth_texture.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
 
         geo_env->quad.draw();
     }

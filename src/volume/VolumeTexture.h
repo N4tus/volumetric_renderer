@@ -27,6 +27,7 @@ public:
     fn hasTexture() const -> bool;
     fn bind() -> void;
     fn unbind() -> void;
+    fn getVolume() -> Option<Volume>&;
 
 signals:
     fn requestUpdate() -> void;

@@ -73,12 +73,6 @@ fn VolumeWidget::update2(PropertyLinkType link) -> void {
     dispatcher->globalUpdate(data_renderer);
 }
 
-#ifdef QT_DEBUG
-    fn VolumeWidget::reloadShader() -> void {
-        dispatcher->reloadShader(data_renderer);
-    }
-#endif
-
 fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
     static_assert(PROPERTY_LINK_COUNT == 1, "switch-case is missing cases");
     switch(linkType) {

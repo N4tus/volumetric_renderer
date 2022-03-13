@@ -1,0 +1,109 @@
+//
+// Created by janek on 08.03.22.
+//
+
+#ifndef VIS_PROJECT_TRANSFERFUNCTION_H
+#define VIS_PROJECT_TRANSFERFUNCTION_H
+
+#include <vector>
+
+#include <QColor>
+#include <QOpenGLTexture>
+#include <QMouseEvent>
+
+#include "Fbo.h"
+#include "histogram.h"
+#include "ShaderEnvironment.h"
+#include "geometry_environment.h"
+
+#include "../oxidize.h"
+
+class MousePressAction {
+public:
+    inline MousePressAction(u8 action) : action{action} {
+    }
+    enum : u8 {
+        NoAction = 0,
+        Redraw = 1 << 0,
+        OpenColor = 1 << 1,
+        AddedSegment = 1 << 2,
+        SegmentsEmpty = 1 << 4,
+    };
+
+    inline bool operator==(u8 other) const {
+        return (action & other) != 0;
+    }
+
+private:
+    u8 action;
+};
+
+class TransferFunction : protected QOpenGLExtraFunctions{
+    NO_COPY(TransferFunction);
+public:
+    TransferFunction(std::shared_ptr<QOpenGLTexture> histogramTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, i32 width, i32 height);
+    TransferFunction(TransferFunction&&) = default;
+    TransferFunction& operator=(TransferFunction&&) = default;
+    ~TransferFunction() = default;
+
+private:
+    struct IndexedPoint {
+        f32 x;
+        f32 y;
+        u8 idx;
+        friend class TransferFunction;
+        friend class Segment;
+    };
+public:
+
+    class Segment {
+
+    private:
+        QColor color;
+        QList<IndexedPoint> points;
+
+        friend class TransferFunction;
+    };
+
+    fn renderHistogram() -> void;
+    fn init() -> void;
+    fn renderCurves(QPainter& p) -> void;
+    fn mouseMove(QMouseEvent* event) -> bool;
+    fn mousePress(QMouseEvent* event) -> MousePressAction;
+    fn mouseRelease(QMouseEvent* event) -> bool;
+    fn resize(i32 w, i32 h) -> void;
+    fn colorSelected(const QColor& color) -> bool;
+    fn addSegment() -> void;
+
+private:
+    struct PointIdx {
+        u8 segment;
+        u8 point;
+    };
+
+    fn checkPointCollision(QVector2D mp) -> Option<PointIdx>;
+    fn sortAndCorrect() -> void;
+    fn removeSegment(PointIdx pIdx) -> bool;
+
+private:
+    std::vector<Segment> segments;
+    std::shared_ptr<ShaderEnvironment> shader;
+    std::shared_ptr<GeometryEnvironment> geo_env;
+    std::shared_ptr<QOpenGLTexture> histogram_tex;
+    bool initialized;
+
+    Option<PointIdx> selected_point;
+    Option<PointIdx> selected_point_for_color;
+    Option<PointIdx> last_selected_segment;
+    bool segment_to_add;
+
+    f32 width;
+    f32 height;
+
+    QPoint last_mouse_pos;
+
+    friend class TransFnColorDialog;
+};
+
+
+#endif //VIS_PROJECT_TRANSFERFUNCTION_H

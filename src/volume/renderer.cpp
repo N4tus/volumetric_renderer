@@ -19,25 +19,25 @@ fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
         let modelViewProjectionMatrix{ projection_matrix * *camera_position.data };
 
 
-        cube_program.bind();
-        cube_program.setUniformValue("modelViewProjectionMatrix", modelViewProjectionMatrix);
+        shader->cube.bind();
+        shader->cube.setUniformValue("modelViewProjectionMatrix", modelViewProjectionMatrix);
 
         glActiveTexture(GL_TEXTURE0);
-        cube_program.setUniformValue("volumeTexture", 0);
+        shader->cube.setUniformValue("volumeTexture", 0);
         vol_tex->bind();
 
         geo_env->cube.bind();
 
-        let location{ cube_program.attributeLocation("vertexPosition") };
-        cube_program.enableAttributeArray(location);
-        cube_program.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
+        let location{ shader->cube.attributeLocation("vertexPosition") };
+        shader->cube.enableAttributeArray(location);
+        shader->cube.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
 
         geo_env->cube.draw();
 
         glActiveTexture(GL_TEXTURE0);
         vol_tex->unbind();
 
-        cube_program.release();
+        shader->cube.release();
     }
 }
 

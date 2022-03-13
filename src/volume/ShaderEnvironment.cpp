@@ -1,0 +1,54 @@
+//
+// Created by janek on 08.03.22.
+//
+
+#include "ShaderEnvironment.h"
+
+ShaderEnvironment::ShaderEnvironment() : QObject{nullptr}, initialized{false}{
+
+}
+
+fn createShader(QOpenGLShaderProgram& program, const QString& name, const QString& vertex, const QString& fragment) {
+    QString file{};
+    file.push_back("shader:");
+    file.push_back(vertex);
+    file.push_back("-vs.glsl");
+    if (!program.addShaderFromSourceFile(QOpenGLShader::Vertex, file)) {
+        qDebug() << "Could not load" << vertex << "vertex shader for" << name << "!";
+    }
+    file.clear();
+    file.push_back("shader:");
+    file.push_back(fragment);
+    file.push_back("-fs.glsl");
+    if (!program.addShaderFromSourceFile(QOpenGLShader::Fragment, file)) {
+        qDebug() << "Could not load" << fragment << "fragment shader for" << name << "!";
+    }
+
+    if (!program.link()) {
+        qDebug() << "Could not link" << name << "shader!";
+    }
+}
+
+fn ShaderEnvironment::init() -> void {
+    if (!initialized) {
+        initializeOpenGLFunctions();
+        createShader(cube, "cube", "cube", "cube");
+        createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
+        createShader(histogram, "histogram", "depth_texture_quad", "histogram_quad");
+        initialized = true;
+    }
+}
+
+#ifdef QT_DEBUG
+fn ShaderEnvironment::reload() -> void {
+    cube.removeAllShaders();
+    cube.release();
+    depth_texture.removeAllShaders();
+    depth_texture.release();
+    histogram.removeAllShaders();
+    histogram.release();
+    createShader(cube, "cube", "cube", "cube");
+    createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
+    createShader(histogram, "histogram", "depth_texture_quad", "histogram_quad");
+}
+#endif

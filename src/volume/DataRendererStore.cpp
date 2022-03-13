@@ -4,13 +4,13 @@
 
 #include "DataRendererStore.h"
 
-DataRendererStore::DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv) :
-    r0{volTex, geoEnv},
-    r1{volTex, geoEnv},
-    r2{volTex, geoEnv},
-    r3{volTex, geoEnv},
-    r4{volTex, geoEnv},
-    r5{std::move(volTex), geoEnv},
+DataRendererStore::DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv) :
+    r0{volTex, geoEnv, shaderEnv},
+    r1{volTex, geoEnv, shaderEnv},
+    r2{volTex, geoEnv, shaderEnv},
+    r3{volTex, geoEnv, shaderEnv},
+    r4{volTex, geoEnv, shaderEnv},
+    r5{std::move(volTex), std::move(geoEnv), std::move(shaderEnv)},
     g0{0},
     g1{0},
     g2{0},

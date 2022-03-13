@@ -13,7 +13,7 @@ class Fbo : protected QOpenGLExtraFunctions{
 
 public:
     Fbo();
-    Fbo(i32 width, i32 height);
+    Fbo(i32 width, i32 height, bool useDepth = true);
     Fbo(Fbo&& other);
     Fbo& operator=(Fbo&& other);
     ~Fbo();
@@ -24,6 +24,7 @@ public:
     fn unbindTex() -> void;
     fn bindDepth() -> void;
     fn unbindDepth() -> void;
+    fn takeTex() -> u32;
 
     inline constexpr explicit operator bool() const noexcept {
         return fbo != 0;
@@ -37,6 +38,7 @@ private:
     u32 tex;
     u32 depth;
     bool initialized;
+    bool use_depth;
 };
 
 

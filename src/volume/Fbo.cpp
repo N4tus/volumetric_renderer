@@ -4,9 +4,9 @@
 
 #include "Fbo.h"
 
-Fbo::Fbo() : fbo{0}, tex{0}, depth{0}, initialized{false} { }
+Fbo::Fbo() : fbo{0}, tex{0}, depth{0}, initialized{false}, use_depth{false} { }
 
-Fbo::Fbo(i32 width, i32 height) : Fbo() {
+Fbo::Fbo(i32 width, i32 height, bool useDepth) : Fbo() {
     initializeOpenGLFunctions();
     glGenFramebuffers(1, &fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
@@ -20,15 +20,18 @@ Fbo::Fbo(i32 width, i32 height) : Fbo() {
 
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
 
-    glGenTextures(1, &depth);
-    glBindTexture(GL_TEXTURE_2D, depth);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, width, height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+    if (useDepth) {
+        glGenTextures(1, &depth);
+        glBindTexture(GL_TEXTURE_2D, depth);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, width, height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
 
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
+    }
 
     glBindTexture(GL_TEXTURE_2D, 0);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     initialized = true;
+    use_depth = useDepth;
 }
 
 Fbo::Fbo(Fbo&& other) {
@@ -39,10 +42,12 @@ Fbo::Fbo(Fbo&& other) {
     fbo = other.fbo;
     tex = other.tex;
     depth = other.depth;
+    use_depth = other.use_depth;
 
     other.fbo = 0;
     other.tex = 0;
     other.depth = 0;
+    other.use_depth = false;
 }
 
 Fbo &Fbo::operator=(Fbo &&other) {
@@ -54,10 +59,12 @@ Fbo &Fbo::operator=(Fbo &&other) {
     fbo = other.fbo;
     tex = other.tex;
     depth = other.depth;
+    use_depth = other.use_depth;
 
     other.fbo = 0;
     other.tex = 0;
     other.depth = 0;
+    other.use_depth = false;
     return *this;
 }
 
@@ -68,7 +75,9 @@ Fbo::~Fbo() {
 fn Fbo::destroy() -> void {
     if (fbo != 0) {
         glDeleteTextures(1, &tex);
-        glDeleteTextures(1, &depth);
+        if (use_depth) {
+            glDeleteTextures(1, &depth);
+        }
         glDeleteFramebuffers(1, &fbo);
     }
 }
@@ -106,9 +115,28 @@ fn Fbo::unbindTex() -> void {
 }
 
 fn Fbo::bindDepth() -> void {
-
+    if (fbo != 0 && use_depth) {
+        glBindTexture(GL_TEXTURE_2D, depth);
+    }
 }
 
 fn Fbo::unbindDepth() -> void {
+    if (fbo != 0 && use_depth) {
+        glBindTexture(GL_TEXTURE_2D, 0);
+    }
+}
 
+fn Fbo::takeTex() -> u32 {
+    if (fbo != 0) {
+        if (use_depth) {
+            glDeleteTextures(1, &depth);
+        }
+        glDeleteFramebuffers(1, &fbo);
+    }
+    let t{ tex };
+    depth = 0;
+    tex = 0;
+    fbo = 0;
+    use_depth = false;
+    return t;
 }
