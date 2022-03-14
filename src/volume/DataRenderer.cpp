@@ -60,9 +60,7 @@ fn DataRenderer::update(u32 count) -> void {
 #ifdef Q_TEST
     render();
 #else
-    if (vol_wid) {
-        vol_wid->update();
-    }
+    TRY(vol_wid)->update();
 #endif
 }
 
@@ -113,11 +111,8 @@ fn DataRenderer::mouseRelease(QMouseEvent* event) -> void {
 }
 
 fn DataRenderer::render() -> void {
-    if (width != vol_wid->width() || height != vol_wid->height()) {
-//        resize(vol_wid->width(), vol_wid->height());
-    }
-    if (renderer_fbo && needs_redraw) {
-        renderer_fbo.bind();
+    if (needs_redraw) {
+        TRY(renderer_fbo).bind();
 
         std::visit(overloaded{
                 [this](const VolumeRenderer &r) { renderVolume(r); },
@@ -129,11 +124,12 @@ fn DataRenderer::render() -> void {
 #endif
         }, renderer);
 
-        renderer_fbo.unbind();
+        TRY(renderer_fbo).unbind();
 
         needs_redraw = false;
     }
 
+#ifndef Q_TEST
     glClearColor(1.0f,1.0f,1.0f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (renderer_fbo) {
@@ -155,6 +151,7 @@ fn DataRenderer::render() -> void {
 
         geo_env->quad.draw();
     }
+#endif
 
     std::visit(overloaded{
             [this](const VolumeRenderer& r){return renderImGuiVolume(r);},

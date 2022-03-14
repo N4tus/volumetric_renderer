@@ -10,12 +10,6 @@ UpdateDispatcher::UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, 
 
 fn UpdateDispatcher::globalUpdate(RendererIndex idx) -> void {
     if (auto r{ all_renderers.get(idx) }; r) {
-        // if state is EventPause, then there is a future re-update already planned so no need to schedule another one.
-        let hasUnfinishedUpdates{ std::holds_alternative<UDState::EventPause>(state) };
-
-        let now{ std::chrono::system_clock::now() };
-
-        // redraw current
         r->update();
         updateAll();
     }

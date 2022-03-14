@@ -133,6 +133,6 @@ target_compile_definitions(vis_project_tests PUBLIC Q_TEST)
 
 add_test(NAME test_lower COMMAND vis_project_tests -Tlower)
 add_test(NAME test_upper COMMAND vis_project_tests -Tupper)
-add_test(NAME test_simple COMMAND vis_project_tests -Tmysimpletest)
+add_test(NAME test_simple COMMAND vis_project_tests -TSimpleTest)
 add_test(NAME update_dispatcher COMMAND vis_project_tests -TUpdateDispatcherTest)
 

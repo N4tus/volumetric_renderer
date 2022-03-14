@@ -55,4 +55,6 @@ private:
 
 #define defer(expr) Defer deferName##__LINE__{[&](){expr;}}
 
+#define TRY(ident) if (ident) (ident)
+
 #endif //OXIDIZE_H

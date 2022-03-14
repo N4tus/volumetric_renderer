@@ -7,7 +7,7 @@
 #include "../src/volume/SharedProperties.h"
 
 fn update2(SharedProperties& properties, UpdateDispatcher& dispatcher, LinkToken token, RendererIndex index) -> void {
-    if (let linkedRenderers{ properties.getLinkedRenderers(token) }; linkedRenderers) {
+    if (let linkedRenderers{ properties.getLinkedRenderers(token) }; linkedRenderers.has_value() && !(*linkedRenderers)->empty()) {
         dispatcher.markForRedraw(**linkedRenderers);
     } else {
         dispatcher.markForRedraw(std::vector<RendererIndex>{ index });
@@ -17,20 +17,26 @@ fn update2(SharedProperties& properties, UpdateDispatcher& dispatcher, LinkToken
 
 fn UpdateDispatcherTest::new_redraw_no_links() -> void {
     auto volTex{ std::make_shared<VolumeTexture>() };
-    auto dispatcher{ new UpdateDispatcher{ std::move(volTex) }};
+    let shaderEnv{  std::make_shared<ShaderEnvironment>() };
+    let geoEnv{  std::make_shared<GeometryEnvironment>() };
+    let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
+    let properties{ new SharedProperties{}};
+    let token{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
 
 
-
-    if ( let uuid{ dispatcher->all_renderers.requestNew(nullptr) }; uuid) {
-        dispatcher->globalUpdate(*uuid);
-        QCOMPARE(dispatcher->all_renderers.get(*uuid)->render_update_count, 1);
-    }
+    let uuidOpt{ dispatcher->all_renderers.requestNew(nullptr) };
+    QVERIFY(uuidOpt);
+    let uuid{ *uuidOpt };
+    update2(*properties, *dispatcher, token, uuid);
+    QCOMPARE(dispatcher->all_renderers.get(uuid)->render_update_count, 1);
 }
 
 fn UpdateDispatcherTest::new_redraw_1_links() -> void {
     auto volTex{ std::make_shared<VolumeTexture>() };
-    auto dispatcher{ new UpdateDispatcher{ std::move(volTex) }};
-    auto properties{ new SharedProperties{}};
+    let shaderEnv{  std::make_shared<ShaderEnvironment>() };
+    let geoEnv{  std::make_shared<GeometryEnvironment>() };
+    let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
+    let properties{ new SharedProperties{}};
 
     let token{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
 
@@ -72,8 +78,10 @@ fn UpdateDispatcherTest::new_redraw_1_links() -> void {
 
 fn UpdateDispatcherTest::add_token_redraw_remove_token_redraw() -> void {
     auto volTex{ std::make_shared<VolumeTexture>() };
-    auto dispatcher{ new UpdateDispatcher{ std::move(volTex) }};
-    auto properties{ new SharedProperties{}};
+    let shaderEnv{  std::make_shared<ShaderEnvironment>() };
+    let geoEnv{  std::make_shared<GeometryEnvironment>() };
+    let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
+    let properties{ new SharedProperties{}};
 
     let token{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
     let uuid1Opt{ dispatcher->all_renderers.requestNew(nullptr) };
@@ -129,8 +137,10 @@ fn UpdateDispatcherTest::add_token_redraw_remove_token_redraw() -> void {
 
 fn UpdateDispatcherTest::multiple_tokens() -> void {
     auto volTex{ std::make_shared<VolumeTexture>() };
-    auto dispatcher{ new UpdateDispatcher{ std::move(volTex) }};
-    auto properties{ new SharedProperties{}};
+    let shaderEnv{  std::make_shared<ShaderEnvironment>() };
+    let geoEnv{  std::make_shared<GeometryEnvironment>() };
+    let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
+    let properties{ new SharedProperties{}};
 
     let token1{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
     let token2{ properties->requestToken(PropertyLinkType::CAMERA_POS) };

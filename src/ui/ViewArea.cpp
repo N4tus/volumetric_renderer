@@ -43,15 +43,13 @@ fn ViewArea::addSingleElement() -> void {
 }
 
 fn ViewArea::setInitialWidget(VolumeWidget* widget) -> void{
-    if (initial_widget == nullptr) {
+    if (!initial_widget) {
         initial_widget = widget;
     }
 }
 
 fn ViewArea::initialWidget() -> VolumeWidget* {
-    if (initial_widget) {
-        initial_widget->show();
-    }
+    TRY(initial_widget)->show();
     return initial_widget;
 }
 

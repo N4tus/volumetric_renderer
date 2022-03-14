@@ -20,9 +20,7 @@ fn TransferFnWidget::initializeGL() -> void {
 }
 
 fn TransferFnWidget::resizeGL(i32 w, i32 h) -> void {
-    if (trans_fn) {
-        trans_fn->resize(w, h);
-    }
+    TRY(trans_fn)->resize(w, h);
 }
 
 fn TransferFnWidget::paintGL() -> void {
@@ -68,25 +66,18 @@ fn TransferFnWidget::colorSelected(const QColor& color) -> void {
 }
 
 fn TransferFnWidget::mouseReleaseEvent(QMouseEvent* event) -> void {
-    if (trans_fn) {
-        if (trans_fn->mouseRelease(event)) {
-            update2();
-        }
+    if (trans_fn && trans_fn->mouseRelease(event)) {
+        update2();
     }
 }
 
 fn TransferFnWidget::mouseMoveEvent(QMouseEvent* event) -> void {
-    if (trans_fn) {
-        if (trans_fn->mouseMove(event)) {
-            update2();
-        }
+    if (trans_fn && trans_fn->mouseMove(event)) {
+        update2();
     }
 }
 
 fn TransferFnWidget::addSegment() -> void {
-    if (trans_fn) {
-        trans_fn->addSegment();
-    } else {
-        emit addedSegment();
-    }
+    TRY(trans_fn)->addSegment();
+    else emit addedSegment();
 }
