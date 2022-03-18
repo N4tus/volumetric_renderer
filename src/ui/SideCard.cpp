@@ -81,4 +81,5 @@ fn SideCard::init() -> void {
     mainLayout->addLayout(layout, 1);
     mainLayout->addWidget(botWidget, 1);
     setLayout(mainLayout);
+    emit ready();
 }

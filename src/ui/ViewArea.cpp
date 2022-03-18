@@ -65,6 +65,10 @@ fn ViewArea::saveVolumeWidget(VolumeWidget *volWid) -> void {
     volWid->hide();
 }
 
+fn ViewArea::volumeWidgetReady() -> void {
+    emit ready();
+}
+
 fn ViewArea::setSaveLayout(QVBoxLayout* saveLayout) -> void {
     save_layout = saveLayout;
 }
@@ -136,6 +140,7 @@ fn VolumeElement::instantiate() -> void {
     let removeBtn{ new QPushButton{"remove"} };
     let linkBtn{ new QPushButton{"link"} };
     let vol{ area->takeNeedInitialWidget() ? area->initialWidget() : new VolumeWidget{dispatcher, properties} };
+    connect(vol, &VolumeWidget::ready, area, &ViewArea::volumeWidgetReady);
     area->setInitialWidget(vol);
 
     buttonLayout->addWidget(removeBtn);

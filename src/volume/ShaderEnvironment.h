@@ -24,6 +24,8 @@ public slots:
 #endif
 
 public:
+    QOpenGLShaderProgram xray_average;
+    QOpenGLShaderProgram xray_maximum;
     QOpenGLShaderProgram cube;
     QOpenGLShaderProgram depth_texture;
     QOpenGLShaderProgram histogram;

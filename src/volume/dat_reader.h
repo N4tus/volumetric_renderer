@@ -10,7 +10,8 @@
 #include "../oxidize.h"
 
 enum class ReadVolumeDatError {
-    FILE_NOT_FOUND,
+    DAT_FILE_NOT_FOUND,
+    INI_FILE_NOT_FOUND,
     ERROR_READING_FILE,
     FILE_TOO_BIG,
 };

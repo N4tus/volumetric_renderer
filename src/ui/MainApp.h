@@ -20,7 +20,7 @@ class MainApp : public QMainWindow {
 Q_OBJECT
 
 public:
-    explicit MainApp(QWidget *parent = nullptr);
+    explicit MainApp(Option<QString> fileToLoad, QWidget *parent = nullptr);
 
     ~MainApp() override;
 
@@ -34,10 +34,21 @@ signals:
 protected:
     fn closeEvent(QCloseEvent* event) -> void override ;
 
+private slots:
+    fn sideCardReady() -> void;
+    fn viewAreaReady() -> void;
+
+private:
+    fn loadInitialFile() -> void;
+
 private:
     ViewArea* view_area;
 
     Ui::MainApp *ui;
+
+    Option<QString> file_to_load;
+    bool side_card_ready;
+    bool view_area_ready;
 };
 
 

@@ -77,8 +77,12 @@ public:
     fn saveVolumeWidget(VolumeWidget* volWid) -> void;
     fn setSaveLayout(QVBoxLayout* saveLayout) -> void;
 
+signals:
+    fn ready() -> void;
+
 public slots:
     fn addSingleElement() -> void;
+    fn volumeWidgetReady() -> void;
 
 protected:
     fn newElement() -> InstanceElement* override;

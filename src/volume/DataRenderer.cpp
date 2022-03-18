@@ -204,7 +204,7 @@ fn DataRenderer::resize(i32 w, i32 h) -> void {
 
     let nearPlane{ 0.5f };
     let farPlane{ 32.0f };
-    let fov{ 60.0f };
+    let fov{ 45.0f };
 
     projection_matrix.setToIdentity();
     projection_matrix.perspective(fov, aspectRatio, nearPlane, farPlane);

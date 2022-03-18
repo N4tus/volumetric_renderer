@@ -21,7 +21,11 @@ int main(int argc, char *argv[]) {
     QDir::setSearchPaths("shader", {":/shader_src"});
 #endif
 
-    MainApp app{};
+    let argList{ QApplication::arguments() };
+    auto fileToLoad{
+            (argList.size() >= 2) ? std::make_optional(argList[1]) : None
+    };
+    MainApp app{std::move(fileToLoad)};
     app.show();
     return QApplication::exec();
 }

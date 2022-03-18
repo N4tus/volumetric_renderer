@@ -25,7 +25,7 @@ fn VolumeTexture::bind() -> void {
         }
         if (volume) {
             auto& t{ tex };
-            t.setBorderColor(1.0f, 1.0f, 1.0f, 1.0f);
+            t.setBorderColor(0.0f, 0.0f, 0.0f, 0.0f);
             t.setWrapMode(QOpenGLTexture::ClampToBorder);
             t.setFormat(QOpenGLTexture::R16F);
             t.setMinificationFilter(QOpenGLTexture::Linear);

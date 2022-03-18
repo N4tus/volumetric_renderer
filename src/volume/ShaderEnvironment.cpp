@@ -32,6 +32,8 @@ fn createShader(QOpenGLShaderProgram& program, const QString& name, const QStrin
 fn ShaderEnvironment::init() -> void {
     if (!initialized) {
         initializeOpenGLFunctions();
+        createShader(xray_average, "xray average", "volume", "xray_average");
+        createShader(xray_maximum, "xray maximum", "volume", "xray_maximum");
         createShader(cube, "cube", "cube", "cube");
         createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
         createShader(histogram, "histogram", "depth_texture_quad", "histogram_quad");
@@ -41,12 +43,18 @@ fn ShaderEnvironment::init() -> void {
 
 #ifdef QT_DEBUG
 fn ShaderEnvironment::reload() -> void {
+    xray_average.removeAllShaders();
+    xray_average.release();
+    xray_maximum.removeAllShaders();
+    xray_maximum.release();
     cube.removeAllShaders();
     cube.release();
     depth_texture.removeAllShaders();
     depth_texture.release();
     histogram.removeAllShaders();
     histogram.release();
+    createShader(xray_average, "xray average", "volume", "xray_average");
+    createShader(xray_maximum, "xray maximum", "volume", "xray_maximum");
     createShader(cube, "cube", "cube", "cube");
     createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
     createShader(histogram, "histogram", "depth_texture_quad", "histogram_quad");

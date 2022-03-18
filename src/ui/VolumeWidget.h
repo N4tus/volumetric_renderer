@@ -28,6 +28,9 @@ public:
         return ref;
     };
 
+signals:
+    fn ready() -> void;
+
 public slots:
     fn update2(PropertyLinkType link) -> void;
 

@@ -17,27 +17,40 @@ fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
         glDepthFunc(GL_LESS);
 
         let modelViewProjectionMatrix{ projection_matrix * *camera_position.data };
+        let invertedViewProjection{ modelViewProjectionMatrix.inverted() };
 
+        auto& s = x_ray_variant ? shader->xray_average : shader->xray_maximum;
 
-        shader->cube.bind();
-        shader->cube.setUniformValue("modelViewProjectionMatrix", modelViewProjectionMatrix);
+        s.bind();
+        s.setUniformValue("viewProjection", modelViewProjectionMatrix);
+        s.setUniformValue("inversViewProjection", invertedViewProjection);
+        let volDimLoc{ s.uniformLocation("volumeDimensions") };
+        let volSpacingLoc{ s.uniformLocation("volumeSpacing") };
+        let& vol{ *vol_tex->getVolume() };
+        glUniform3f(
+                volDimLoc,
+                static_cast<f32>(vol.width),
+                static_cast<f32>(vol.height),
+                static_cast<f32>(vol.depth)
+        );
+        glUniform3f(volSpacingLoc, vol.spacing_x, vol.spacing_y, vol.spacing_z);
 
         glActiveTexture(GL_TEXTURE0);
-        shader->cube.setUniformValue("volumeTexture", 0);
+        s.setUniformValue("volumeTexture", 0);
         vol_tex->bind();
 
-        geo_env->cube.bind();
+        geo_env->quad.bind();
 
-        let location{ shader->cube.attributeLocation("vertexPosition") };
-        shader->cube.enableAttributeArray(location);
-        shader->cube.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
+        let location{ s.attributeLocation("vertexPosition") };
+        s.enableAttributeArray(location);
+        s.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
 
-        geo_env->cube.draw();
+        geo_env->quad.draw();
 
         glActiveTexture(GL_TEXTURE0);
         vol_tex->unbind();
 
-        shader->cube.release();
+        s.release();
     }
 }
 
@@ -60,8 +73,17 @@ fn DataRenderer::renderImGuiVolume(const VolumeRenderer &r) -> void {
     ImGuizmo::BeginFrame();
     ImGuizmo::Enable(true);
 
-    ImGui::Text("Hello");
-    ImGui::Button("Test");
+    if (x_ray_variant) {
+        if (ImGui::Button("maximum")) {
+            x_ray_variant = false;
+            markForRedraw();
+        }
+    } else {
+        if (ImGui::Button("average")) {
+            x_ray_variant = true;
+            markForRedraw();
+        }
+    }
 
     static QMatrix4x4 matrix{};
     static bool init = true;

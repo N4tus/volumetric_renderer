@@ -8,7 +8,7 @@ uniform vec4 color;
 void main() {
     float h = texture(histogram, texCoord.x).r;
     float y = texCoord.y;
-    y *= y/3.0;
+    y *= y * y;
     if (y < h) {
         fragmentColor = color;
     } else {

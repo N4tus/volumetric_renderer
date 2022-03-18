@@ -4,11 +4,15 @@
 #include "../volume/dat_reader.h"
 #include "SideCard.h"
 
-MainApp::MainApp(QWidget *parent) :
+MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
         QMainWindow{parent},
-        ui{new Ui::MainApp}
+        ui{new Ui::MainApp},
+        file_to_load{std::move(fileToLoad)},
+        side_card_ready{false},
+        view_area_ready{false}
 {
     ui->setupUi(this);
+    resize(screen()->availableGeometry().size() * 0.7);
     let volTex{     std::make_shared<VolumeTexture>() };
     let shaderEnv{  std::make_shared<ShaderEnvironment>() };
     let geoEnv{  std::make_shared<GeometryEnvironment>() };
@@ -16,6 +20,7 @@ MainApp::MainApp(QWidget *parent) :
     let properties{ std::make_shared<SharedProperties>() };
     let cameraLinkToken{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
     view_area = new ViewArea{ dispatcher, properties, cameraLinkToken };
+    let sideCardWidget{ new SideCard{geoEnv, shaderEnv, volTex} };
     let layout{ new QVBoxLayout{} };
     layout->setSpacing(0);
     layout->addWidget(view_area);
@@ -31,8 +36,9 @@ MainApp::MainApp(QWidget *parent) :
     connect(ui->actionLoadDat, &QAction::triggered, this, &MainApp::loadDat);
     connect(this, &MainApp::datLoaded, &*volTex, &VolumeTexture::overrideVolume);
     connect(this, &MainApp::closeRequest, &*volTex, &VolumeTexture::deleteTexture);
+    connect(view_area, &ViewArea::ready, this, &MainApp::viewAreaReady);
+    connect(sideCardWidget, &SideCard::ready, this, &MainApp::sideCardReady);
 
-    let sideCardWidget{ new SideCard{geoEnv, shaderEnv, volTex} };
 
     let areaWidget{ new QWidget{} };
     areaWidget->setLayout(layout);
@@ -41,6 +47,8 @@ MainApp::MainApp(QWidget *parent) :
     mainLayout->setHandleWidth(10);
     mainLayout->addWidget(areaWidget);
     mainLayout->addWidget(sideCardWidget);
+    let w{ static_cast<f32>(width()) };
+    mainLayout->setSizes(QList<i32>{static_cast<i32>(w * 0.7), static_cast<i32>(w * 0.3)});
     mainLayout->setAutoFillBackground(true);
     QPalette p{};
     p.setColor(QPalette::Window, QColor{170, 127, 170});
@@ -55,14 +63,17 @@ MainApp::~MainApp() {
 
 fn MainApp::loadDat() -> void {
     auto vol{ read_volume_dat_with_dialog(this) };
-    if (vol.has_value()) {
+    if (vol) {
         if (*vol) {
             emit datLoaded(MoveCell{std::move(**vol)});
         }
     } else {
         switch (vol.error()) {
-            case ReadVolumeDatError::FILE_NOT_FOUND:
-                qWarning() << "File not found";
+            case ReadVolumeDatError::DAT_FILE_NOT_FOUND:
+                qWarning() << "Dat file not found";
+                break;
+            case ReadVolumeDatError::INI_FILE_NOT_FOUND:
+                qWarning() << "Ini file not found";
                 break;
             case ReadVolumeDatError::ERROR_READING_FILE:
                 qWarning() << "error reading file";
@@ -74,7 +85,45 @@ fn MainApp::loadDat() -> void {
     }
 }
 
+fn MainApp::sideCardReady() -> void {
+    side_card_ready = true;
+    qDebug() << "side card ready";
+    loadInitialFile();
+}
+
+fn MainApp::viewAreaReady() -> void {
+    view_area_ready = true;
+    qDebug() << "view area ready";
+    loadInitialFile();
+}
+
 fn MainApp::closeEvent(QCloseEvent* event) -> void {
     emit closeRequest();
+}
+
+fn MainApp::loadInitialFile() -> void {
+    if (side_card_ready && view_area_ready && file_to_load) {
+        qDebug() << "load init file";
+        auto vol{ read_volume_dat(std::filesystem::path{file_to_load->toStdString()}) };
+        if (vol) {
+            emit datLoaded(MoveCell{std::move(*vol)});
+            file_to_load = None;
+        } else {
+            switch (vol.error()) {
+                case ReadVolumeDatError::DAT_FILE_NOT_FOUND:
+                    qWarning() << "Dat file not found";
+                    break;
+                case ReadVolumeDatError::INI_FILE_NOT_FOUND:
+                    qWarning() << "Ini file not found";
+                    break;
+                case ReadVolumeDatError::ERROR_READING_FILE:
+                    qWarning() << "error reading file";
+                    break;
+                case ReadVolumeDatError::FILE_TOO_BIG:
+                    qWarning() << "file too big";
+                    break;
+            }
+        }
+    }
 }
 

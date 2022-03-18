@@ -39,9 +39,7 @@ fn VolumeWidget::initializeGL() -> void {
         let i{ *idx };
         data_renderer = i;
     }
-//    let timer{ new QTimer{} };
-//    QObject::connect(timer, SIGNAL(timeout()), this, SLOT(update()));
-//    timer->start(32);
+    emit ready();
 }
 
 fn VolumeWidget::resizeGL(i32 w, i32 h) -> void {

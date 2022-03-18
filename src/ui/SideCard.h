@@ -33,6 +33,7 @@ private slots:
 signals:
     fn renderTransFn() -> void;
     fn setTransferFunction(MoveCell<TransferFunction>) -> void;
+    fn ready() -> void;
 
 private:
     std::shared_ptr<QOpenGLTexture> histogram_tex;

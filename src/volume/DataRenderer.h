@@ -101,6 +101,8 @@ private:
     bool needs_redraw;
     u32 update_count;
 
+    bool x_ray_variant;
+
     CameraPosition camera_position;
 
 #ifdef Q_TEST

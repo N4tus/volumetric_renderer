@@ -3,12 +3,13 @@
 //
 #include <QFile>
 #include <QFileDialog>
+#include <QSettings>
 #include "dat_reader.h"
 
 fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolumeDatError> {
     QFile file{name};
     if (!file.open(QIODevice::ReadOnly)){
-        return tl::make_unexpected(ReadVolumeDatError::FILE_NOT_FOUND);
+        return tl::make_unexpected(ReadVolumeDatError::DAT_FILE_NOT_FOUND);
     }
 
     QDataStream stream{&file};
@@ -36,11 +37,20 @@ fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolu
         voxel *= 16;
     }
 
+    auto iniName{ name };
+    iniName.replace_extension("ini");
+    let iniNameStr{ QString::fromStdString(iniName.string()) };
+
+    QSettings ini{iniNameStr, QSettings::IniFormat};
+
     return Volume {
         std::move(data),
         w,
         h,
         d,
+        ini.value("DatFile/oldDat Spacing X", 1.0).toFloat(),
+        ini.value("DatFile/oldDat Spacing Y", 1.0).toFloat(),
+        ini.value("DatFile/oldDat Spacing Z", 1.0).toFloat()
     };
 }
 
