@@ -12,11 +12,14 @@
 #include <QMouseEvent>
 
 #include "Fbo.h"
-#include "histogram.h"
 #include "ShaderEnvironment.h"
 #include "geometry_environment.h"
+#include "VolumeTexture.h"
 
 #include "../oxidize.h"
+
+const i32 TRANS_FN_TEX_SIZE = 512;
+const f32 TRANS_FN_TEX_SIZE_F = static_cast<f32>(TRANS_FN_TEX_SIZE);
 
 class MousePressAction {
 public:
@@ -41,7 +44,7 @@ private:
 class TransferFunction : protected QOpenGLExtraFunctions{
     NO_COPY(TransferFunction);
 public:
-    TransferFunction(std::shared_ptr<QOpenGLTexture> histogramTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, i32 width, i32 height);
+    TransferFunction(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, i32 width, i32 height);
     TransferFunction(TransferFunction&&) = default;
     TransferFunction& operator=(TransferFunction&&) = default;
     ~TransferFunction() = default;
@@ -63,6 +66,7 @@ public:
         QList<IndexedPoint> points;
 
         friend class TransferFunction;
+        friend class TransferFunctionSamplerTest;
     };
 
     fn renderHistogram() -> void;
@@ -74,6 +78,7 @@ public:
     fn resize(i32 w, i32 h) -> void;
     fn colorSelected(const QColor& color) -> bool;
     fn addSegment() -> void;
+    fn writeToTex(GLTex& tex) -> void;
 
 private:
     struct PointIdx {
@@ -84,12 +89,13 @@ private:
     fn checkPointCollision(QVector2D mp) -> Option<PointIdx>;
     fn sortAndCorrect() -> void;
     fn removeSegment(PointIdx pIdx) -> bool;
+    fn sample(std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE>& buffer) -> void;
 
 private:
     std::vector<Segment> segments;
     std::shared_ptr<ShaderEnvironment> shader;
     std::shared_ptr<GeometryEnvironment> geo_env;
-    std::shared_ptr<QOpenGLTexture> histogram_tex;
+    std::shared_ptr<VolumeTexture> vol_tex;
     bool initialized;
 
     Option<PointIdx> selected_point;
@@ -103,6 +109,7 @@ private:
     QPoint last_mouse_pos;
 
     friend class TransFnColorDialog;
+    friend class TransferFunctionSamplerTest;
 };
 
 

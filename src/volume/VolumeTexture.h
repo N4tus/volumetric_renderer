@@ -9,10 +9,11 @@
 
 #include <QObject>
 #include <QOpenGLExtraFunctions>
-#include <QOpenGLTexture>
 #include <optional>
 #include "volume.h"
 #include "../util/MoveCell.h"
+#include "ShaderEnvironment.h"
+#include "GLTex.h"
 
 class VolumeTexture : public QObject, protected QOpenGLExtraFunctions {
     Q_OBJECT
@@ -21,12 +22,16 @@ public:
     VolumeTexture(VolumeTexture&& volumeTexture) = delete;
     VolumeTexture& operator=(VolumeTexture&& volumeTexture) = delete;
 
-    VolumeTexture();
+    VolumeTexture(std::shared_ptr<ShaderEnvironment> shaderEnv);
 
     [[nodiscard]]
     fn hasTexture() const -> bool;
     fn bind() -> void;
     fn unbind() -> void;
+    fn bindGradient() -> void;
+    fn unbindGradient() -> void;
+    fn bindHistogram() -> void;
+    fn unbindHistogram() -> void;
     fn getVolume() -> Option<Volume>&;
 
 signals:
@@ -37,13 +42,15 @@ public slots:
     fn deleteTexture() -> void;
 
 private:
-    enum Flags : u8 {
-        Dirty = 1 << 0,
-        Initialize = 1 << 1,
-    };
+    fn init() -> void;
+
+private:
+    std::shared_ptr<ShaderEnvironment> shader_env;
     Option<Volume> volume;
-    QOpenGLTexture tex;
-    u8 flags;
+    GLTex tex;
+    GLTex gradient;
+    GLTex histogram;
+    bool initialized;
 };
 
 

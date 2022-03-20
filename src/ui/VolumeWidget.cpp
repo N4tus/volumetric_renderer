@@ -113,3 +113,7 @@ fn VolumeWidget::detachFromRenderer() -> void {
     dispatcher->detachFromRenderer(data_renderer);
     properties->removeAllLinks(data_renderer);
 }
+
+fn VolumeWidget::dataRenderer() -> RendererIndex {
+    return data_renderer;
+}

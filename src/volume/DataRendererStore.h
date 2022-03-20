@@ -8,6 +8,7 @@
 #include "DataRenderer.h"
 #include "RendererIndex.h"
 #include "../oxidize.h"
+#include "TransferFunction.h"
 
 
 class DataRendererStore {
@@ -48,6 +49,14 @@ public:
     fn get(RendererIndex idx) -> DataRenderer*;
     fn get(RendererIndex idx) const -> const DataRenderer*;
 
+    /// get the transfer function associated with the given renderer. This may NOT be the currently used transfer function,
+    /// but the transfer function owned by this renderer.
+    fn getTransFn(RendererIndex idx) -> TransferFunction*;
+
+    /// get the transfer function associated with the given renderer. This may NOT be the currently used transfer function,
+    /// but the transfer function owned by this renderer.
+    fn getTransFn(RendererIndex idx) const -> const TransferFunction*;
+
     fn begin() -> DataRendererStoreIter;
     fn end() -> DataRendererStoreIter;
 
@@ -58,6 +67,8 @@ private:
     fn findFree() const -> Option<u8>;
     fn getRendererByIdx(u8) -> DataRenderer*;
     fn getRendererByIdx(u8) const -> const DataRenderer*;
+    fn getTransferFnByIdx(u8) -> TransferFunction*;
+    fn getTransferFnByIdx(u8) const -> const TransferFunction*;
     fn getGenerationByIdx(u8) const -> u8;
     fn getFreeByIdx(u8) const -> u8;
 
@@ -68,6 +79,12 @@ private:
     DataRenderer r3;
     DataRenderer r4;
     DataRenderer r5;
+    TransferFunction t0;
+    TransferFunction t1;
+    TransferFunction t2;
+    TransferFunction t3;
+    TransferFunction t4;
+    TransferFunction t5;
     u8 g0;
     u8 g1;
     u8 g2;

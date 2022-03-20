@@ -7,16 +7,17 @@
 
 #include <QOpenGLWidget>
 #include "../volume/TransferFunction.h"
-#include "../util/MoveCell.h"
+#include "../volume/RendererIndex.h"
+#include "../volume/UpdateDispatcher.h"
 #include "../oxidize.h"
 
 class TransferFnWidget : public QOpenGLWidget, protected QOpenGLExtraFunctions{
     Q_OBJECT
 public:
-    explicit TransferFnWidget(QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
+    explicit TransferFnWidget(std::shared_ptr<UpdateDispatcher> dispatcher, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
 
 public slots:
-    fn setTransferFunction(MoveCell<TransferFunction> transFn) -> void;
+    fn setTransferFunction(RendererIndex transFn) -> void;
     fn update2() -> void;
     fn addSegment() -> void;
 
@@ -38,7 +39,8 @@ protected:
 
 
 private:
-    Option<TransferFunction> trans_fn;
+    TransferFunction* trans_fn;
+    std::shared_ptr<UpdateDispatcher> dispatcher;
 };
 
 

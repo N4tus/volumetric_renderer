@@ -6,5 +6,7 @@
         <file>shader_src/volume-vs.glsl</file>
         <file>shader_src/depth_texture_quad-vs.glsl</file>
         <file>shader_src/depth_texture_quad-fs.glsl</file>
+        <file>shader_src/histogram_gradient-cs.glsl</file>
+        <file>shader_src/histogram_postprocess-cs.glsl</file>
     </qresource>
 </RCC>

@@ -6,13 +6,17 @@
 #include <QColorDialog>
 #include "TransferFnWidget.h"
 
-TransferFnWidget::TransferFnWidget(QWidget* parent, Qt::WindowFlags f) : QOpenGLWidget{parent, f}, trans_fn{None} {
-
+TransferFnWidget::TransferFnWidget(std::shared_ptr<UpdateDispatcher> dispatcher, QWidget* parent, Qt::WindowFlags f) :
+    QOpenGLWidget{parent, f},
+    trans_fn{nullptr},
+    dispatcher{std::move(dispatcher)}
+{
 }
 
-fn TransferFnWidget::setTransferFunction(MoveCell<TransferFunction> transFn) -> void {
-    trans_fn = std::move(transFn.take());
-    trans_fn->init();
+fn TransferFnWidget::setTransferFunction(RendererIndex transFn) -> void {
+    trans_fn = dispatcher->getTransFn(transFn);
+    TRY(trans_fn)->resize(width(), height());
+    update2();
 }
 
 fn TransferFnWidget::initializeGL() -> void {

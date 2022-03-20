@@ -10,7 +10,13 @@ DataRendererStore::DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std:
     r2{volTex, geoEnv, shaderEnv},
     r3{volTex, geoEnv, shaderEnv},
     r4{volTex, geoEnv, shaderEnv},
-    r5{std::move(volTex), std::move(geoEnv), std::move(shaderEnv)},
+    r5{volTex, geoEnv, shaderEnv},
+    t0{volTex, geoEnv, shaderEnv, 10, 10},
+    t1{volTex, geoEnv, shaderEnv, 10, 10},
+    t2{volTex, geoEnv, shaderEnv, 10, 10},
+    t3{volTex, geoEnv, shaderEnv, 10, 10},
+    t4{volTex, geoEnv, shaderEnv, 10, 10},
+    t5{std::move(volTex), std::move(geoEnv), std::move(shaderEnv), 10, 10},
     g0{0},
     g1{0},
     g2{0},
@@ -27,6 +33,7 @@ fn DataRendererStore::requestNew(VolumeWidget* volWidget) -> Option<RendererInde
     if (let freeIdx{ findFree() }; freeIdx){
         RendererIndex newIdx { *freeIdx, getGenerationByIdx(*freeIdx) };
         getRendererByIdx(*freeIdx)->init(volWidget);
+        getTransferFnByIdx(*freeIdx)->init();
         free &= ~getFreeByIdx(*freeIdx);
         return newIdx;
     } else {
@@ -44,6 +51,20 @@ fn DataRendererStore::get(RendererIndex idx) -> DataRenderer* {
 fn DataRendererStore::get(RendererIndex idx) const -> const DataRenderer* {
     if (getGenerationByIdx(idx.index) == idx.generation){
         return getRendererByIdx(idx.index);
+    }
+    return nullptr;
+}
+
+fn DataRendererStore::getTransFn(RendererIndex idx) -> TransferFunction* {
+    if (getGenerationByIdx(idx.index) == idx.generation){
+        return getTransferFnByIdx(idx.index);
+    }
+    return nullptr;
+}
+
+fn DataRendererStore::getTransFn(RendererIndex idx) const -> const TransferFunction* {
+    if (getGenerationByIdx(idx.index) == idx.generation){
+        return getTransferFnByIdx(idx.index);
     }
     return nullptr;
 }
@@ -117,6 +138,44 @@ fn DataRendererStore::getRendererByIdx(u8 idx) const -> const DataRenderer* {
             return &r4;
         case 5:
             return &r5;
+        default:
+            qFatal("request for DataRenderer with out of bounds index: %d", idx);
+    }
+}
+
+fn DataRendererStore::getTransferFnByIdx(u8 idx) -> TransferFunction* {
+    switch(idx) {
+        case 0:
+            return &t0;
+        case 1:
+            return &t1;
+        case 2:
+            return &t2;
+        case 3:
+            return &t3;
+        case 4:
+            return &t4;
+        case 5:
+            return &t5;
+        default:
+            qFatal("request for DataRenderer with out of bounds index: %d", idx);
+    }
+}
+
+fn DataRendererStore::getTransferFnByIdx(u8 idx) const -> const TransferFunction* {
+    switch(idx) {
+        case 0:
+            return &t0;
+        case 1:
+            return &t1;
+        case 2:
+            return &t2;
+        case 3:
+            return &t3;
+        case 4:
+            return &t4;
+        case 5:
+            return &t5;
         default:
             qFatal("request for DataRenderer with out of bounds index: %d", idx);
     }

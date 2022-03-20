@@ -8,39 +8,39 @@
 #include <memory>
 
 #include <QDockWidget>
-#include <QOpenGLTexture>
 #include <QPushButton>
-#include "../volume/histogram.h"
 #include "../volume/VolumeTexture.h"
 #include "../volume/geometry_environment.h"
 #include "../volume/ShaderEnvironment.h"
 #include "../volume/TransferFunction.h"
+#include "../volume/UpdateDispatcher.h"
 #include "../oxidize.h"
+#include "TransferFnWidget.h"
 
 class SideCard : public QWidget {
     Q_OBJECT
 public:
-    explicit SideCard(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, std::shared_ptr<VolumeTexture> volume, QWidget* parent = nullptr);
+    explicit SideCard(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, std::shared_ptr<VolumeTexture> volume, QWidget* parent = nullptr);
 
 public slots:
-    fn recreateHistogram() -> void;
     fn addedSegment() -> void;
     fn addSegment() -> void;
+    fn setTransferFunction(RendererIndex transFn) -> void;
 
 private slots:
     fn init() -> void;
 
 signals:
     fn renderTransFn() -> void;
-    fn setTransferFunction(MoveCell<TransferFunction>) -> void;
     fn ready() -> void;
 
 private:
-    std::shared_ptr<QOpenGLTexture> histogram_tex;
     std::shared_ptr<VolumeTexture> volume_tex;
-    Histogram histogram;
     std::shared_ptr<GeometryEnvironment> geo_env;
     std::shared_ptr<ShaderEnvironment> shader_env;
+    std::shared_ptr<UpdateDispatcher> dispatcher;
+
+    TransferFnWidget* transfer_fn_widget;
 
     QPushButton* add_segment_btn;
 };

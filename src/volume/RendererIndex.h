@@ -12,7 +12,8 @@ struct RendererIndex {
     RendererIndex(const RendererIndex& other) = default;
     RendererIndex& operator=(const RendererIndex& other) = default;
 
-    bool operator<=>(const RendererIndex& other) const = default;
+    bool operator==(const RendererIndex& other) const = default;
+    bool operator!=(const RendererIndex& other) const = default;
 
 private:
     RendererIndex(u8 index, u8 generation);

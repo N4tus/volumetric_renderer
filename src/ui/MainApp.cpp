@@ -13,14 +13,14 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
 {
     ui->setupUi(this);
     resize(screen()->availableGeometry().size() * 0.7);
-    let volTex{     std::make_shared<VolumeTexture>() };
     let shaderEnv{  std::make_shared<ShaderEnvironment>() };
+    let volTex{     std::make_shared<VolumeTexture>(shaderEnv) };
     let geoEnv{  std::make_shared<GeometryEnvironment>() };
     let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
     let properties{ std::make_shared<SharedProperties>() };
     let cameraLinkToken{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
     view_area = new ViewArea{ dispatcher, properties, cameraLinkToken };
-    let sideCardWidget{ new SideCard{geoEnv, shaderEnv, volTex} };
+    let sideCardWidget{ new SideCard{dispatcher, geoEnv, shaderEnv, volTex} };
     let layout{ new QVBoxLayout{} };
     layout->setSpacing(0);
     layout->addWidget(view_area);
@@ -38,7 +38,7 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     connect(this, &MainApp::closeRequest, &*volTex, &VolumeTexture::deleteTexture);
     connect(view_area, &ViewArea::ready, this, &MainApp::viewAreaReady);
     connect(sideCardWidget, &SideCard::ready, this, &MainApp::sideCardReady);
-
+    connect(view_area, &ViewArea::selectTransferFunction, sideCardWidget, &SideCard::setTransferFunction);
 
     let areaWidget{ new QWidget{} };
     areaWidget->setLayout(layout);

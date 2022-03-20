@@ -2,7 +2,7 @@
 // Created by janek on 22.02.22.
 //
 
-#include <QTestAccessibility>
+#include <qtestcase.h>
 #include "UpdateDispatcherTest.h"
 #include "../src/volume/SharedProperties.h"
 
@@ -16,8 +16,8 @@ fn update2(SharedProperties& properties, UpdateDispatcher& dispatcher, LinkToken
 }
 
 fn UpdateDispatcherTest::new_redraw_no_links() -> void {
-    auto volTex{ std::make_shared<VolumeTexture>() };
     let shaderEnv{  std::make_shared<ShaderEnvironment>() };
+    auto volTex{ std::make_shared<VolumeTexture>(shaderEnv) };
     let geoEnv{  std::make_shared<GeometryEnvironment>() };
     let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
     let properties{ new SharedProperties{}};
@@ -32,8 +32,8 @@ fn UpdateDispatcherTest::new_redraw_no_links() -> void {
 }
 
 fn UpdateDispatcherTest::new_redraw_1_links() -> void {
-    auto volTex{ std::make_shared<VolumeTexture>() };
     let shaderEnv{  std::make_shared<ShaderEnvironment>() };
+    auto volTex{ std::make_shared<VolumeTexture>(shaderEnv) };
     let geoEnv{  std::make_shared<GeometryEnvironment>() };
     let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
     let properties{ new SharedProperties{}};
@@ -77,8 +77,8 @@ fn UpdateDispatcherTest::new_redraw_1_links() -> void {
 }
 
 fn UpdateDispatcherTest::add_token_redraw_remove_token_redraw() -> void {
-    auto volTex{ std::make_shared<VolumeTexture>() };
     let shaderEnv{  std::make_shared<ShaderEnvironment>() };
+    auto volTex{ std::make_shared<VolumeTexture>(shaderEnv) };
     let geoEnv{  std::make_shared<GeometryEnvironment>() };
     let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
     let properties{ new SharedProperties{}};
@@ -136,8 +136,8 @@ fn UpdateDispatcherTest::add_token_redraw_remove_token_redraw() -> void {
 }
 
 fn UpdateDispatcherTest::multiple_tokens() -> void {
-    auto volTex{ std::make_shared<VolumeTexture>() };
     let shaderEnv{  std::make_shared<ShaderEnvironment>() };
+    auto volTex{ std::make_shared<VolumeTexture>(shaderEnv) };
     let geoEnv{  std::make_shared<GeometryEnvironment>() };
     let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
     let properties{ new SharedProperties{}};

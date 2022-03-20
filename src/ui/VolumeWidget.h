@@ -27,6 +27,7 @@ public:
     inline fn getImGuiRef() -> QtImGui::RenderRef {
         return ref;
     };
+    fn dataRenderer() -> RendererIndex;
 
 signals:
     fn ready() -> void;

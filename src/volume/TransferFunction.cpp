@@ -2,22 +2,26 @@
 // Created by janek on 08.03.22.
 //
 
-#include <range/v3/view/zip.hpp>
+#include <range/v3/view/iota.hpp>
 #include <QPainter>
 #include <QMenu>
 #include "TransferFunction.h"
 
 static constexpr i32 RADIUS{ 5 };
 
-TransferFunction::TransferFunction(std::shared_ptr<QOpenGLTexture> histogramTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, i32 width, i32 height) :
+TransferFunction::TransferFunction(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, i32 width, i32 height) :
     segments{},
-    histogram_tex{std::move(histogramTex)},
+    vol_tex{std::move(volTex)},
     shader{std::move(shaderEnv)},
     geo_env{std::move(geoEnv)},
     initialized{false},
     segment_to_add{true},
     width{static_cast<f32>(width)},
-    height{static_cast<f32>(height)}
+    height{static_cast<f32>(height)},
+    selected_point{},
+    selected_point_for_color{},
+    last_selected_segment{},
+    last_mouse_pos{}
 { }
 
 fn TransferFunction::renderHistogram() -> void {
@@ -26,7 +30,7 @@ fn TransferFunction::renderHistogram() -> void {
     shader->histogram.bind();
 
     glActiveTexture(GL_TEXTURE0);
-    histogram_tex->bind();
+    vol_tex->bindHistogram();
     shader->histogram.setUniformValue("histogram", 0);
 
     let red{ QColor{255, 0, 0} };
@@ -41,17 +45,21 @@ fn TransferFunction::renderHistogram() -> void {
     geo_env->quad.draw();
 
     geo_env->quad.unbind();
-    histogram_tex->release();
+    vol_tex->unbindHistogram();
     shader->histogram.release();
 }
 
 fn TransferFunction::init() -> void {
     if (!initialized) {
         initializeOpenGLFunctions();
-        geo_env->create();
-        shader->init();
         initialized = true;
     }
+    segments.clear();
+    segment_to_add = true;
+    selected_point = None;
+    selected_point_for_color = None;
+    last_selected_segment = None;
+    last_mouse_pos = QPoint{};
 }
 
 fn TransferFunction::renderCurves(QPainter& p) -> void {
@@ -235,4 +243,71 @@ fn TransferFunction::removeSegment(PointIdx pIdx) -> bool {
 fn TransferFunction::resize(i32 w, i32 h) -> void {
     width = static_cast<f32>(w);
     height = static_cast<f32>(h);
+}
+
+
+fn TransferFunction::writeToTex(GLTex& tex) -> void {
+    tex.setBorderColor(0.0f, 0.0f, 0.0f, 0.0f);
+    tex.setWrapMode(QOpenGLTexture::ClampToBorder);
+    tex.setFormat(QOpenGLTexture::RGBA32F);
+    tex.setMinificationFilter(QOpenGLTexture::Linear);
+    tex.setMagnificationFilter(QOpenGLTexture::Linear);
+    tex.setAutoMipMapGenerationEnabled(false);
+    tex.setSize(TRANS_FN_TEX_SIZE);
+    tex.allocateStorage();
+
+    std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE> transFnData{};
+    sample(transFnData);
+
+    tex.setData(QOpenGLTexture::RGBA, QOpenGLTexture::Float32, transFnData.data());
+}
+
+fn TransferFunction::sample(std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE>& buffer) -> void {
+    std::vector<std::array<f32, TRANS_FN_TEX_SIZE>> segmentAlphaPoints{};
+    segmentAlphaPoints.resize(segments.size());
+
+    let toIdx{ [](f32 x, bool lowerBound){ return static_cast<i32>(std::ceil(x * TRANS_FN_TEX_SIZE)); } };
+
+    for (let segIdx : ranges::views::ints(0, static_cast<i32>(segments.size()))) {
+        let& seg{ segments[segIdx].points };
+        let& col{ segments[segIdx].color };
+        auto& sap{ segmentAlphaPoints[segIdx] };
+        if (seg.size() >= 2) {
+            auto lower{ seg.front().x };
+            auto lowerIdx{ 0 };
+            for (let i : ranges::views::ints(toIdx(lower, true), toIdx(seg.back().x, false))) {
+                let x{ static_cast<f32>(i)/TRANS_FN_TEX_SIZE_F };
+                auto upperIdx{ lowerIdx+1 };
+                auto upper{ seg[upperIdx].x };
+                while (x > upper && upperIdx < seg.size()-1) {
+                    lowerIdx++;
+                    upperIdx++;
+                    lower = seg[lowerIdx].x;
+                    upper = seg[upperIdx].x;
+                }
+                sap[i] = std::lerp(seg[lowerIdx].y, seg[upperIdx].y, (x-lower)/(upper - lower));
+            }
+        }
+    }
+    for (let i : ranges::views::ints(0, TRANS_FN_TEX_SIZE)) {
+        f32 r{0.0}, g{0.0}, b{0.0};
+        f32 alpha{0.0};
+        f32 alphaSum{0.0};
+        for (let segIdx : ranges::views::ints(0, static_cast<i32>(segments.size()))) {
+            let sapValue{ segmentAlphaPoints[segIdx][i] };
+            alpha = std::max(alpha, sapValue);
+            alphaSum += sapValue;
+        }
+        if (alphaSum != 0.0) {
+            for (let segIdx : ranges::views::ints(0, static_cast<i32>(segments.size()))) {
+                let sapValue{ segmentAlphaPoints[segIdx][i] };
+                f32 sr{0.0}, sg{0.0}, sb{0.0};
+                segments[segIdx].color.getRgbF(&sr, &sg, &sb);
+                r += sr * (sapValue / alphaSum);
+                g += sg * (sapValue / alphaSum);
+                b += sb * (sapValue / alphaSum);
+            }
+        }
+        buffer[i] = {r, g, b, alpha};
+    }
 }

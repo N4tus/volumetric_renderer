@@ -44,6 +44,14 @@ public:
     fn markForRedraw(const std::vector<RendererIndex>& other_renderers) -> void;
     fn detachFromRenderer(RendererIndex idx) -> void;
 
+    /// get the transfer function associated with the given renderer. This may NOT be the currently used transfer function,
+    /// but the transfer function owned by this renderer.
+    fn getTransFn(RendererIndex idx) -> TransferFunction*;
+
+    /// get the transfer function associated with the given renderer. This may NOT be the currently used transfer function,
+    /// but the transfer function owned by this renderer.
+    fn getTransFn(RendererIndex idx) const -> const TransferFunction*;
+
 private slots:
     fn updateAll() -> void;
 

@@ -46,8 +46,8 @@ set(VOLUME_SRC # src/volume/
         geometry_environment.cpp geometry_environment.h
         Fbo.cpp Fbo.h
         ShaderEnvironment.cpp ShaderEnvironment.h
-        histogram.cpp histogram.h
         TransferFunction.cpp TransferFunction.h
+        GLTex.h
         )
 
 set(UI_SRC # src/ui/
@@ -81,7 +81,8 @@ set(SOURCE
         ${resources_vis})
 
 set(TEST_SOURCE
-        test/example_tests.cpp test/example_tests.h test/UpdateDispatcherTest.cpp test/UpdateDispatcherTest.h)
+        test/example_tests.cpp test/example_tests.h test/UpdateDispatcherTest.cpp test/UpdateDispatcherTest.h
+        test/TransferFunctionSamplerTest.cpp test/TransferFunctionSamplerTest.h)
 
 add_executable(vis_project src/main.cpp ${SOURCE})
 
@@ -135,4 +136,5 @@ add_test(NAME test_lower COMMAND vis_project_tests -Tlower)
 add_test(NAME test_upper COMMAND vis_project_tests -Tupper)
 add_test(NAME test_simple COMMAND vis_project_tests -TSimpleTest)
 add_test(NAME update_dispatcher COMMAND vis_project_tests -TUpdateDispatcherTest)
+add_test(NAME trans_fn_sampler COMMAND vis_project_tests -TTransferFunctionSamplerTest)
 

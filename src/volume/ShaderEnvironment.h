@@ -30,6 +30,9 @@ public:
     QOpenGLShaderProgram depth_texture;
     QOpenGLShaderProgram histogram;
 
+    QOpenGLShaderProgram histogram_gradient;
+    QOpenGLShaderProgram histogram_postprocess;
+
 private:
     bool initialized;
 };

@@ -139,11 +139,13 @@ fn VolumeElement::instantiate() -> void {
     let buttonLayout{ new QHBoxLayout{} };
     let removeBtn{ new QPushButton{"remove"} };
     let linkBtn{ new QPushButton{"link"} };
+    let selectTransFnBtn{ new QPushButton{"trans fn"} };
     let vol{ area->takeNeedInitialWidget() ? area->initialWidget() : new VolumeWidget{dispatcher, properties} };
     connect(vol, &VolumeWidget::ready, area, &ViewArea::volumeWidgetReady);
     area->setInitialWidget(vol);
 
     buttonLayout->addWidget(removeBtn);
+    buttonLayout->addWidget(selectTransFnBtn);
     buttonLayout->addWidget(linkBtn);
 
     layout->addLayout(buttonLayout);
@@ -165,5 +167,8 @@ fn VolumeElement::instantiate() -> void {
             vol->unlink(camera_token);
             linkBtn->setText("link");
         }
+    });
+    connect(selectTransFnBtn, &QPushButton::pressed, [this, vol](){
+        emit area->selectTransferFunction(vol->dataRenderer());
     });
 }

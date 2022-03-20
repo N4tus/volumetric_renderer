@@ -106,3 +106,11 @@ fn UpdateDispatcher::detachFromRenderer(RendererIndex idx) -> void {
     }
 }
 
+fn UpdateDispatcher::getTransFn(RendererIndex idx) -> TransferFunction* {
+    return all_renderers.getTransFn(idx);
+}
+
+fn UpdateDispatcher::getTransFn(RendererIndex idx) const -> const TransferFunction* {
+    return all_renderers.getTransFn(idx);
+}
+
