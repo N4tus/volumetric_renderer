@@ -42,7 +42,7 @@ fn SharedProperties::requestToken(PropertyLinkType linkType) -> LinkToken {
     switch (linkType) {
         case PropertyLinkType::CAMERA_POS: {
             u8 i{0};
-            for(auto& element : camera_position_properties) {
+            for (auto& element : camera_position_properties) {
                 if (element.free) {
                     element.data = CameraPosition{};
                     element.generation++;

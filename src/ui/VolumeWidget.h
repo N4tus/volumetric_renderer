@@ -38,6 +38,8 @@ public slots:
     fn link(LinkToken token) -> void;
     fn unlink(LinkToken token) -> void;
     fn detachFromRenderer() -> void;
+    fn startAnimation(PropertyLinkType linkType) -> void;
+    fn stopAnimation(PropertyLinkType linkType) -> void;
 
 protected:
     fn initializeGL() -> void override;

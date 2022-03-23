@@ -4,8 +4,14 @@
 
 #include "UpdateDispatcher.h"
 
-UpdateDispatcher::UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> allRenderers, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent) : QObject{parent}, all_renderers{ std::move(allRenderers), std::move(geoEnv), std::move(shaderEnv) } {
-
+UpdateDispatcher::UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> allRenderers, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent) :
+    QObject{parent},
+    all_renderers{ std::move(allRenderers), std::move(geoEnv), std::move(shaderEnv) },
+    animation_timer{},
+    active_animations{}
+{
+    animation_timer.setInterval(41);
+    connect(&animation_timer, &QTimer::timeout, this, &UpdateDispatcher::animationUpdate);
 }
 
 fn UpdateDispatcher::globalUpdate(RendererIndex idx) -> void {
@@ -45,6 +51,17 @@ fn UpdateDispatcher::updateAll() -> void {
         state = UDState::Idle{};
     }
 }
+
+fn UpdateDispatcher::animationUpdate() -> void {
+    let end{ active_animations.keyEnd() };
+    for (auto keyIt{ active_animations.keyBegin() }; keyIt != end; ++keyIt) {
+        for (let renderIdx : active_animations.values(*keyIt)) {
+            let dataRenderer{ all_renderers.get(renderIdx) };
+            TRY(dataRenderer)->update2(*keyIt);
+        }
+    }
+}
+
 
 fn UpdateDispatcher::requestRenderer(VolumeWidget* volWidget) -> Option<RendererIndex> {
     return all_renderers.requestNew(volWidget);
@@ -114,3 +131,16 @@ fn UpdateDispatcher::getTransFn(RendererIndex idx) const -> const TransferFuncti
     return all_renderers.getTransFn(idx);
 }
 
+fn UpdateDispatcher::startAnimation(RendererIndex idx, PropertyLinkType linkType) -> void {
+    active_animations.insert(linkType, idx);
+    if (!animation_timer.isActive()) {
+        animation_timer.start();
+    }
+}
+
+fn UpdateDispatcher::stopAnimation(RendererIndex idx, PropertyLinkType linkType) -> void {
+    active_animations.remove(linkType, idx);
+    if (active_animations.empty()) {
+        animation_timer.stop();
+    }
+}

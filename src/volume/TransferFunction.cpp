@@ -7,6 +7,8 @@
 #include <QMenu>
 #include "TransferFunction.h"
 
+using namespace ranges::views;
+
 static constexpr i32 RADIUS{ 5 };
 
 TransferFunction::TransferFunction(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, i32 width, i32 height) :
@@ -67,7 +69,7 @@ fn TransferFunction::renderCurves(QPainter& p) -> void {
         p.setBrush({seg.color});
         p.setPen({seg.color});
         Option<std::pair<i32, i32>> previous{ None };
-        for(let vec : seg.points) {
+        for (let vec : seg.points) {
             let x{ static_cast<i32>(vec.x*width) };
             let y{ static_cast<i32>(vec.y*height) };
             p.drawEllipse(x-RADIUS, y-RADIUS, RADIUS*2, RADIUS*2);
@@ -183,7 +185,7 @@ fn TransferFunction::checkPointCollision(QVector2D mp) -> Option<PointIdx> {
     u8 segmentIdx{ 0 };
     for (let& seg : segments) {
         u8 pointIdx{ 0 };
-        for(let vec : seg.points) {
+        for (let vec : seg.points) {
             let x{ vec.x * width };
             let y{ vec.y * height };
             if (QVector2D{x, y}.distanceToPoint(mp) <= RADIUS) {
@@ -212,13 +214,13 @@ fn TransferFunction::addSegment() -> void {
 fn TransferFunction::sortAndCorrect() -> void {
     if (selected_point) {
         auto& seg{ segments[selected_point->segment] };
-        for (int i{0}; i < seg.points.size(); ++i) {
+        for (let i : ints(0LL, seg.points.size())) {
             seg.points[i].idx = i;
         }
         std::sort(seg.points.begin(), seg.points.end(), [](const IndexedPoint& left, const IndexedPoint& right){
             return left.x <= right.x;
         });
-        for (int i{0}; i < seg.points.size(); ++i) {
+        for (let i : ints(0LL, seg.points.size())) {
             if (seg.points[i].idx == selected_point->point) {
                 selected_point->point = i;
                 break;
@@ -268,14 +270,14 @@ fn TransferFunction::sample(std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE>& b
 
     let toIdx{ [](f32 x, bool lowerBound){ return static_cast<i32>(std::ceil(x * TRANS_FN_TEX_SIZE)); } };
 
-    for (let segIdx : ranges::views::ints(0, static_cast<i32>(segments.size()))) {
+    for (let segIdx : ints(0UL, segments.size())) {
         let& seg{ segments[segIdx].points };
         let& col{ segments[segIdx].color };
         auto& sap{ segmentAlphaPoints[segIdx] };
         if (seg.size() >= 2) {
             auto lower{ seg.front().x };
             auto lowerIdx{ 0 };
-            for (let i : ranges::views::ints(toIdx(lower, true), toIdx(seg.back().x, false))) {
+            for (let i : ints(toIdx(lower, true), toIdx(seg.back().x, false))) {
                 let x{ static_cast<f32>(i)/TRANS_FN_TEX_SIZE_F };
                 auto upperIdx{ lowerIdx+1 };
                 auto upper{ seg[upperIdx].x };
@@ -289,17 +291,17 @@ fn TransferFunction::sample(std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE>& b
             }
         }
     }
-    for (let i : ranges::views::ints(0, TRANS_FN_TEX_SIZE)) {
+    for (let i : ints(0, TRANS_FN_TEX_SIZE)) {
         f32 r{0.0}, g{0.0}, b{0.0};
         f32 alpha{0.0};
         f32 alphaSum{0.0};
-        for (let segIdx : ranges::views::ints(0, static_cast<i32>(segments.size()))) {
+        for (let segIdx : ints(0UL, segments.size())) {
             let sapValue{ segmentAlphaPoints[segIdx][i] };
             alpha = std::max(alpha, sapValue);
             alphaSum += sapValue;
         }
         if (alphaSum != 0.0) {
-            for (let segIdx : ranges::views::ints(0, static_cast<i32>(segments.size()))) {
+            for (let segIdx : ints(0UL, segments.size())) {
                 let sapValue{ segmentAlphaPoints[segIdx][i] };
                 f32 sr{0.0}, sg{0.0}, sb{0.0};
                 segments[segIdx].color.getRgbF(&sr, &sg, &sb);

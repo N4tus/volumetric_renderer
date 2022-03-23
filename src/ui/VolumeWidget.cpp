@@ -117,3 +117,11 @@ fn VolumeWidget::detachFromRenderer() -> void {
 fn VolumeWidget::dataRenderer() -> RendererIndex {
     return data_renderer;
 }
+
+fn VolumeWidget::startAnimation(PropertyLinkType linkType) -> void {
+    dispatcher->startAnimation(data_renderer, linkType);
+}
+
+fn VolumeWidget::stopAnimation(PropertyLinkType linkType) -> void {
+    dispatcher->stopAnimation(data_renderer, linkType);
+}

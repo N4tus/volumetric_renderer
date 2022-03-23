@@ -9,6 +9,8 @@
 #include <QOpenGLShaderProgram>
 #include <QMouseEvent>
 #include <QList>
+#include <imgui.h>
+#include <ImGuizmo.h>
 
 #include "VolumeTexture.h"
 #include "renderer_types.h"
@@ -28,6 +30,7 @@ public:
     fn init(VolumeWidget* volWid) -> void;
     fn detachFromRenderer() -> void;
     fn update(u32 count = 1) -> void;
+    fn update2(PropertyLinkType type) -> void;
 
     fn render() -> void;
     fn reinit(const Renderer& rend) -> void;
@@ -102,8 +105,10 @@ private:
     u32 update_count;
 
     bool x_ray_variant;
+    bool animating;
 
     CameraPosition camera_position;
+    ImGuizmo::ViewManipulateData view_manipulate_data;
 
 #ifdef Q_TEST
 public:

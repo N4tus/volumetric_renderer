@@ -22,6 +22,7 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
         needs_redraw{ false },
         camera_position{},
         renderer_fbo{},
+        animating{false},
 #ifdef Q_TEST
         renderer{ EmptyRenderer{} }
 #else
@@ -64,6 +65,10 @@ fn DataRenderer::update(u32 count) -> void {
 #endif
 }
 
+fn DataRenderer::update2(PropertyLinkType type) -> void {
+    vol_wid->update2(PropertyLinkType::CAMERA_POS);
+}
+
 fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
     if (!ImGuizmo::IsOver() && !ImGuizmo::IsUsing() && mouse_pressed) {
         let pos{ event->position() };
@@ -86,7 +91,7 @@ fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
         previous_y = current_y;
 
         if (update){
-            vol_wid->update2(PropertyLinkType::CAMERA_POS);
+            update2(PropertyLinkType::CAMERA_POS);
         }
     } else {
         this->update();

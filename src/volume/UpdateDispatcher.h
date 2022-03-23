@@ -9,10 +9,13 @@
 #include <variant>
 
 #include <QObject>
+#include <QTimer>
+#include <QMultiHash>
 #include "DataRenderer.h"
 #include "DataRendererStore.h"
-#include "../oxidize.h"
 #include "property_link.h"
+#include "LinkToken.h"
+#include "../oxidize.h"
 
 namespace UDState {
 
@@ -52,13 +55,21 @@ public:
     /// but the transfer function owned by this renderer.
     fn getTransFn(RendererIndex idx) const -> const TransferFunction*;
 
+    fn startAnimation(RendererIndex idx, PropertyLinkType linkType) -> void;
+    fn stopAnimation(RendererIndex idx, PropertyLinkType linkType) -> void;
+
 private slots:
     fn updateAll() -> void;
+    fn animationUpdate() -> void;
 
 private:
     DataRendererStore all_renderers;
 
     UDState::State state;
+
+    QTimer animation_timer;
+
+    QMultiHash<PropertyLinkType, RendererIndex> active_animations;
 
     friend class UpdateDispatcherTest;
 };

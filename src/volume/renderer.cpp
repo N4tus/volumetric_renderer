@@ -91,9 +91,21 @@ fn DataRenderer::renderImGuiVolume(const VolumeRenderer &r) -> void {
         matrix.setToIdentity();
         init = false;
     }
-    ImGuizmo::SetRect(0, 0, width, height);
-    ImGuizmo::Manipulate(camera_position.data->data(), projection_matrix.data(), ImGuizmo::ROTATE, ImGuizmo::WORLD, matrix.data(),
-                         nullptr, nullptr);
+//    ImGuizmo::SetRect(0, 0, width, height);
+//    ImGuizmo::DrawCubes(camera_position.data->data(), projection_matrix.data(), matrix.data(), 1);
+//    ImGuizmo::Manipulate(camera_position.data->data(), projection_matrix.data(), ImGuizmo::ROTATE, ImGuizmo::WORLD, matrix.data(),
+//                         nullptr, nullptr);
+    if (ImGuizmo::ViewManipulate(camera_position.data->data(), 2.0f*std::sqrt(3.0f), ImVec2(0, 0), ImVec2(128, 128), 0x10101010, view_manipulate_data)) {
+        if (!animating) {
+            vol_wid->startAnimation(PropertyLinkType::CAMERA_POS);
+            animating = true;
+        }
+    } else {
+        if (animating) {
+            vol_wid->stopAnimation(PropertyLinkType::CAMERA_POS);
+            animating = false;
+        }
+    }
     // more widgets...
     ImGui::Render();
     QtImGui::render(ref);
