@@ -45,15 +45,20 @@ fn createCompute(QOpenGLShaderProgram& program, const QString& name, const QStri
 fn ShaderEnvironment::init() -> void {
     if (!initialized) {
         initializeOpenGLFunctions();
-        createShader(xray_average, "xray average", "volume", "xray_average");
-        createShader(xray_maximum, "xray maximum", "volume", "xray_maximum");
-        createShader(cube, "cube", "cube", "cube");
-        createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
-        createShader(histogram, "histogram", "depth_texture_quad", "histogram_quad");
-        createCompute(histogram_gradient, "histogram gradient", "histogram_gradient");
-        createCompute(histogram_postprocess, "histogram postprocess", "histogram_postprocess");
+        createShaders();
         initialized = true;
     }
+}
+
+fn ShaderEnvironment::createShaders() -> void {
+    createShader(xray_average, "xray average", "volume", "xray_average");
+    createShader(xray_maximum, "xray maximum", "volume", "xray_maximum");
+    createShader(cube, "cube", "cube", "cube");
+    createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
+    createShader(histogram, "histogram", "matrix_quad", "histogram_quad");
+    createShader(block, "block test shader", "block", "block");
+    createCompute(histogram_gradient, "histogram gradient", "histogram_gradient");
+    createCompute(histogram_postprocess, "histogram postprocess", "histogram_postprocess");
 }
 
 #ifdef QT_DEBUG
@@ -72,12 +77,8 @@ fn ShaderEnvironment::reload() -> void {
     histogram_gradient.release();
     histogram_postprocess.removeAllShaders();
     histogram_postprocess.release();
-    createShader(xray_average, "xray average", "volume", "xray_average");
-    createShader(xray_maximum, "xray maximum", "volume", "xray_maximum");
-    createShader(cube, "cube", "cube", "cube");
-    createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
-    createShader(histogram, "histogram", "depth_texture_quad", "histogram_quad");
-    createCompute(histogram_gradient, "histogram gradient", "histogram_gradient");
-    createCompute(histogram_postprocess, "histogram postprocess", "histogram_postprocess");
+    block.removeAllShaders();
+    block.release();
+    createShaders();
 }
 #endif

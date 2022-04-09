@@ -40,6 +40,7 @@ public:
     fn bind() -> void;
     fn unbind() -> void;
     fn draw() -> void;
+    fn draw(u32 count) -> void;
     fn create() -> void;
 
 private:

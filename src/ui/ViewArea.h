@@ -79,7 +79,7 @@ public:
 
 signals:
     fn ready() -> void;
-    fn selectTransferFunction(RendererIndex) -> void;
+    fn selectTransferFunction(TransFnIndex) -> void;
 
 public slots:
     fn addSingleElement() -> void;

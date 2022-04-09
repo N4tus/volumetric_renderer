@@ -5,18 +5,18 @@
 #include "DataRendererStore.h"
 
 DataRendererStore::DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv) :
+    vol_tex{volTex},
+    geo_env{geoEnv},
+    shader_env{shaderEnv},
+
     r0{volTex, geoEnv, shaderEnv},
     r1{volTex, geoEnv, shaderEnv},
     r2{volTex, geoEnv, shaderEnv},
     r3{volTex, geoEnv, shaderEnv},
     r4{volTex, geoEnv, shaderEnv},
     r5{volTex, geoEnv, shaderEnv},
-    t0{volTex, geoEnv, shaderEnv, 10, 10},
-    t1{volTex, geoEnv, shaderEnv, 10, 10},
-    t2{volTex, geoEnv, shaderEnv, 10, 10},
-    t3{volTex, geoEnv, shaderEnv, 10, 10},
-    t4{volTex, geoEnv, shaderEnv, 10, 10},
-    t5{std::move(volTex), std::move(geoEnv), std::move(shaderEnv), 10, 10},
+    trans_fns{},
+    trans_fn_gens{},
     g0{0},
     g1{0},
     g2{0},
@@ -25,20 +25,56 @@ DataRendererStore::DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std:
     g5{0},
     free{ ALL }
 {
+    trans_fns.emplace_back(volTex, geoEnv, shaderEnv, 10, 10);
+    trans_fns.emplace_back(volTex, geoEnv, shaderEnv, 10, 10);
+    trans_fns.emplace_back(volTex, geoEnv, shaderEnv, 10, 10);
+    trans_fns.emplace_back(volTex, geoEnv, shaderEnv, 10, 10);
+    trans_fns.emplace_back(volTex, geoEnv, shaderEnv, 10, 10);
+    trans_fns.emplace_back(std::move(volTex), std::move(geoEnv), std::move(shaderEnv), 10, 10);
 
+    trans_fn_gens.push_back({0, true});
+    trans_fn_gens.push_back({0, true});
+    trans_fn_gens.push_back({0, true});
+    trans_fn_gens.push_back({0, true});
+    trans_fn_gens.push_back({0, true});
+    trans_fn_gens.push_back({0, true});
 }
 
 
 fn DataRendererStore::requestNew(VolumeWidget* volWidget) -> Option<RendererIndex> {
     if (let freeIdx{ findFree() }; freeIdx){
         RendererIndex newIdx { *freeIdx, getGenerationByIdx(*freeIdx) };
-        getRendererByIdx(*freeIdx)->init(volWidget);
-        getTransferFnByIdx(*freeIdx)->init();
-        free &= ~getFreeByIdx(*freeIdx);
+        assert(trans_fn_gens[*freeIdx].free);
+        assert(trans_fn_gens[*freeIdx].generation == newIdx.generation);
+        TransFnIndex newTransFnIdx{ newIdx.index, newIdx.generation };
+        free &= ~getFreeByIdx(newIdx.index);
+        trans_fn_gens[newTransFnIdx.index].free = false;
+        trans_fns[newTransFnIdx.index].init();
+        getRendererByIdx(newIdx.index)->init(volWidget, newTransFnIdx);
         return newIdx;
     } else {
         return None;
     }
+}
+
+fn DataRendererStore::requestNewTransFn() -> TransFnIndex {
+    for (auto[i, gen, freeTFn] : trans_fn_gens
+                     | enumerate
+                     | drop(6)
+                     | FILTER(it.second.free)
+                     | MAP(std::make_tuple(static_cast<u8>(it.first), it.second.generation, it.second.free))
+    ) {
+        TransFnIndex newIdx{ i, gen };
+        trans_fns[i].init();
+        freeTFn = false;
+        assert(!trans_fn_gens[i].free);
+        return newIdx;
+    }
+    let i{ static_cast<u8>(trans_fn_gens.size()) };
+    trans_fn_gens.push_back({i, false});
+    trans_fns.emplace_back(vol_tex, geo_env, shader_env, 10, 10);
+    trans_fns.back().init();
+    return TransFnIndex{ i, 0 };
 }
 
 fn DataRendererStore::get(RendererIndex idx) -> DataRenderer* {
@@ -55,16 +91,16 @@ fn DataRendererStore::get(RendererIndex idx) const -> const DataRenderer* {
     return nullptr;
 }
 
-fn DataRendererStore::getTransFn(RendererIndex idx) -> TransferFunction* {
-    if (getGenerationByIdx(idx.index) == idx.generation){
-        return getTransferFnByIdx(idx.index);
+fn DataRendererStore::getTransFn(TransFnIndex idx) -> TransferFunction* {
+    if (idx.index < trans_fn_gens.size() && trans_fn_gens[idx.index].generation == idx.generation){
+        return &trans_fns[idx.index];
     }
     return nullptr;
 }
 
-fn DataRendererStore::getTransFn(RendererIndex idx) const -> const TransferFunction* {
-    if (getGenerationByIdx(idx.index) == idx.generation){
-        return getTransferFnByIdx(idx.index);
+fn DataRendererStore::getTransFn(TransFnIndex idx) const -> const TransferFunction* {
+    if (idx.index < trans_fn_gens.size() && trans_fn_gens[idx.index].generation == idx.generation){
+        return &trans_fns[idx.index];
     }
     return nullptr;
 }
@@ -143,44 +179,6 @@ fn DataRendererStore::getRendererByIdx(u8 idx) const -> const DataRenderer* {
     }
 }
 
-fn DataRendererStore::getTransferFnByIdx(u8 idx) -> TransferFunction* {
-    switch(idx) {
-        case 0:
-            return &t0;
-        case 1:
-            return &t1;
-        case 2:
-            return &t2;
-        case 3:
-            return &t3;
-        case 4:
-            return &t4;
-        case 5:
-            return &t5;
-        default:
-            qFatal("request for DataRenderer with out of bounds index: %d", idx);
-    }
-}
-
-fn DataRendererStore::getTransferFnByIdx(u8 idx) const -> const TransferFunction* {
-    switch(idx) {
-        case 0:
-            return &t0;
-        case 1:
-            return &t1;
-        case 2:
-            return &t2;
-        case 3:
-            return &t3;
-        case 4:
-            return &t4;
-        case 5:
-            return &t5;
-        default:
-            qFatal("request for DataRenderer with out of bounds index: %d", idx);
-    }
-}
-
 fn DataRendererStore::getGenerationByIdx(u8 idx) const -> u8 {
     switch(idx) {
         case 0:
@@ -219,52 +217,68 @@ fn DataRendererStore::getFreeByIdx(u8 idx) const -> u8 {
     }
 }
 
-fn DataRendererStore::remove(RendererIndex idx) -> bool {
-    switch (idx.index) {
+fn DataRendererStore::remove(TransFnIndex tIdx) -> bool {
+    if (tIdx.index < 6) {
+        // cannot remove transfer function of a Data Renderer without remove the DataRenderer itself
+        return false;
+    }
+    if (tIdx.index < trans_fn_gens.size() && !trans_fn_gens[tIdx.index].free && trans_fn_gens[tIdx.index].generation == tIdx.generation) {
+        // don't deallocate, we may need to reuse it later
+        trans_fn_gens[tIdx.index].generation++;
+        trans_fn_gens[tIdx.index].free = true;
+        return true;
+    }
+    return false;
+}
+
+fn DataRendererStore::remove(RendererIndex rIdx, TransFnIndex tIdx) -> bool {
+    assert(rIdx.index == tIdx.index);
+    assert(rIdx.generation == tIdx.generation);
+    switch (rIdx.index) {
         case 0:
-            if (g0 == idx.generation) {
+            if (g0 == rIdx.generation) {
 				g0++;
                 free |= F0;
                 return true;
 			}
             break;
         case 1:
-            if (g1 == idx.generation) {
+            if (g1 == rIdx.generation) {
 				g1++;
                 free |= F1;
                 return true;
 			}
             break;
         case 2:
-            if (g2 == idx.generation) {
+            if (g2 == rIdx.generation) {
 				g2++;
                 free |= F2;
                 return true;
 			}
             break;
         case 3:
-            if (g3 == idx.generation) {
+            if (g3 == rIdx.generation) {
 				g3++;
                 free |= F3;
                 return true;
 			}
             break;
         case 4:
-            if (g4 == idx.generation) {
+            if (g4 == rIdx.generation) {
 				g4++;
                 free |= F4;
                 return true;
 			}
             break;
         case 5:
-            if (g5 == idx.generation) {
+            if (g5 == rIdx.generation) {
 				g5++;
                 free |= F5;
                 return true;
 			}
             break;
         default:
-            qFatal("request for generation with out of bounds index: %d", idx.index);
+            qFatal("request for generation with out of bounds index: %d", rIdx.index);
     }
     return false;
 }

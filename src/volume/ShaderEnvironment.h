@@ -18,6 +18,9 @@ public:
 
     fn init() -> void;
 
+private:
+    fn createShaders() -> void;
+
 #ifdef QT_DEBUG
 public slots:
     fn reload() -> void;
@@ -32,6 +35,8 @@ public:
 
     QOpenGLShaderProgram histogram_gradient;
     QOpenGLShaderProgram histogram_postprocess;
+
+    QOpenGLShaderProgram block;
 
 private:
     bool initialized;

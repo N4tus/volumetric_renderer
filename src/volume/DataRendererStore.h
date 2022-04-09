@@ -7,8 +7,8 @@
 
 #include "DataRenderer.h"
 #include "RendererIndex.h"
-#include "../oxidize.h"
 #include "TransferFunction.h"
+#include "../oxidize.h"
 
 
 class DataRendererStore {
@@ -44,18 +44,16 @@ public:
 public:
     DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv);
 
-    fn remove(RendererIndex idx) -> bool;
+    fn remove(RendererIndex rIdx, TransFnIndex tIdx) -> bool;
+    fn remove(TransFnIndex tIdx) -> bool;
     fn requestNew(VolumeWidget* volWidget) -> Option<RendererIndex>;
+    fn requestNewTransFn() -> TransFnIndex;
     fn get(RendererIndex idx) -> DataRenderer*;
     fn get(RendererIndex idx) const -> const DataRenderer*;
 
-    /// get the transfer function associated with the given renderer. This may NOT be the currently used transfer function,
-    /// but the transfer function owned by this renderer.
-    fn getTransFn(RendererIndex idx) -> TransferFunction*;
+    fn getTransFn(TransFnIndex idx) -> TransferFunction*;
 
-    /// get the transfer function associated with the given renderer. This may NOT be the currently used transfer function,
-    /// but the transfer function owned by this renderer.
-    fn getTransFn(RendererIndex idx) const -> const TransferFunction*;
+    fn getTransFn(TransFnIndex idx) const -> const TransferFunction*;
 
     fn begin() -> DataRendererStoreIter;
     fn end() -> DataRendererStoreIter;
@@ -67,24 +65,28 @@ private:
     fn findFree() const -> Option<u8>;
     fn getRendererByIdx(u8) -> DataRenderer*;
     fn getRendererByIdx(u8) const -> const DataRenderer*;
-    fn getTransferFnByIdx(u8) -> TransferFunction*;
-    fn getTransferFnByIdx(u8) const -> const TransferFunction*;
     fn getGenerationByIdx(u8) const -> u8;
     fn getFreeByIdx(u8) const -> u8;
 
 private:
+    struct TransFnGenEntry {
+        u8 generation;
+        bool free;
+    };
+
+private:
+    std::shared_ptr<VolumeTexture> vol_tex;
+    std::shared_ptr<GeometryEnvironment> geo_env;
+    std::shared_ptr<ShaderEnvironment> shader_env;
+
     DataRenderer r0;
     DataRenderer r1;
     DataRenderer r2;
     DataRenderer r3;
     DataRenderer r4;
     DataRenderer r5;
-    TransferFunction t0;
-    TransferFunction t1;
-    TransferFunction t2;
-    TransferFunction t3;
-    TransferFunction t4;
-    TransferFunction t5;
+    std::vector<TransferFunction> trans_fns;
+    std::vector<TransFnGenEntry> trans_fn_gens;
     u8 g0;
     u8 g1;
     u8 g2;

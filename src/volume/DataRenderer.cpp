@@ -20,25 +20,28 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
         mouse_pressed{false},
         initialized{ false },
         needs_redraw{ false },
-        camera_position{},
+        camera_position{std::make_shared<CameraPosition>()},
         renderer_fbo{},
+        white_space_skip_start{},
+        white_space_skip_end{},
         animating{false},
+        backed_up_transfer_fn_tex{None},
 #ifdef Q_TEST
         renderer{ EmptyRenderer{} }
 #else
         renderer{ VolumeRenderer{} }
 #endif
 {
-    QObject::connect(&*vol_tex, &VolumeTexture::requestUpdate, [this](){
+    QObject::connect(&*vol_tex, &VolumeTexture::newVolume, [this](){
         if (initialized) {
-            qDebug() << "update cause texture requested an update";
+            vol_wid->sampleTransferFunction();
             markForRedraw();
             update();
         }
     });
 }
 
-fn DataRenderer::init(VolumeWidget* volWid) -> void {
+fn DataRenderer::init(VolumeWidget* volWid, TransFnIndex tIdx) -> void {
     if (!initialized && volWid != nullptr) {
         // don't initialize, if there is no VolumeWidget given
         initializeOpenGLFunctions();
@@ -49,6 +52,7 @@ fn DataRenderer::init(VolumeWidget* volWid) -> void {
     }
 
     vol_wid = volWid;
+    trans_fn = std::make_shared<TransFn>(tIdx);
     initRenderer();
 }
 
@@ -117,25 +121,27 @@ fn DataRenderer::mouseRelease(QMouseEvent* event) -> void {
 
 fn DataRenderer::render() -> void {
     if (needs_redraw) {
-        TRY(renderer_fbo).bind();
+        if (renderer_fbo) {
+            renderer_fbo.bind();
 
-        std::visit(overloaded{
-                [this](const VolumeRenderer &r) { renderVolume(r); },
-                [this](const XRayRenderer &r) { renderXRay(r); },
-                [this](const SliceRenderer &r) { renderSlice(r); },
-                [this](const ContourRenderer &r) { renderContour(r); },
+            std::visit(overloaded{
+                    [this](const VolumeRenderer &r) { renderVolume(r); },
+                    [this](const XRayRenderer &r) { renderXRay(r); },
+                    [this](const SliceRenderer &r) { renderSlice(r); },
+                    [this](const ContourRenderer &r) { renderContour(r); },
 #ifdef Q_TEST
-                [this](const EmptyRenderer& r){return renderEmpty(r);},
+                    [this](const EmptyRenderer& r){return renderEmpty(r);},
 #endif
-        }, renderer);
+            }, renderer);
 
-        TRY(renderer_fbo).unbind();
+            renderer_fbo.unbind();
+        }
 
         needs_redraw = false;
     }
 
 #ifndef Q_TEST
-    glClearColor(1.0f,1.0f,1.0f,1.0f);
+    glClearColor(0.0f,0.0f,0.0f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (renderer_fbo) {
         shader->depth_texture.bind();
@@ -155,6 +161,8 @@ fn DataRenderer::render() -> void {
         shader->depth_texture.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
 
         geo_env->quad.draw();
+        renderer_fbo.unbindDepth();
+        renderer_fbo.unbindTex();
     }
 #endif
 
@@ -216,6 +224,8 @@ fn DataRenderer::resize(i32 w, i32 h) -> void {
 
     markForRedraw();
     renderer_fbo = Fbo{width, height};
+    white_space_skip_start = Fbo{width, height};
+    white_space_skip_end = Fbo{width, height};
 }
 
 fn DataRenderer::markForRedraw() -> void {
@@ -228,12 +238,26 @@ fn DataRenderer::needsRedraw() -> bool {
 
 fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
     std::visit(overloaded{
-        [this, firstLink](CameraPosition& cameraPosition) {
+        [this, firstLink](CameraPositionProperty& cameraPosition) {
             if (firstLink) {
-                *cameraPosition.data = *camera_position.data;
-                camera_position.data = cameraPosition.data;
+                *cameraPosition = *camera_position;
+                camera_position = cameraPosition;
             } else {
-                camera_position.data = cameraPosition.data;
+                camera_position = cameraPosition;
+                markForRedraw();
+                update();
+            }
+        },
+        [this, firstLink](TransFnProperty& transFn) {
+            if (firstLink) {
+                let newTransFn{ vol_wid->cloneTransFn(trans_fn->transfer_fn_idx) };
+                assert(newTransFn);
+                *transFn = TransFn{ *newTransFn };
+                backed_up_transfer_fn_tex = *trans_fn;
+                trans_fn = transFn;
+            } else {
+                backed_up_transfer_fn_tex = *trans_fn;
+                trans_fn = transFn;
                 markForRedraw();
                 update();
             }
@@ -241,13 +265,30 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
     }, property);
 }
 
-fn DataRenderer::unlink(PropertyLinkType linkType) -> void {
-    static_assert(PROPERTY_LINK_COUNT == 1, "switch-case is missing other cases");
+fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
+    static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing other cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS: {
-            let cameraMatrix{ *camera_position.data };
-            camera_position = CameraPosition{cameraMatrix};
+            let cameraMatrix{ camera_position->data };
+            camera_position = std::make_shared<CameraPosition>(cameraMatrix);
+            break;
+        }
+        case PropertyLinkType::TRANSFER_FUNCTION: {
+            if (backed_up_transfer_fn_tex) {
+                if (lastLink) {
+                    vol_wid->removeTransFn(trans_fn->transfer_fn_idx);
+                }
+                *trans_fn = *backed_up_transfer_fn_tex;
+                backed_up_transfer_fn_tex = None;
+            } else {
+                qFatal("unlink transfer function with no background");
+            }
             break;
         }
     }
+}
+
+
+fn DataRenderer::getTransferFunctionIndex() -> TransFnIndex {
+    return trans_fn->transfer_fn_idx;
 }

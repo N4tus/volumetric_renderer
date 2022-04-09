@@ -28,6 +28,11 @@ public:
         return ref;
     };
     fn dataRenderer() -> RendererIndex;
+    fn transferFunction() -> TransFnIndex;
+    fn transferFunctionByIdx(TransFnIndex tIdx) -> TransferFunction*;
+    fn cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex>;
+    fn removeTransFn(TransFnIndex tIdx) -> void;
+    fn sampleTransferFunction() -> void;
 
 signals:
     fn ready() -> void;
@@ -58,8 +63,9 @@ private:
     std::shared_ptr<SharedProperties> properties;
     RendererIndex data_renderer;
 
-    static_assert(PROPERTY_LINK_COUNT == 1, "LinkTokens are missing");
+    static_assert(PROPERTY_LINK_COUNT == 2, "LinkTokens are missing");
     LinkToken camera_token;
+    LinkToken trans_fn_token;
 
     QtImGui::RenderRef ref;
 };

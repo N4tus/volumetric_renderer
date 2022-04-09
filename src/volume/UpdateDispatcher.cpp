@@ -2,13 +2,15 @@
 // Created by janek on 22.02.22.
 //
 
+#include <span>
 #include "UpdateDispatcher.h"
 
-UpdateDispatcher::UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> allRenderers, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent) :
+UpdateDispatcher::UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent) :
     QObject{parent},
-    all_renderers{ std::move(allRenderers), std::move(geoEnv), std::move(shaderEnv) },
+    all_renderers{volTex, std::move(geoEnv), std::move(shaderEnv) },
     animation_timer{},
-    active_animations{}
+    active_animations{},
+    vol_tex{std::move(volTex)}
 {
     animation_timer.setInterval(41);
     connect(&animation_timer, &QTimer::timeout, this, &UpdateDispatcher::animationUpdate);
@@ -56,79 +58,71 @@ fn UpdateDispatcher::animationUpdate() -> void {
     let end{ active_animations.keyEnd() };
     for (auto keyIt{ active_animations.keyBegin() }; keyIt != end; ++keyIt) {
         for (let renderIdx : active_animations.values(*keyIt)) {
-            let dataRenderer{ all_renderers.get(renderIdx) };
-            TRY(dataRenderer)->update2(*keyIt);
+            TRY(all_renderers.get(renderIdx))->update2(*keyIt);
         }
     }
 }
 
+fn UpdateDispatcher::cloneTransFn(const TransferFunction& transFn) -> TransFnIndex {
+    let newIdx{ all_renderers.requestNewTransFn() };
+    auto newTransFn{ all_renderers.getTransFn(newIdx) };
+    assert(newTransFn);
+    transFn.cloneInto(*newTransFn);
+    return newIdx;
+}
 
 fn UpdateDispatcher::requestRenderer(VolumeWidget* volWidget) -> Option<RendererIndex> {
     return all_renderers.requestNew(volWidget);
 }
 
 fn UpdateDispatcher::resize(RendererIndex idx, i32 w, i32 h) -> void {
-    if (let r{ all_renderers.get(idx) }; r) {
-        r->resize(w, h);
-    }
+    TRY(all_renderers.get(idx))->resize(w, h);
 };
 
 fn UpdateDispatcher::render(RendererIndex idx) -> void {
-    if (let r{ all_renderers.get(idx) }; r) {
-        r->render();
-    }
+    TRY(all_renderers.get(idx))->render();
 }
 
 fn UpdateDispatcher::mouseRelease(RendererIndex idx, QMouseEvent* event) -> void {
-    if (let r{ all_renderers.get(idx) }; r) {
-        r->mouseRelease(event);
-    }
+    TRY(all_renderers.get(idx))->mouseRelease(event);
 }
 
 fn UpdateDispatcher::mousePress(RendererIndex idx, QMouseEvent* event) -> void {
-    if (let r{ all_renderers.get(idx) }; r) {
-        r->mousePress(event);
-    }
+    TRY(all_renderers.get(idx))->mousePress(event);
 }
 
 fn UpdateDispatcher::mouseMove(RendererIndex idx, QMouseEvent* event) -> void {
-    if (let r{ all_renderers.get(idx) }; r) {
-        r->mouseMove(event);
-    }
+    TRY(all_renderers.get(idx))->mouseMove(event);
 }
 
 fn UpdateDispatcher::markForRedraw(const std::vector<RendererIndex>& other_renderers) -> void {
     for (let indices : other_renderers) {
-        if (let r{ all_renderers.get(indices) }; r) {
-            r->markForRedraw();
-        }
+        TRY(all_renderers.get(indices))->markForRedraw();
     }
 }
 
 fn UpdateDispatcher::link(RendererIndex idx, LinkProperty property, bool firstLink) -> void {
-    if(let r{ all_renderers.get(idx) }; r) {
-        r->link(std::move(property), firstLink);
-    }
+    TRY(all_renderers.get(idx))->link(std::move(property), firstLink);
 }
 
-fn UpdateDispatcher::unlink(RendererIndex idx, PropertyLinkType linkType) -> void {
-    if(let r{ all_renderers.get(idx) }; r) {
-        r->unlink(linkType);
-    }
+fn UpdateDispatcher::unlink(RendererIndex idx, PropertyLinkType linkType, bool lastLink) -> void {
+    TRY(all_renderers.get(idx))->unlink(linkType, lastLink);
 }
 
 fn UpdateDispatcher::detachFromRenderer(RendererIndex idx) -> void {
-    if(let r{ all_renderers.get(idx) }; r) {
-        r->detachFromRenderer();
-    }
+    TRY(all_renderers.get(idx))->detachFromRenderer();
 }
 
-fn UpdateDispatcher::getTransFn(RendererIndex idx) -> TransferFunction* {
+fn UpdateDispatcher::getTransFn(TransFnIndex idx) -> TransferFunction* {
     return all_renderers.getTransFn(idx);
 }
 
-fn UpdateDispatcher::getTransFn(RendererIndex idx) const -> const TransferFunction* {
+fn UpdateDispatcher::getTransFn(TransFnIndex idx) const -> const TransferFunction* {
     return all_renderers.getTransFn(idx);
+}
+
+fn UpdateDispatcher::removeTransFn(TransFnIndex idx) -> void {
+    all_renderers.remove(idx);
 }
 
 fn UpdateDispatcher::startAnimation(RendererIndex idx, PropertyLinkType linkType) -> void {
@@ -142,5 +136,25 @@ fn UpdateDispatcher::stopAnimation(RendererIndex idx, PropertyLinkType linkType)
     active_animations.remove(linkType, idx);
     if (active_animations.empty()) {
         animation_timer.stop();
+    }
+}
+
+fn UpdateDispatcher::sampleTransFn(TransFnIndex transFnIdx) -> void {
+    if (vol_tex->getVolume()) {
+        if (let transFn{ getTransFn(transFnIdx) }; transFn) {
+            std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE> transFnBuffer{};
+            transFn->sample(std::span{ transFnBuffer });
+            let& summedAreaTable{ vol_tex->buildSumAreaTable(std::span{ transFnBuffer }) };
+            vol_tex->classifyTree(summedAreaTable);
+            transFn->writeToTex(std::span{ transFnBuffer });
+        }
+    }
+}
+
+fn UpdateDispatcher::getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> Option<TransFnIndex> {
+    if (let r{ all_renderers.get(rIdx) }; r) {
+        return r->getTransferFunctionIndex();
+    } else {
+        return None;
     }
 }

@@ -25,6 +25,7 @@ ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
         need_initial_widget{false}
 {
     connect(this, &InstanceSplitter::contentEmpty, this, &ViewArea::addSingleElement);
+
     setAutoFillBackground(true);
     QPalette p{};
     p.setColor(QPalette::Window, QColor{170, 170, 127});
@@ -169,6 +170,6 @@ fn VolumeElement::instantiate() -> void {
         }
     });
     connect(selectTransFnBtn, &QPushButton::pressed, [this, vol](){
-        emit area->selectTransferFunction(vol->dataRenderer());
+        emit area->selectTransferFunction(vol->transferFunction());
     });
 }

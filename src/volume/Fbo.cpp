@@ -24,6 +24,10 @@ Fbo::Fbo(i32 width, i32 height, bool useDepth) : Fbo() {
         glGenTextures(1, &depth);
         glBindTexture(GL_TEXTURE_2D, depth);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, width, height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
+        glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_INTENSITY);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
     }
@@ -83,15 +87,21 @@ fn Fbo::destroy() -> void {
 }
 
 fn Fbo::bind() -> void {
-    if(fbo != 0) {
+    if (fbo != 0) {
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        if (use_depth) {
+            glBindTexture(GL_TEXTURE_2D, depth);
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
+        }
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
     } else {
         qDebug() << "bind uninitialized fbo";
     }
 }
 
 fn Fbo::unbind() -> void {
-    if(fbo != 0) {
+    if (fbo != 0) {
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
     } else {
         qDebug() << "unbind uninitialized fbo";
@@ -99,7 +109,7 @@ fn Fbo::unbind() -> void {
 }
 
 fn Fbo::bindTex() -> void {
-    if(fbo != 0) {
+    if (fbo != 0) {
         glBindTexture(GL_TEXTURE_2D, tex);
     } else {
         qDebug() << "bind uninitialized fbo-texture";
@@ -107,7 +117,7 @@ fn Fbo::bindTex() -> void {
 }
 
 fn Fbo::unbindTex() -> void {
-    if(fbo != 0) {
+    if (fbo != 0) {
         glBindTexture(GL_TEXTURE_2D, 0);
     } else {
         qDebug() << "unbind uninitialized fbo-texture";
@@ -126,17 +136,63 @@ fn Fbo::unbindDepth() -> void {
     }
 }
 
-fn Fbo::takeTex() -> u32 {
+fn Fbo::takeDepth() -> u32 {
+    if (fbo != 0 && use_depth) {
+        use_depth = false;
+        let oldDepth{ depth };
+        depth = 0;
+        return oldDepth;
+    }
+    return 0;
+}
+fn Fbo::takeDepth(u32 depthId) -> u32 {
+    if (fbo != 0 && use_depth) {
+        let oldDepth{ depth };
+        depth = depthId;
+        return oldDepth;
+    }
+    return 0;
+}
+fn Fbo::takeDepth(i32 newWidth, i32 newHeight) -> u32 {
+    if (fbo != 0 && use_depth) {
+        let oldDepth{ depth };
+
+        glGenTextures(1, &depth);
+        glBindTexture(GL_TEXTURE_2D, depth);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, newWidth, newHeight, 0, GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
+        glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_INTENSITY);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+
+        return oldDepth;
+    }
+    return 0;
+}
+fn Fbo::useDepth(u32 depthId) -> void {
     if (fbo != 0) {
         if (use_depth) {
             glDeleteTextures(1, &depth);
         }
-        glDeleteFramebuffers(1, &fbo);
+        depth = depthId;
+        use_depth = true;
     }
-    let t{ tex };
-    depth = 0;
-    tex = 0;
-    fbo = 0;
-    use_depth = false;
-    return t;
+}
+
+fn Fbo::useDepth(i32 width, i32 height) -> void {
+    if (fbo != 0) {
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        if (use_depth) {
+            glDeleteTextures(1, &depth);
+        }
+        glGenTextures(1, &depth);
+        glBindTexture(GL_TEXTURE_2D, depth);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, width, height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
+        glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_INTENSITY);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+
+        use_depth = true;
+    }
 }

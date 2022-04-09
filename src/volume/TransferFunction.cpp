@@ -23,8 +23,10 @@ TransferFunction::TransferFunction(std::shared_ptr<VolumeTexture> volTex, std::s
     selected_point{},
     selected_point_for_color{},
     last_selected_segment{},
-    last_mouse_pos{}
-{ }
+    last_mouse_pos{},
+    trans_fn_tex{std::move(std::make_unique<GLTex>(QOpenGLTexture::Target1D))}
+{
+}
 
 fn TransferFunction::renderHistogram() -> void {
     glClearColor(1.0f,1.0f,1.0f,1.0f);
@@ -44,6 +46,11 @@ fn TransferFunction::renderHistogram() -> void {
     shader->histogram.enableAttributeArray(location);
     shader->histogram.setAttributeBuffer(location,GL_FLOAT,0,3,sizeof(QVector3D));
 
+    QMatrix4x4 matrix{};
+    matrix.setToIdentity();
+    matrix.scale((width - static_cast<f32>(RADIUS*2)) / width, (height - static_cast<f32>(RADIUS*2)) / height, 1.0f);
+    shader->histogram.setUniformValue("matrix", matrix);
+
     geo_env->quad.draw();
 
     geo_env->quad.unbind();
@@ -54,10 +61,22 @@ fn TransferFunction::renderHistogram() -> void {
 fn TransferFunction::init() -> void {
     if (!initialized) {
         initializeOpenGLFunctions();
+        trans_fn_tex->setBorderColor(0.0f, 0.0f, 0.0f, 0.0f);
+        trans_fn_tex->setWrapMode(QOpenGLTexture::ClampToBorder);
+        trans_fn_tex->setFormat(QOpenGLTexture::RGBA32F);
+        trans_fn_tex->setMinificationFilter(QOpenGLTexture::Linear);
+        trans_fn_tex->setMagnificationFilter(QOpenGLTexture::Linear);
+        trans_fn_tex->setAutoMipMapGenerationEnabled(false);
+        trans_fn_tex->setSize(TRANS_FN_TEX_SIZE);
+        trans_fn_tex->allocateStorage();
         initialized = true;
     }
     segments.clear();
-    segment_to_add = true;
+    segments.emplace_back();
+    segments.begin()->color = QColor{0, 0, 0};
+    segments.begin()->points = QList<IndexedPoint>{{0.0f, 1.0f, 0}, {1.0f, 0.0f, 1}};
+    segment_to_add = false;
+    mouse_hover = false;
     selected_point = None;
     selected_point_for_color = None;
     last_selected_segment = None;
@@ -65,13 +84,15 @@ fn TransferFunction::init() -> void {
 }
 
 fn TransferFunction::renderCurves(QPainter& p) -> void {
+    p.setPen(QColor{120, 120, 120});
+    p.drawRect(RADIUS, RADIUS, static_cast<i32>(width) - 2*RADIUS, static_cast<i32>(height) - 2*RADIUS);
     for (let& seg : segments) {
         p.setBrush({seg.color});
         p.setPen({seg.color});
         Option<std::pair<i32, i32>> previous{ None };
         for (let vec : seg.points) {
-            let x{ static_cast<i32>(vec.x*width) };
-            let y{ static_cast<i32>(vec.y*height) };
+            let x{ static_cast<i32>(vec.x*(width - 2*RADIUS)) + RADIUS };
+            let y{ static_cast<i32>(vec.y*(height - 2*RADIUS)) + RADIUS };
             p.drawEllipse(x-RADIUS, y-RADIUS, RADIUS*2, RADIUS*2);
             if (previous) {
                 p.drawLine(previous->first, previous->second, x, y);
@@ -79,36 +100,38 @@ fn TransferFunction::renderCurves(QPainter& p) -> void {
             previous = std::make_pair(x, y);
         }
     }
+    if (mouse_hover) {
+        p.setPen(QColor{0, 0, 0, 50});
+        p.drawLine(last_mouse_pos.x(), 0, last_mouse_pos.x(), static_cast<i32>(height));
+    }
 }
 
 fn TransferFunction::mouseMove(QMouseEvent* event) -> bool {
     let p{ event->pos() };
-    defer(last_mouse_pos = p);
-    if (selected_point) {
+    DEFER(last_mouse_pos = p);
+    if ((event->modifiers() & Qt::ControlModifier) && mouse_primary_down) {
         auto& seg{ segments[selected_point->segment] };
-        if (event->modifiers() & Qt::ControlModifier) {
-            for (auto& point : seg.points) {
-                point.x = std::clamp(point.x - static_cast<f32>(last_mouse_pos.x()-p.x()) / width, 0.0f, 1.0f);
-                point.y = std::clamp(point.y - static_cast<f32>(last_mouse_pos.y()-p.y()) / height, 0.0f, 1.0f);
-            }
-        } else {
-            seg.points[selected_point->point].x = std::clamp(static_cast<f32>(p.x()) / width, 0.0f, 1.0f);
-            seg.points[selected_point->point].y = std::clamp(static_cast<f32>(p.y()) / height, 0.0f, 1.0f);
-
-            sortAndCorrect();
+        for (auto& point : seg.points) {
+            point.x = std::clamp(point.x - static_cast<f32>(last_mouse_pos.x()-p.x()) / width, 0.0f, 1.0f);
+            point.y = std::clamp(point.y - static_cast<f32>(last_mouse_pos.y()-p.y()) / height, 0.0f, 1.0f);
         }
-        return true;
-    } else {
-        return false;
+    } else if (selected_point) {
+        auto& seg{ segments[selected_point->segment] };
+        seg.points[selected_point->point].x = std::clamp(static_cast<f32>(p.x() - RADIUS) / (width - 2.0f*RADIUS), 0.0f, 1.0f);
+        seg.points[selected_point->point].y = std::clamp(static_cast<f32>(p.y() - RADIUS) / (height - 2.0f*RADIUS), 0.0f, 1.0f);
+
+        sortAndCorrect();
     }
+    return true;
 }
 
 fn TransferFunction::mousePress(QMouseEvent* event) -> MousePressAction {
     let p{ event->pos() };
     last_mouse_pos = p;
-    let x{ static_cast<f32>(p.x()) / width };
-    let y{ static_cast<f32>(p.y()) / height };
+    auto x{ static_cast<f32>(p.x() - RADIUS) / (width - 2*RADIUS) };
+    auto y{ static_cast<f32>(p.y() - RADIUS) / (height - 2*RADIUS) };
     selected_point_for_color = None;
+    mouse_primary_down = event->button() == Qt::LeftButton;
     if (event->button() == Qt::RightButton) {
         selected_point = None;
         if (let pIdx{ checkPointCollision(QVector2D{p}) }; pIdx) {
@@ -142,7 +165,12 @@ fn TransferFunction::mousePress(QMouseEvent* event) -> MousePressAction {
             }
         }
         return MousePressAction::NoAction;
+    } else if (event->modifiers() & Qt::ControlModifier) {
+        return MousePressAction::NoAction;
     } else {
+        x = std::clamp(x, 0.0f, 1.0f);
+        y = std::clamp(y, 0.0f, 1.0f);
+
         if (segment_to_add) {
             selected_point_for_color = PointIdx{ static_cast<u8>(segments.size()), 0 };
             last_selected_segment = selected_point_for_color;
@@ -178,7 +206,18 @@ fn TransferFunction::mousePress(QMouseEvent* event) -> MousePressAction {
 
 fn TransferFunction::mouseRelease(QMouseEvent* event) -> bool {
     selected_point = None;
+    mouse_primary_down = false;
     return false;
+}
+
+fn TransferFunction::mouseEnter(QEnterEvent* event) -> bool {
+    mouse_hover = true;
+    return false;
+}
+
+fn TransferFunction::mouseLeave(QEvent* event) -> bool {
+    mouse_hover = false;
+    return true;
 }
 
 fn TransferFunction::checkPointCollision(QVector2D mp) -> Option<PointIdx> {
@@ -186,8 +225,8 @@ fn TransferFunction::checkPointCollision(QVector2D mp) -> Option<PointIdx> {
     for (let& seg : segments) {
         u8 pointIdx{ 0 };
         for (let vec : seg.points) {
-            let x{ vec.x * width };
-            let y{ vec.y * height };
+            let x{ vec.x * (width - 2*RADIUS) + RADIUS };
+            let y{ vec.y * (height - 2*RADIUS) + RADIUS };
             if (QVector2D{x, y}.distanceToPoint(mp) <= RADIUS) {
                 return PointIdx{segmentIdx, pointIdx};
             }
@@ -211,20 +250,22 @@ fn TransferFunction::addSegment() -> void {
     segment_to_add = true;
 }
 
+fn TransferFunction::segmentToAdd() -> bool {
+    return segment_to_add;
+}
+
 fn TransferFunction::sortAndCorrect() -> void {
     if (selected_point) {
         auto& seg{ segments[selected_point->segment] };
-        for (let i : ints(0LL, seg.points.size())) {
-            seg.points[i].idx = i;
+        for (auto[i, p] : seg.points | enumerate) {
+            p.idx = i;
         }
         std::sort(seg.points.begin(), seg.points.end(), [](const IndexedPoint& left, const IndexedPoint& right){
             return left.x <= right.x;
         });
-        for (let i : ints(0LL, seg.points.size())) {
-            if (seg.points[i].idx == selected_point->point) {
-                selected_point->point = i;
-                break;
-            }
+        for (let i : seg.points | enumerate | FILTER(it.second.idx == selected_point->point) | MAP(it.first)) {
+           selected_point->point = i;
+           break;
         }
     }
 }
@@ -247,33 +288,27 @@ fn TransferFunction::resize(i32 w, i32 h) -> void {
     height = static_cast<f32>(h);
 }
 
-
-fn TransferFunction::writeToTex(GLTex& tex) -> void {
-    tex.setBorderColor(0.0f, 0.0f, 0.0f, 0.0f);
-    tex.setWrapMode(QOpenGLTexture::ClampToBorder);
-    tex.setFormat(QOpenGLTexture::RGBA32F);
-    tex.setMinificationFilter(QOpenGLTexture::Linear);
-    tex.setMagnificationFilter(QOpenGLTexture::Linear);
-    tex.setAutoMipMapGenerationEnabled(false);
-    tex.setSize(TRANS_FN_TEX_SIZE);
-    tex.allocateStorage();
-
-    std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE> transFnData{};
-    sample(transFnData);
-
-    tex.setData(QOpenGLTexture::RGBA, QOpenGLTexture::Float32, transFnData.data());
+fn TransferFunction::writeToTex(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void {
+    trans_fn_tex->setData(QOpenGLTexture::RGBA, QOpenGLTexture::Float32, buffer.data());
 }
 
-fn TransferFunction::sample(std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE>& buffer) -> void {
+fn TransferFunction::bind() -> void {
+    trans_fn_tex->bind();
+}
+
+fn TransferFunction::unbind() -> void {
+    trans_fn_tex->release();
+}
+
+fn TransferFunction::sample(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void {
     std::vector<std::array<f32, TRANS_FN_TEX_SIZE>> segmentAlphaPoints{};
     segmentAlphaPoints.resize(segments.size());
 
     let toIdx{ [](f32 x, bool lowerBound){ return static_cast<i32>(std::ceil(x * TRANS_FN_TEX_SIZE)); } };
 
-    for (let segIdx : ints(0UL, segments.size())) {
-        let& seg{ segments[segIdx].points };
-        let& col{ segments[segIdx].color };
-        auto& sap{ segmentAlphaPoints[segIdx] };
+    for (auto[segment, sap] : zip(segments, segmentAlphaPoints)) {
+        let& seg{ segment.points };
+        let& col{ segment.color };
         if (seg.size() >= 2) {
             auto lower{ seg.front().x };
             auto lowerIdx{ 0 };
@@ -291,25 +326,36 @@ fn TransferFunction::sample(std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE>& b
             }
         }
     }
-    for (let i : ints(0, TRANS_FN_TEX_SIZE)) {
+    for (auto[i, buf] : buffer | enumerate) {
         f32 r{0.0}, g{0.0}, b{0.0};
         f32 alpha{0.0};
         f32 alphaSum{0.0};
-        for (let segIdx : ints(0UL, segments.size())) {
-            let sapValue{ segmentAlphaPoints[segIdx][i] };
+
+        for (let sapValue : segmentAlphaPoints | MAP(it[i])) {
             alpha = std::max(alpha, sapValue);
             alphaSum += sapValue;
         }
         if (alphaSum != 0.0) {
-            for (let segIdx : ints(0UL, segments.size())) {
-                let sapValue{ segmentAlphaPoints[segIdx][i] };
+            for (let[sapValue, segment] : zip(segmentAlphaPoints | MAP(it[i]), segments)) {
                 f32 sr{0.0}, sg{0.0}, sb{0.0};
-                segments[segIdx].color.getRgbF(&sr, &sg, &sb);
+                segment.color.getRgbF(&sr, &sg, &sb);
                 r += sr * (sapValue / alphaSum);
                 g += sg * (sapValue / alphaSum);
                 b += sb * (sapValue / alphaSum);
             }
+            alpha = 1.0f - alpha;
         }
-        buffer[i] = {r, g, b, alpha};
+        buf = {r, g, b, alpha};
     }
+}
+
+fn TransferFunction::cloneInto(TransferFunction& transFn) const -> void {
+    // this is a deep copy
+    transFn.segments = segments;
+    transFn.width = width;
+    transFn.height = height;
+    transFn.segment_to_add = !transFn.segments.empty();
+    std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer{};
+    transFn.sample(std::span{ buffer });
+    transFn.writeToTex(std::span{ buffer });
 }

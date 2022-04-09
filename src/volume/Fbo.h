@@ -24,7 +24,11 @@ public:
     fn unbindTex() -> void;
     fn bindDepth() -> void;
     fn unbindDepth() -> void;
-    fn takeTex() -> u32;
+    fn takeDepth() -> u32;
+    fn takeDepth(u32 depthReplacement) -> u32;
+    fn takeDepth(i32 newWidth, i32 newHeight) -> u32;
+    fn useDepth(u32 depthId) -> void;
+    fn useDepth(i32 width, i32 height) -> void;
 
     inline constexpr explicit operator bool() const noexcept {
         return fbo != 0;

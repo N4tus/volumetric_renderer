@@ -3,6 +3,7 @@
 //
 
 #include <QDebug>
+#include "TransferFunction.h"
 #include "VolumeTexture.h"
 
 VolumeTexture::VolumeTexture(std::shared_ptr<ShaderEnvironment> shaderEnv) :
@@ -11,7 +12,12 @@ VolumeTexture::VolumeTexture(std::shared_ptr<ShaderEnvironment> shaderEnv) :
     tex{QOpenGLTexture::Target3D},
     gradient{QOpenGLTexture::Target3D},
     histogram{QOpenGLTexture::Target1D},
-    initialized{false}
+    visible_block_position_tex{QOpenGLTexture::Target1D},
+    initialized{false},
+    block_position_update_needed{ true },
+    x_block_count{0},
+    y_block_count{0},
+    z_block_count{0}
 {
 }
 
@@ -40,6 +46,17 @@ fn VolumeTexture::bindHistogram() -> void {
 
 fn VolumeTexture::unbindHistogram() -> void {
     TRY(histogram).release();
+}
+
+fn VolumeTexture::bindVBPT(u32 unit) -> void {
+    init();
+    if (visible_block_position_tex) {
+        glBindImageTexture(unit, visible_block_position_tex.textureId(), 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA32F);
+    }
+}
+
+fn VolumeTexture::unbindVBPT(u32 unit) -> void {
+   glBindImageTexture(unit, 0, 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA32F);
 }
 
 fn create1DImage(QOpenGLTexture& t, i32 size, QOpenGLTexture::TextureFormat format) {
@@ -109,23 +126,26 @@ fn VolumeTexture::overrideVolume(MoveCell<Volume> pVol) -> void {
         histogramImmediate.release();
         histogramImmediate.destroy();
 
-        emit requestUpdate();
+        buildTree();
+
+        emit newVolume();
     } else {
         qCritical() << "Volume was empty";
     }
-}
-
-fn VolumeTexture::hasTexture() const -> bool {
-    return volume.has_value();
 }
 
 fn VolumeTexture::deleteTexture() -> void {
     TRY(tex).destroy();
     TRY(gradient).destroy();
     TRY(histogram).destroy();
+    TRY(visible_block_position_tex).destroy();
 }
 
 fn VolumeTexture::getVolume() -> Option<Volume>& {
+    return volume;
+}
+
+fn VolumeTexture::getVolume() const -> const Option<Volume>& {
     return volume;
 }
 
@@ -137,3 +157,104 @@ fn VolumeTexture::init() -> void {
     }
 }
 
+fn VolumeTexture::buildTree() -> void {
+    if (volume) {
+        blocks.clear();
+        x_block_count = static_cast<i32>(std::ceil(static_cast<f32>(volume->width) / static_cast<f32>(BLOCK_DIM)));
+        y_block_count = static_cast<i32>(std::ceil(static_cast<f32>(volume->height) / static_cast<f32>(BLOCK_DIM)));
+        z_block_count = static_cast<i32>(std::ceil(static_cast<f32>(volume->depth) / static_cast<f32>(BLOCK_DIM)));
+
+        for (let z : ints(0, z_block_count) | MAP(it * BLOCK_DIM)) {
+            for (let y : ints(0, y_block_count) | MAP(it * BLOCK_DIM)) {
+                for (let x : ints(0, x_block_count) | MAP(it * BLOCK_DIM)) {
+                    blocks.emplace_back(*this, x, y, z);
+                }
+            }
+        }
+
+        blocks_visible.resize(blocks.size(), true);
+        block_position_update_needed = true;
+    }
+}
+
+fn VolumeTexture::classifyTree(const QList<f32>& sumAreaTable) -> void {
+    auto visibleBlockCount{0};
+    for (auto[block, block_visible] : zip(blocks, blocks_visible)) {
+        let minIdx{ static_cast<i32>(block.min * static_cast<f32>(sumAreaTable.size()-1)) };
+        let maxIdx{ static_cast<i32>(block.max * static_cast<f32>(sumAreaTable.size()-1)) };
+        let opacitySum{ sumAreaTable[maxIdx] - sumAreaTable[minIdx] };
+        bool wasVisible{ block_visible };
+        block_visible = opacitySum != 0.0f;
+        if (block_visible) {
+            visibleBlockCount++;
+        }
+
+        block_position_update_needed |= wasVisible != block_visible;
+    }
+
+    if (block_position_update_needed) {
+        visible_block_positions.resize(visibleBlockCount);
+        for (let[i, blockPositionIndex]
+                : blocks_visible
+                | enumerate
+                | FILTER(it.second)
+                | enumerate
+                | MAP(std::make_tuple(it.second.first, static_cast<i64>(it.first)))
+        ) {
+            let blockZ{ i / (x_block_count * y_block_count) };
+            let blockY{(i - blockZ*x_block_count*y_block_count) / x_block_count };
+            let blockX{ i - blockZ*x_block_count*y_block_count - blockY*x_block_count };
+
+            let volumeX{ static_cast<f32>(blockX * BLOCK_DIM) };
+            let volumeY{ static_cast<f32>(blockY * BLOCK_DIM) };
+            let volumeZ{ static_cast<f32>(blockZ * BLOCK_DIM) };
+
+            visible_block_positions[blockPositionIndex] = QVector3D{volumeX, volumeY, volumeZ };
+        }
+
+        TRY(visible_block_position_tex).destroy();
+        create1DImage(visible_block_position_tex, visibleBlockCount, QOpenGLTexture::RGBA32F);
+        visible_block_position_tex.setData(QOpenGLTexture::RGB, QOpenGLTexture::Float32, visible_block_positions.data());
+
+        block_position_update_needed = false;
+    }
+}
+
+fn VolumeTexture::buildSumAreaTable(std::span<std::array<f32, 4>> transferFn) -> QList<f32> {
+    QList<f32> sumAreaTable(static_cast<isize>(transferFn.size()), 0.0f);
+    let transferFnOpacity{ transferFn | MAP(it[3]) };
+    std::exclusive_scan(
+            transferFnOpacity.begin(),  transferFnOpacity.end(),
+            sumAreaTable.begin(), 0.0f
+    );
+
+    return sumAreaTable;
+}
+
+fn VolumeTexture::visibleBlockPositions() -> QList<QVector3D>& {
+    return visible_block_positions;
+}
+
+fn VolumeTexture::visibleBlockPositions() const -> const QList<QVector3D>& {
+    return visible_block_positions;
+}
+
+VolumeBlock::VolumeBlock(const VolumeTexture& vol, i32 xMin, i32 yMin, i32 zMin) {
+    let& volume{ *vol.getVolume() };
+    let xMax{ std::min(xMin+BLOCK_DIM, static_cast<i32>(volume.width)) };
+    let yMax{ std::min(yMin+BLOCK_DIM, static_cast<i32>(volume.height)) };
+    let zMax{ std::min(zMin+BLOCK_DIM, static_cast<i32>(volume.depth)) };
+
+    min = 1.0;
+    max = 0.0;
+
+    for (let z : ints(zMin, zMax)) {
+        for (let y : ints(yMin, yMax)) {
+            for (let x : ints(xMin, xMax)) {
+                let vV{ volume[{x, y, z}] };
+                min = std::min(min, vV);
+                max = std::max(max, vV);
+            }
+        }
+    }
+}

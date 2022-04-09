@@ -15,3 +15,8 @@ Volume::Volume(QList<u16>&& data, u16 width, u16 height, u16 depth, f32 spacingX
 {
 }
 
+f32 Volume::operator[](VolumeIdx idx) const {
+    let index{ idx.x + idx.y*width + idx.z*width*height };
+    return static_cast<f32>(data[index]) / std::numeric_limits<u16>::max();
+}
+

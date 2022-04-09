@@ -52,14 +52,14 @@ public:
     fn getProperty(LinkToken token) -> Option<LinkProperty>;
     fn getLinkedRenderers(LinkToken token) -> Option<std::shared_ptr<std::vector<RendererIndex>>>;
     fn addLink(LinkToken token, RendererIndex index) -> Option<std::pair<LinkProperty, bool>>;
-    fn removeLink(LinkToken token, RendererIndex index) -> void;
+    fn removeLink(LinkToken token, RendererIndex index) -> bool;
     fn isLinked(PropertyLinkType linkType, RendererIndex index) -> bool;
     fn removeAllLinks(RendererIndex idx) -> void;
 
 private:
-    static_assert(PROPERTY_LINK_COUNT == 1, "include other properties");
-    std::vector<PropertyElement<CameraPosition>> camera_position_properties;
-
+    static_assert(PROPERTY_LINK_COUNT == 2, "include other properties");
+    std::vector<PropertyElement<CameraPositionProperty>> camera_position_properties;
+    std::vector<PropertyElement<TransFnProperty>> trans_fn_properties;
 };
 
 

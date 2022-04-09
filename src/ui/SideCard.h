@@ -25,7 +25,6 @@ public:
 public slots:
     fn addedSegment() -> void;
     fn addSegment() -> void;
-    fn setTransferFunction(RendererIndex transFn) -> void;
 
 private slots:
     fn init() -> void;
@@ -33,6 +32,7 @@ private slots:
 signals:
     fn renderTransFn() -> void;
     fn ready() -> void;
+    fn setTransferFunction(TransFnIndex transFn) -> void;
 
 private:
     std::shared_ptr<VolumeTexture> volume_tex;

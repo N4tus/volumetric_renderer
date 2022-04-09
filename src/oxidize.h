@@ -4,6 +4,15 @@
 #include <variant>
 #include <cstdint>
 #include <tl/expected.hpp>
+#include <range/v3/view/iota.hpp>
+#include <range/v3/view/transform.hpp>
+#include <range/v3/view/zip.hpp>
+#include <range/v3/view/enumerate.hpp>
+#include <range/v3/view/filter.hpp>
+#include <range/v3/view/take.hpp>
+#include <range/v3/view/drop.hpp>
+
+using namespace ranges::views;
 
 #define let const auto
 #define fn auto
@@ -53,8 +62,20 @@ private:
     Fn f;
 };
 
-#define defer(expr) Defer deferName##__LINE__{[&](){expr;}}
+#define DEFER(expr) Defer deferName##__LINE__{[&](){expr;}}
 
-#define TRY(ident) if (ident) (ident)
+#define TRY(expr) if (auto&& try_name_##__LINE__{ expr }) (try_name_##__LINE__)
+
+#define GET_MACRO3(_1, _2, _3, NAME, ...) NAME
+#define MAP_(ref_type, ident, fun) transform([ref_type](let& (ident)){ return (fun); })
+#define MAP_IDENT(ident, fun) MAP_(&, ident, fun)
+#define MAP_IT(fun) MAP_IDENT(it, fun)
+#define MAP(...) GET_MACRO3(__VA_ARGS__, MAP_, MAP_IDENT, MAP_IT)(__VA_ARGS__)
+
+#define FILTER_(ref_type, ident, fun) filter([ref_type](let& (ident)){ return (fun); })
+#define FILTER_IDENT(ident, fun) FILTER_(&, ident, fun)
+#define FILTER_IT(fun) FILTER_IDENT(it, fun)
+#define FILTER(...) GET_MACRO3(__VA_ARGS__, FILTER_, FILTER_IDENT, FILTER_IT)(__VA_ARGS__)
+
 
 #endif //OXIDIZE_H

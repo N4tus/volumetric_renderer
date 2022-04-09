@@ -65,6 +65,13 @@ fn GeometryBuffer::draw() -> void {
     glDrawElements(GL_TRIANGLES, static_cast<i32>(indices_count), GL_UNSIGNED_SHORT, nullptr);
 }
 
+fn GeometryBuffer::draw(u32 count) -> void {
+    if (count == 0) {
+        return;
+    }
+    glDrawElementsInstanced(GL_TRIANGLES, static_cast<i32>(indices_count), GL_UNSIGNED_SHORT, nullptr, static_cast<i32>(count));
+}
+
 fn GeometryBuffer::create() -> void {
     if (!created) {
         initializeOpenGLFunctions();
@@ -79,3 +86,4 @@ fn GeometryBuffer::create() -> void {
         created = true;
     }
 }
+

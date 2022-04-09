@@ -33,12 +33,17 @@ fn SideCard::addSegment() -> void {
 
 fn SideCard::init() -> void {
     let mainLayout{ new QVBoxLayout{} };
+    let btnLayout{ new QHBoxLayout{} };
     let layout{ new QVBoxLayout{} };
     transfer_fn_widget = new TransferFnWidget{dispatcher, this};
     add_segment_btn = { new QPushButton{"new segment"} };
+    let sampleBtn{ new QPushButton{"sample"} };
+    btnLayout->addWidget(add_segment_btn);
+    btnLayout->addWidget(sampleBtn);
+
     add_segment_btn->setDisabled(true);
 
-    layout->addWidget(add_segment_btn);
+    layout->addLayout(btnLayout);
     layout->addWidget(transfer_fn_widget);
 
     connect(this, &SideCard::renderTransFn, transfer_fn_widget, &TransferFnWidget::update2);
@@ -46,14 +51,12 @@ fn SideCard::init() -> void {
     connect(add_segment_btn, &QPushButton::pressed, transfer_fn_widget, &TransferFnWidget::addSegment);
     connect(transfer_fn_widget, &TransferFnWidget::addedSegment, this, &SideCard::addedSegment);
     connect(transfer_fn_widget, &TransferFnWidget::segmentsEmpty, this, &SideCard::addSegment);
+    connect(this, &SideCard::setTransferFunction, transfer_fn_widget, &TransferFnWidget::setTransferFunction);
+    connect(sampleBtn, &QPushButton::pressed, transfer_fn_widget, &TransferFnWidget::sampleTransFn);
 
     let botWidget{ new QWidget{} };
     mainLayout->addLayout(layout, 1);
     mainLayout->addWidget(botWidget, 1);
     setLayout(mainLayout);
     emit ready();
-}
-
-fn SideCard::setTransferFunction(RendererIndex transFn) -> void {
-    transfer_fn_widget->setTransferFunction(transFn);
 }

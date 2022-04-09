@@ -17,10 +17,13 @@ constexpr LinkToken::operator bool() const noexcept {
 
 std::ostream &operator<<(std::ostream& out, const LinkToken& token) {
     out << "LinkToken(";
-    static_assert(PROPERTY_LINK_COUNT == 1, "include other properties");
+    static_assert(PROPERTY_LINK_COUNT == 2, "include other properties");
     switch(token.type) {
         case PropertyLinkType::CAMERA_POS:
             out << "CAMERA_POS";
+            break;
+        case PropertyLinkType::TRANSFER_FUNCTION:
+            out << "TRANSFER_FUNCTION";
             break;
     }
     return out << ", " << std::to_string(token.id) << "," << std::to_string(token.generation) << ")";

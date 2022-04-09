@@ -11,11 +11,21 @@ TransferFnWidget::TransferFnWidget(std::shared_ptr<UpdateDispatcher> dispatcher,
     trans_fn{nullptr},
     dispatcher{std::move(dispatcher)}
 {
+    setMouseTracking(true);
 }
 
-fn TransferFnWidget::setTransferFunction(RendererIndex transFn) -> void {
+fn TransferFnWidget::setTransferFunction(TransFnIndex transFn) -> void {
     trans_fn = dispatcher->getTransFn(transFn);
-    TRY(trans_fn)->resize(width(), height());
+    trans_fn_index = transFn;
+    if (trans_fn) {
+        trans_fn->resize(width(), height());
+        if (trans_fn->segmentToAdd()) {
+            emit segmentsEmpty();
+        } else {
+            emit addedSegment();
+        }
+    }
+
     update2();
 }
 
@@ -84,4 +94,22 @@ fn TransferFnWidget::mouseMoveEvent(QMouseEvent* event) -> void {
 fn TransferFnWidget::addSegment() -> void {
     TRY(trans_fn)->addSegment();
     else emit addedSegment();
+}
+
+fn TransferFnWidget::sampleTransFn() -> void {
+    if (trans_fn) {
+        dispatcher->sampleTransFn(trans_fn_index);
+    }
+}
+
+fn TransferFnWidget::enterEvent(QEnterEvent* event) -> void {
+    if (trans_fn && trans_fn->mouseEnter(event)) {
+        update2();
+    }
+}
+
+fn TransferFnWidget::leaveEvent(QEvent* event) -> void {
+    if (trans_fn && trans_fn->mouseLeave(event)) {
+        update2();
+    }
 }

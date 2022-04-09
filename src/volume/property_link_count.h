@@ -5,6 +5,6 @@
 #ifndef VIS_PROJECT_PROPERTY_LINK_COUNT_H
 #define VIS_PROJECT_PROPERTY_LINK_COUNT_H
 
-const std::integral auto PROPERTY_LINK_COUNT = 1;
+const std::integral auto PROPERTY_LINK_COUNT = 2;
 
 #endif //VIS_PROJECT_PROPERTY_LINK_COUNT_H

@@ -27,7 +27,7 @@ class DataRenderer : protected QOpenGLExtraFunctions {
 public:
     DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> genEnv, std::shared_ptr<ShaderEnvironment> shaderEnv);
 
-    fn init(VolumeWidget* volWid) -> void;
+    fn init(VolumeWidget* volWid, TransFnIndex tIdx) -> void;
     fn detachFromRenderer() -> void;
     fn update(u32 count = 1) -> void;
     fn update2(PropertyLinkType type) -> void;
@@ -48,7 +48,9 @@ public:
 
     fn needsRedraw() -> bool;
     fn link(LinkProperty property, bool firstLink) -> void;
-    fn unlink(PropertyLinkType linkType) -> void;
+    fn unlink(PropertyLinkType linkType, bool lastLink) -> void;
+
+    fn getTransferFunctionIndex() -> TransFnIndex;
 
 private: // implemented in renderer.cpp
 
@@ -79,6 +81,8 @@ private: // implemented in renderer.cpp
     fn mouseSlice(QMouseEvent*, const SliceRenderer& r) -> bool;
     fn mouseContour(QMouseEvent*, const ContourRenderer& r) -> bool;
 
+    fn renderWhiteSpaceSkippingMaps() -> void;
+
 #ifdef Q_TEST
     fn initEmpty(const EmptyRenderer& r) -> void;
     fn renderEmpty(const EmptyRenderer& r) -> void;
@@ -92,6 +96,8 @@ private:
     Renderer renderer;
     VolumeWidget* vol_wid;
     Fbo renderer_fbo;
+    Fbo white_space_skip_start;
+    Fbo white_space_skip_end;
 
     std::shared_ptr<GeometryEnvironment> geo_env;
     std::shared_ptr<ShaderEnvironment> shader;
@@ -107,7 +113,11 @@ private:
     bool x_ray_variant;
     bool animating;
 
-    CameraPosition camera_position;
+    CameraPositionProperty camera_position;
+    TransFnProperty trans_fn;
+
+    Option<TransFn> backed_up_transfer_fn_tex;
+
     ImGuizmo::ViewManipulateData view_manipulate_data;
 
 #ifdef Q_TEST

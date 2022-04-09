@@ -36,8 +36,8 @@ fn VolumeWidget::initializeGL() -> void {
     initializeOpenGLFunctions();
     ref = QtImGui::initialize(this, false);
     if (let idx{ dispatcher->requestRenderer(this) }; idx) {
-        let i{ *idx };
-        data_renderer = i;
+        data_renderer = *idx;
+        sampleTransferFunction();
     }
     emit ready();
 }
@@ -72,10 +72,12 @@ fn VolumeWidget::update2(PropertyLinkType link) -> void {
 }
 
 fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
-    static_assert(PROPERTY_LINK_COUNT == 1, "switch-case is missing cases");
+    static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS:
             return camera_token;
+        case PropertyLinkType::TRANSFER_FUNCTION:
+            return trans_fn_token;
         default:
             qFatal("switch-case is missing cases");
     }
@@ -84,11 +86,13 @@ fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
 fn VolumeWidget::link(LinkToken token) -> void {
     if (let res{ properties->addLink(token, data_renderer) }; res){
         auto[property, firstLink]{ *res };
-        static_assert(PROPERTY_LINK_COUNT == 1, "switch-case is missing cases");
+        static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing cases");
         switch(token.linkType()) {
             case PropertyLinkType::CAMERA_POS:
                 camera_token = token;
                 break;
+            case PropertyLinkType::TRANSFER_FUNCTION:
+                trans_fn_token = token;
             default:
                 qFatal("switch-case is missing cases");
         }
@@ -97,16 +101,18 @@ fn VolumeWidget::link(LinkToken token) -> void {
 }
 
 fn VolumeWidget::unlink(LinkToken token) -> void {
-    static_assert(PROPERTY_LINK_COUNT == 1, "switch-case is missing cases");
+    static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing cases");
     switch(token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
             camera_token = LinkToken{};
             break;
+        case PropertyLinkType::TRANSFER_FUNCTION:
+            trans_fn_token = LinkToken{};
         default:
             qFatal("switch-case is missing cases");
     }
-    properties->removeLink(token, data_renderer);
-    dispatcher->unlink(data_renderer, token.linkType());
+    let lastLink{ properties->removeLink(token, data_renderer) };
+    dispatcher->unlink(data_renderer, token.linkType(), lastLink);
 }
 
 fn VolumeWidget::detachFromRenderer() -> void {
@@ -118,10 +124,35 @@ fn VolumeWidget::dataRenderer() -> RendererIndex {
     return data_renderer;
 }
 
+fn VolumeWidget::transferFunction() -> TransFnIndex {
+    let transFnOpt{ dispatcher->getTransferFunctionIndexForRenderer(data_renderer) };
+    assert(transFnOpt);
+    return *transFnOpt;
+}
+
+fn VolumeWidget::transferFunctionByIdx(TransFnIndex tIdx) -> TransferFunction* {
+    return dispatcher->getTransFn(tIdx);
+}
+
 fn VolumeWidget::startAnimation(PropertyLinkType linkType) -> void {
     dispatcher->startAnimation(data_renderer, linkType);
 }
 
 fn VolumeWidget::stopAnimation(PropertyLinkType linkType) -> void {
     dispatcher->stopAnimation(data_renderer, linkType);
+}
+
+fn VolumeWidget::cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex> {
+    if (let tFn{ dispatcher->getTransFn(tIdx) }; tFn) {
+        return dispatcher->cloneTransFn(*tFn);
+    }
+    return None;
+}
+
+fn VolumeWidget::removeTransFn(TransFnIndex tIdx) -> void {
+    dispatcher->removeTransFn(tIdx);
+}
+
+fn VolumeWidget::sampleTransferFunction() -> void {
+    dispatcher->sampleTransFn(transferFunction());
 }

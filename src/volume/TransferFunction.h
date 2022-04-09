@@ -6,6 +6,7 @@
 #define VIS_PROJECT_TRANSFERFUNCTION_H
 
 #include <vector>
+#include <span>
 
 #include <QColor>
 #include <QOpenGLTexture>
@@ -75,10 +76,18 @@ public:
     fn mouseMove(QMouseEvent* event) -> bool;
     fn mousePress(QMouseEvent* event) -> MousePressAction;
     fn mouseRelease(QMouseEvent* event) -> bool;
+    fn mouseEnter(QEnterEvent* event) -> bool;
+    fn mouseLeave(QEvent* event) -> bool;
     fn resize(i32 w, i32 h) -> void;
     fn colorSelected(const QColor& color) -> bool;
     fn addSegment() -> void;
-    fn writeToTex(GLTex& tex) -> void;
+    fn segmentToAdd() -> bool;
+    fn writeToTex(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
+    fn sample(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
+    fn bind() -> void;
+    fn unbind() -> void;
+
+    fn cloneInto(TransferFunction& transFn) const -> void;
 
 private:
     struct PointIdx {
@@ -89,7 +98,6 @@ private:
     fn checkPointCollision(QVector2D mp) -> Option<PointIdx>;
     fn sortAndCorrect() -> void;
     fn removeSegment(PointIdx pIdx) -> bool;
-    fn sample(std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE>& buffer) -> void;
 
 private:
     std::vector<Segment> segments;
@@ -102,11 +110,16 @@ private:
     Option<PointIdx> selected_point_for_color;
     Option<PointIdx> last_selected_segment;
     bool segment_to_add;
+    bool mouse_hover;
+    bool mouse_primary_down;
 
     f32 width;
     f32 height;
 
     QPoint last_mouse_pos;
+
+    // unfortunate that QOpenGLTexture cannot be moved, this sucks hard, but it is what it is
+    std::unique_ptr<GLTex> trans_fn_tex;
 
     friend class TransFnColorDialog;
     friend class TransferFunctionSamplerTest;

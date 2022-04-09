@@ -34,9 +34,10 @@ public:
     UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent = nullptr);
 
     fn requestRenderer(VolumeWidget* volWidget) -> Option<RendererIndex>;
+    fn cloneTransFn(const TransferFunction& transFn) -> TransFnIndex;
     fn globalUpdate(RendererIndex idx) -> void;
     fn link(RendererIndex idx, LinkProperty property, bool firstLink) -> void;
-    fn unlink(RendererIndex idx, PropertyLinkType linkType) -> void;
+    fn unlink(RendererIndex idx, PropertyLinkType linkType, bool lastLink) -> void;
 
     fn resize(RendererIndex idx, i32 w, i32 h) -> void;
     fn render(RendererIndex idx) -> void;
@@ -47,16 +48,16 @@ public:
     fn markForRedraw(const std::vector<RendererIndex>& other_renderers) -> void;
     fn detachFromRenderer(RendererIndex idx) -> void;
 
-    /// get the transfer function associated with the given renderer. This may NOT be the currently used transfer function,
-    /// but the transfer function owned by this renderer.
-    fn getTransFn(RendererIndex idx) -> TransferFunction*;
-
-    /// get the transfer function associated with the given renderer. This may NOT be the currently used transfer function,
-    /// but the transfer function owned by this renderer.
-    fn getTransFn(RendererIndex idx) const -> const TransferFunction*;
+//    fn getTransFn(RendererIndex idx) ->
+    fn getTransFn(TransFnIndex idx) -> TransferFunction*;
+    fn getTransFn(TransFnIndex idx) const -> const TransferFunction*;
+    fn removeTransFn(TransFnIndex idx) -> void;
 
     fn startAnimation(RendererIndex idx, PropertyLinkType linkType) -> void;
     fn stopAnimation(RendererIndex idx, PropertyLinkType linkType) -> void;
+
+    fn sampleTransFn(TransFnIndex idx) -> void;
+    fn getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> Option<TransFnIndex>;
 
 private slots:
     fn updateAll() -> void;
@@ -64,6 +65,8 @@ private slots:
 
 private:
     DataRendererStore all_renderers;
+
+    std::shared_ptr<VolumeTexture> vol_tex;
 
     UDState::State state;
 

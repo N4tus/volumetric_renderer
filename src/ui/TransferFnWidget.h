@@ -17,13 +17,15 @@ public:
     explicit TransferFnWidget(std::shared_ptr<UpdateDispatcher> dispatcher, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
 
 public slots:
-    fn setTransferFunction(RendererIndex transFn) -> void;
+    fn setTransferFunction(TransFnIndex transFn) -> void;
     fn update2() -> void;
     fn addSegment() -> void;
+    fn sampleTransFn() -> void;
 
 signals:
     fn addedSegment() -> void;
     fn segmentsEmpty() -> void;
+
 
 private slots:
     fn colorSelected(const QColor& color) -> void;
@@ -36,10 +38,14 @@ protected:
     fn mousePressEvent(QMouseEvent* event) -> void override;
     fn mouseReleaseEvent(QMouseEvent* event) -> void override;
     fn mouseMoveEvent(QMouseEvent* event) -> void override;
+    fn enterEvent(QEnterEvent* event) -> void override;
+    fn leaveEvent(QEvent* event) -> void override;
+
 
 
 private:
     TransferFunction* trans_fn;
+    TransFnIndex trans_fn_index;
     std::shared_ptr<UpdateDispatcher> dispatcher;
 };
 
