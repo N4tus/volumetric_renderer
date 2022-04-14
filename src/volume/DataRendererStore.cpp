@@ -278,7 +278,7 @@ fn DataRendererStore::remove(RendererIndex rIdx, TransFnIndex tIdx) -> bool {
 			}
             break;
         default:
-            qFatal("request for generation with out of bounds index: %d", rIdx.index);
+            qFatal("request to remove element with out of bounds index: %d", rIdx.index);
     }
     return false;
 }

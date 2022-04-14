@@ -24,12 +24,16 @@ public slots:
 
 protected:
     virtual fn instantiate() -> void = 0;
+    fn indexInSplitter() -> u32;
 
 private:
     fn instantiateView(InstanceSplitter* mvs) -> void;
     fn init(Qt::Orientation orientation) -> void;
+
 private:
     Qt::Orientation orientation;
+    u32 index_in_splitter;
+    bool instantiated;
 
     friend class InstanceSplitter;
 };
@@ -58,6 +62,8 @@ public:
 
 signals:
     fn contentEmpty() -> void;
+    fn contentFull() -> void;
+    fn contentPartial() -> void;
 
 public slots:
     fn removeWidget(InstanceElement* widget) -> void;
@@ -72,11 +78,13 @@ private slots:
 
 private:
     fn newElementInit() -> InstanceElement*;
+    fn updateElementIndices() -> void;
 
 private:
     usize maximum;
     usize instantiated_elements;
     Option<Creators> creators;
+    bool last_content_signal_was_partial;
 
     friend class InstanceElement;
 };

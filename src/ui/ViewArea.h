@@ -7,8 +7,10 @@
 
 #include <QWidget>
 #include <QVBoxLayout>
+#include <QButtonGroup>
 
 #include "InstanceSplitter.h"
+#include "VolumeHeader.h"
 #include "../volume/VolumeTexture.h"
 #include "../volume/UpdateDispatcher.h"
 #include "../volume/SharedProperties.h"
@@ -22,6 +24,9 @@ class VolumeElement : public InstanceElement {
 public:
     explicit VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area, QWidget* parent);
 
+public slots:
+    fn putHeaderInPlace() -> void;
+
 signals:
     fn reloadShader() -> void;
 
@@ -33,6 +38,7 @@ private:
     std::shared_ptr<SharedProperties> properties;
     LinkToken camera_token;
     ViewArea* area;
+    VolumeHeader* volume_header;
 };
 
 class VerticalArea : public InstanceSplitter {
@@ -76,6 +82,7 @@ public:
     fn takeNeedInitialWidget() -> bool;
     fn saveVolumeWidget(VolumeWidget* volWid) -> void;
     fn setSaveLayout(QVBoxLayout* saveLayout) -> void;
+    fn transferFunctionGroup() -> QButtonGroup*;
 
 signals:
     fn ready() -> void;
@@ -95,6 +102,7 @@ private:
     VolumeWidget* initial_widget;
     bool need_initial_widget;
     QVBoxLayout* save_layout;
+    QButtonGroup* transfer_function_group;
 };
 
 

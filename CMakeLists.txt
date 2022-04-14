@@ -57,6 +57,7 @@ set(UI_SRC # src/ui/
         ViewArea.cpp ViewArea.h
         TransferFnWidget.cpp TransferFnWidget.h
         SideCard.cpp SideCard.h
+        VolumeHeader.cpp VolumeHeader.h VolumeHeader.ui
         )
 
 set(IMGUIZMO # vendor/imguizmo/

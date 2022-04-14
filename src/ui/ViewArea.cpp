@@ -10,8 +10,6 @@
 #include "InstanceSplitter.h"
 #include "VolumeWidget.h"
 
-const QColor colors[6] { Qt::GlobalColor::red, Qt::GlobalColor::green, Qt::GlobalColor::blue, Qt::GlobalColor::magenta, Qt::GlobalColor::yellow, Qt::GlobalColor::cyan };
-
 ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, QWidget* parent) :
         InstanceSplitter{{
             .parent = parent,
@@ -25,6 +23,8 @@ ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
         need_initial_widget{false}
 {
     connect(this, &InstanceSplitter::contentEmpty, this, &ViewArea::addSingleElement);
+
+    transfer_function_group = new QButtonGroup{this};
 
     setAutoFillBackground(true);
     QPalette p{};
@@ -74,6 +74,10 @@ fn ViewArea::setSaveLayout(QVBoxLayout* saveLayout) -> void {
     save_layout = saveLayout;
 }
 
+fn ViewArea::transferFunctionGroup() -> QButtonGroup* {
+    return transfer_function_group;
+}
+
 VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area) :
     InstanceElement{area},
     dispatcher{std::move(dispatcher)},
@@ -114,7 +118,10 @@ VerticalArea::VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
 
 
 fn VerticalArea::newElement() -> InstanceElement* {
-    return new VolumeElement{ dispatcher, properties, camera_token, area, this } ;
+    let volumeElement{ new VolumeElement{dispatcher, properties, camera_token, area, this} };
+    connect(this, &InstanceSplitter::contentPartial, volumeElement, &VolumeElement::putHeaderInPlace);
+    connect(this, &InstanceSplitter::contentFull, volumeElement, &VolumeElement::putHeaderInPlace);
+    return volumeElement;
 }
 
 VolumeElement::VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area, QWidget* parent) :
@@ -128,48 +135,63 @@ VolumeElement::VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::
     setContentsMargins(0, 0, 0, 0);
 }
 
+fn VolumeElement::putHeaderInPlace() -> void {
+    let index{ indexInSplitter() };
+    if (let l{ qobject_cast<QVBoxLayout*>(layout())}; l) {
+        if (index == 0) {
+            if (l->indexOf(volume_header) != 0) {
+                l->removeWidget(volume_header);
+                l->insertWidget(0, volume_header);
+            }
+        } else {
+            if (l->indexOf(volume_header) == 0) {
+                l->removeWidget(volume_header);
+                l->addWidget(volume_header);
+            }
+        }
+    }
+}
+
 fn VolumeElement::instantiate() -> void {
     QPalette p{};
-    std::default_random_engine generator{};
-    generator.seed(std::chrono::system_clock::now().time_since_epoch().count());
-    std::uniform_int_distribution<i32> distribution{0, 5};
-    p.setColor(QPalette::Window, colors[distribution(generator)]);
+    p.setColor(QPalette::Window, QColor{240, 240, 240});
     setPalette(p);
 
-    let layout{ new QVBoxLayout{} };
-    let buttonLayout{ new QHBoxLayout{} };
-    let removeBtn{ new QPushButton{"remove"} };
-    let linkBtn{ new QPushButton{"link"} };
-    let selectTransFnBtn{ new QPushButton{"trans fn"} };
+    volume_header = new VolumeHeader{ area->transferFunctionGroup() };
+
     let vol{ area->takeNeedInitialWidget() ? area->initialWidget() : new VolumeWidget{dispatcher, properties} };
     connect(vol, &VolumeWidget::ready, area, &ViewArea::volumeWidgetReady);
     area->setInitialWidget(vol);
 
-    buttonLayout->addWidget(removeBtn);
-    buttonLayout->addWidget(selectTransFnBtn);
-    buttonLayout->addWidget(linkBtn);
-
-    layout->addLayout(buttonLayout);
+    let layout{ new QVBoxLayout{} };
+    layout->addWidget(volume_header);
     layout->addWidget(new VolumeWidgetWrapper{vol, this});
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
 
     setLayout(layout);
-    connect(removeBtn, &QPushButton::pressed, [this, vol](){
+    connect(volume_header, &VolumeHeader::removeVolumeWidget, [this, vol](){
         vol->detachFromRenderer();
         if (area->initialWidget() == vol) {
             area->saveVolumeWidget(vol);
         }
+        emit area->selectTransferFunction(TransFnIndex{});
         remove();
     });
-    connect(linkBtn, &QPushButton::pressed, [this, vol, linkBtn](){
-        if (linkBtn->text() == "link") {
-            vol->link(camera_token);
-            linkBtn->setText("unlink");
-        } else {
-            vol->unlink(camera_token);
-            linkBtn->setText("link");
-        }
+//    connect(linkBtn, &QPushButton::pressed, [this, vol, linkBtn](){
+//        if (linkBtn->text() == "link") {
+//            vol->link(camera_token);
+//            linkBtn->setText("unlink");
+//        } else {
+//            vol->unlink(camera_token);
+//            linkBtn->setText("link");
+//        }
+//    });
+    connect(volume_header, &VolumeHeader::transferFunctionSelected, [this, vol](){
+        let transFnIdx{ vol->transferFunction() };
+        emit area->selectTransferFunction(transFnIdx);
     });
-    connect(selectTransFnBtn, &QPushButton::pressed, [this, vol](){
-        emit area->selectTransferFunction(vol->transferFunction());
+    connect(volume_header, &VolumeHeader::transferFunctionDeselected, [this](){
+        emit area->selectTransferFunction(TransFnIndex{});
     });
 }

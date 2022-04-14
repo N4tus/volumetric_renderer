@@ -10,30 +10,42 @@ InstanceSplitter::InstanceSplitter(Param param) :
    QSplitter{param.orientation, param.parent},
    maximum{param.maximum},
    instantiated_elements{0},
-   creators{ None }
+   creators{None},
+   last_content_signal_was_partial{false}
 {
     setChildrenCollapsible(false);
     connect(this, &QSplitter::splitterMoved, this, &InstanceSplitter::handleSplitterMoved);
     QMetaObject::invokeMethod(this, &InstanceSplitter::init, Qt::QueuedConnection);
 }
 
-
 fn InstanceSplitter::handleSplitterMoved(i32 pos, i32 index) -> void {
+    bool addedElement{ false };
     if (creators) {
         if (index == 1) {
             instantiateElement(creators->left);
             creators->left = newElementInit();
             insertWidget(0, creators->left);
+            updateElementIndices();
+            addedElement = true;
         } else if (index == count()-1) {
             instantiateElement(creators->right);
             creators->right = newElementInit();
             addWidget(creators->right);
+            updateElementIndices();
+            addedElement = true;
         }
     }
 
     if (instantiated_elements >= maximum && creators) {
         creators->deleteLater();
         creators = None;
+        emit contentFull();
+        last_content_signal_was_partial = false;
+    } else if (addedElement) {
+        if (!last_content_signal_was_partial) {
+            emit contentPartial();
+            last_content_signal_was_partial = true;
+        }
     }
 }
 
@@ -43,8 +55,8 @@ fn InstanceSplitter::init() -> void {
         .right = newElementInit(),
     };
     let center_element{ newElementInit() };
-    addWidget(creators->left);
     addWidget(center_element);
+    insertWidget(0, creators->left);
     addWidget(creators->right);
     instantiateElement(center_element);
 }
@@ -53,21 +65,29 @@ fn InstanceSplitter::removeWidget(InstanceElement* widget) -> void {
     if (indexOf(widget) >= 0) {
         instantiated_elements--;
         delete widget;
+        updateElementIndices();
         if (instantiated_elements == 0) {
             emit contentEmpty();
+            last_content_signal_was_partial = false;
         } else if (!creators) {
+            // maximum amount of elements instantiated
             creators = Creators {
                 .left = newElementInit(),
                 .right = newElementInit(),
             };
             insertWidget(0, creators->left);
             addWidget(creators->right);
+            if (!last_content_signal_was_partial) {
+                emit contentPartial();
+                last_content_signal_was_partial = true;
+            }
         }
     }
 }
 
 fn InstanceSplitter::instantiateElement(InstanceElement* element) -> void {
     element->instantiateView(this);
+    element->instantiated = true;
     instantiated_elements++;
 }
 
@@ -77,9 +97,17 @@ fn InstanceSplitter::newElementInit() -> InstanceElement* {
     return newElem;
 }
 
+fn InstanceSplitter::updateElementIndices() -> void {
+    for (let[idx, ch] : ints(0, count()) | MAP(qobject_cast<InstanceElement*>(widget(it))) | FILTER(it != nullptr && it->instantiated) | enumerate ) {
+        ch->index_in_splitter = idx;
+    }
+}
+
 InstanceElement::InstanceElement(QWidget* parent) :
     QWidget{parent},
-    orientation{Qt::Orientation::Horizontal}
+    orientation{Qt::Orientation::Horizontal},
+    index_in_splitter{0},
+    instantiated{false}
 {
 }
 
@@ -114,3 +142,6 @@ fn InstanceElement::remove() -> void {
     emit removeWidget(this);
 }
 
+fn InstanceElement::indexInSplitter() -> u32 {
+    return index_in_splitter;
+}
