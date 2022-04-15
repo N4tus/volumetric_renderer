@@ -75,6 +75,10 @@ fn UpdateDispatcher::requestRenderer(VolumeWidget* volWidget) -> Option<Renderer
     return all_renderers.requestNew(volWidget);
 }
 
+fn UpdateDispatcher::removeRender(RendererIndex rIdx) -> bool {
+    return all_renderers.removeRenderer(rIdx);
+}
+
 fn UpdateDispatcher::resize(RendererIndex idx, i32 w, i32 h) -> void {
     TRY(all_renderers.get(idx))->resize(w, h);
 };

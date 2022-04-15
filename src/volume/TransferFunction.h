@@ -72,6 +72,7 @@ public:
 
     fn renderHistogram() -> void;
     fn init() -> void;
+    fn deinit() -> void;
     fn renderCurves(QPainter& p) -> void;
     fn mouseMove(QMouseEvent* event) -> bool;
     fn mousePress(QMouseEvent* event) -> MousePressAction;
@@ -120,6 +121,8 @@ private:
 
     // unfortunate that QOpenGLTexture cannot be moved, this sucks hard, but it is what it is
     std::unique_ptr<GLTex> trans_fn_tex;
+
+    u32 debug_index;
 
     friend class TransFnColorDialog;
     friend class TransferFunctionSamplerTest;

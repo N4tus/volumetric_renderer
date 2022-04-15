@@ -226,14 +226,17 @@ fn DataRendererStore::remove(TransFnIndex tIdx) -> bool {
         // don't deallocate, we may need to reuse it later
         trans_fn_gens[tIdx.index].generation++;
         trans_fn_gens[tIdx.index].free = true;
+        trans_fns[tIdx.index].deinit();
         return true;
     }
     return false;
 }
 
-fn DataRendererStore::remove(RendererIndex rIdx, TransFnIndex tIdx) -> bool {
-    assert(rIdx.index == tIdx.index);
-    assert(rIdx.generation == tIdx.generation);
+fn DataRendererStore::removeRenderer(RendererIndex rIdx) -> bool {
+    // there is always a transfer-function for a renderer, since it cannot be removed.
+    trans_fn_gens[rIdx.index].generation++;
+    trans_fn_gens[rIdx.index].free = true;
+    trans_fns[rIdx.index].deinit();
     switch (rIdx.index) {
         case 0:
             if (g0 == rIdx.generation) {

@@ -26,6 +26,8 @@ TransferFunction::TransferFunction(std::shared_ptr<VolumeTexture> volTex, std::s
     last_mouse_pos{},
     trans_fn_tex{std::move(std::make_unique<GLTex>(QOpenGLTexture::Target1D))}
 {
+    static u32 debugIndex{ 0 };
+    debug_index = debugIndex++;
 }
 
 fn TransferFunction::renderHistogram() -> void {
@@ -61,16 +63,20 @@ fn TransferFunction::renderHistogram() -> void {
 fn TransferFunction::init() -> void {
     if (!initialized) {
         initializeOpenGLFunctions();
-        trans_fn_tex->setBorderColor(0.0f, 0.0f, 0.0f, 0.0f);
-        trans_fn_tex->setWrapMode(QOpenGLTexture::ClampToBorder);
-        trans_fn_tex->setFormat(QOpenGLTexture::RGBA32F);
-        trans_fn_tex->setMinificationFilter(QOpenGLTexture::Linear);
-        trans_fn_tex->setMagnificationFilter(QOpenGLTexture::Linear);
-        trans_fn_tex->setAutoMipMapGenerationEnabled(false);
-        trans_fn_tex->setSize(TRANS_FN_TEX_SIZE);
-        trans_fn_tex->allocateStorage();
         initialized = true;
+        qDebug() << "transfer fn initialized" << debug_index;
+    } else {
+        qDebug() << "transfer fn re-initialized" << debug_index;
     }
+
+    trans_fn_tex->setBorderColor(0.0f, 0.0f, 0.0f, 0.0f);
+    trans_fn_tex->setWrapMode(QOpenGLTexture::ClampToBorder);
+    trans_fn_tex->setFormat(QOpenGLTexture::RGBA32F);
+    trans_fn_tex->setMinificationFilter(QOpenGLTexture::Linear);
+    trans_fn_tex->setMagnificationFilter(QOpenGLTexture::Linear);
+    trans_fn_tex->setAutoMipMapGenerationEnabled(false);
+    trans_fn_tex->setSize(TRANS_FN_TEX_SIZE);
+    trans_fn_tex->allocateStorage();
     segments.clear();
     segments.emplace_back();
     segments.begin()->color = QColor{0, 0, 0};
@@ -81,6 +87,10 @@ fn TransferFunction::init() -> void {
     selected_point_for_color = None;
     last_selected_segment = None;
     last_mouse_pos = QPoint{};
+}
+
+fn TransferFunction::deinit() -> void {
+    TRY(trans_fn_tex)->destroy();
 }
 
 fn TransferFunction::renderCurves(QPainter& p) -> void {

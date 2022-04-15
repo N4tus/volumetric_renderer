@@ -44,7 +44,7 @@ public:
 public:
     DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv);
 
-    fn remove(RendererIndex rIdx, TransFnIndex tIdx) -> bool;
+    fn removeRenderer(RendererIndex rIdx) -> bool;
     fn remove(TransFnIndex tIdx) -> bool;
     fn requestNew(VolumeWidget* volWidget) -> Option<RendererIndex>;
     fn requestNewTransFn() -> TransFnIndex;

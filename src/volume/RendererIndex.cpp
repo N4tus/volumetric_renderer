@@ -20,3 +20,15 @@ TransFnIndex::TransFnIndex(u8 index, u8 generation) : index{index}, generation{g
 
 }
 
+QDebug operator<<(QDebug debug, const RendererIndex& rIdx) {
+    QDebugStateSaver saver{debug};
+    debug.nospace() << "RendererIndex{" << rIdx.index << ", " << rIdx.generation << "}";
+
+    return debug;
+}
+QDebug operator<<(QDebug debug, const TransFnIndex& tIdx) {
+    QDebugStateSaver saver{debug};
+    debug.nospace() << "TransFnIndex{" << tIdx.index << ", " << tIdx.generation << "}";
+
+    return debug;
+}

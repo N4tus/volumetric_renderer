@@ -161,6 +161,7 @@ fn VolumeElement::instantiate() -> void {
 
     let vol{ area->takeNeedInitialWidget() ? area->initialWidget() : new VolumeWidget{dispatcher, properties} };
     connect(vol, &VolumeWidget::ready, area, &ViewArea::volumeWidgetReady);
+    // only sets as initial widget the first time it is called
     area->setInitialWidget(vol);
 
     let layout{ new QVBoxLayout{} };
@@ -174,6 +175,8 @@ fn VolumeElement::instantiate() -> void {
         vol->detachFromRenderer();
         if (area->initialWidget() == vol) {
             area->saveVolumeWidget(vol);
+        } else {
+            dispatcher->removeRender(vol->dataRenderer());
         }
         emit area->selectTransferFunction(TransFnIndex{});
         remove();

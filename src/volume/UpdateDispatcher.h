@@ -34,6 +34,7 @@ public:
     UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent = nullptr);
 
     fn requestRenderer(VolumeWidget* volWidget) -> Option<RendererIndex>;
+    fn removeRender(RendererIndex rIdx) -> bool;
     fn cloneTransFn(const TransferFunction& transFn) -> TransFnIndex;
     fn globalUpdate(RendererIndex idx) -> void;
     fn link(RendererIndex idx, LinkProperty property, bool firstLink) -> void;
