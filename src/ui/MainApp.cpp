@@ -1,8 +1,12 @@
+#include <array>
 #include <QVBoxLayout>
+#include <QToolButton>
 #include "MainApp.h"
 #include "ui_MainApp.h"
-#include "../volume/dat_reader.h"
+#include "MainHeaderBar.h"
 #include "SideCard.h"
+#include "LinkTokenWidget.h"
+#include "../volume/dat_reader.h"
 
 MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
         QMainWindow{parent},
@@ -15,30 +19,40 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     resize(screen()->availableGeometry().size() * 0.7);
     let shaderEnv{  std::make_shared<ShaderEnvironment>() };
     let volTex{     std::make_shared<VolumeTexture>(shaderEnv) };
-    let geoEnv{  std::make_shared<GeometryEnvironment>() };
+    let geoEnv{     std::make_shared<GeometryEnvironment>() };
     let dispatcher{ std::make_shared<UpdateDispatcher>(geoEnv, volTex, shaderEnv) };
     let properties{ std::make_shared<SharedProperties>() };
+    let colorStore{ std::make_shared<ColorStore>() };
     let cameraLinkToken{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
-    view_area = new ViewArea{ dispatcher, properties, cameraLinkToken };
+    let transFnLinkToken{ properties->requestToken(PropertyLinkType::TRANSFER_FUNCTION) };
+    std::array<LinkToken, 2> tokens{ cameraLinkToken, transFnLinkToken };
+
+    let mainHeaderBar{ new MainHeaderBar{dispatcher, colorStore, std::span{tokens}} };
+
+    view_area = new ViewArea{ dispatcher, properties, colorStore };
     let sideCardWidget{ new SideCard{dispatcher, geoEnv, shaderEnv, volTex} };
+
+
     let layout{ new QVBoxLayout{} };
     layout->setSpacing(0);
+    layout->addWidget(mainHeaderBar);
     layout->addWidget(view_area);
     layout->setContentsMargins(0, 0, 0, 0);
 
     view_area->setSaveLayout(layout);
 #ifdef QT_DEBUG
-    let reloadAction{ new QAction{"Reload Shader"} };
-    ui->menuBar->addAction(reloadAction);
-    connect(reloadAction, &QAction::triggered, &*shaderEnv, &ShaderEnvironment::reload);
+    connect(mainHeaderBar, &MainHeaderBar::reloadShader, &*shaderEnv, &ShaderEnvironment::reload);
 #endif
-    connect(ui->actionQuit,    &QAction::triggered, this, &QMainWindow::close);
-    connect(ui->actionLoadDat, &QAction::triggered, this, &MainApp::loadDat);
-    connect(this, &MainApp::datLoaded, &*volTex, &VolumeTexture::overrideVolume);
-    connect(this, &MainApp::closeRequest, &*volTex, &VolumeTexture::deleteTexture);
-    connect(view_area, &ViewArea::ready, this, &MainApp::viewAreaReady);
-    connect(sideCardWidget, &SideCard::ready, this, &MainApp::sideCardReady);
-    connect(view_area, &ViewArea::selectTransferFunction, sideCardWidget, &SideCard::setTransferFunction);
+    connect(mainHeaderBar , &MainHeaderBar::loadData         , this          , &MainApp::loadDat);
+    connect(this          , &MainApp::datLoaded              , &*volTex      , &VolumeTexture::overrideVolume);
+    connect(this          , &MainApp::closeRequest           , &*volTex      , &VolumeTexture::deleteTexture);
+    connect(view_area     , &ViewArea::ready                 , this          , &MainApp::viewAreaReady);
+    connect(sideCardWidget, &SideCard::ready                 , this          , &MainApp::sideCardReady);
+    connect(view_area     , &ViewArea::selectTransferFunction, sideCardWidget, &SideCard::setTransferFunction);
+
+    let headerLayout{ new QVBoxLayout{} };
+    headerLayout->setContentsMargins(0, 0, 0, 0);
+    headerLayout->setSpacing(2);
 
     let areaWidget{ new QWidget{} };
     areaWidget->setLayout(layout);
@@ -50,11 +64,22 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     let w{ static_cast<f32>(width()) };
     mainLayout->setSizes(QList<i32>{static_cast<i32>(w * 0.7), static_cast<i32>(w * 0.3)});
     mainLayout->setAutoFillBackground(true);
+
+    headerLayout->addWidget(mainHeaderBar);
+    let line{ new QFrame{} };
+    line->setObjectName(QString::fromUtf8("line"));
+    line->setFrameShape(QFrame::HLine);
+    line->setFrameShadow(QFrame::Sunken);
+    headerLayout->addWidget(line);
+    headerLayout->addWidget(mainLayout);
+
     QPalette p{};
     p.setColor(QPalette::Window, QColor{170, 127, 170});
     mainLayout->setPalette(p);
 
-    setCentralWidget(mainLayout);
+    let headerLayoutWidget{ new QWidget{} };
+    headerLayoutWidget->setLayout(headerLayout);
+    setCentralWidget(headerLayoutWidget);
 }
 
 MainApp::~MainApp() {

@@ -10,7 +10,7 @@
 #include "InstanceSplitter.h"
 #include "VolumeWidget.h"
 
-ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, QWidget* parent) :
+ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, QWidget* parent) :
         InstanceSplitter{{
             .parent = parent,
             .orientation = Qt::Orientation::Horizontal,
@@ -18,7 +18,7 @@ ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
         }},
         dispatcher{std::move(dispatcher)},
         properties{std::move(properties)},
-        camera_token{cameraToken},
+        color_store{std::move(colorStore)},
         initial_widget{nullptr},
         need_initial_widget{false}
 {
@@ -34,7 +34,7 @@ ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
 }
 
 fn ViewArea::newElement() -> InstanceElement* {
-    return new VerticalElement{dispatcher, properties, camera_token, this};
+    return new VerticalElement{dispatcher, properties, color_store, this};
 }
 
 fn ViewArea::addSingleElement() -> void {
@@ -78,11 +78,11 @@ fn ViewArea::transferFunctionGroup() -> QButtonGroup* {
     return transfer_function_group;
 }
 
-VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area) :
+VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, ViewArea* area) :
     InstanceElement{area},
     dispatcher{std::move(dispatcher)},
     properties{std::move(properties)},
-    camera_token{cameraToken},
+    color_store{std::move(colorStore)},
     area{area}
 {
     setContentsMargins(0, 0, 0, 0);
@@ -95,7 +95,7 @@ VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, s
 fn VerticalElement::instantiate() -> void {
     let layout{ new QVBoxLayout{ this } };
     layout->setContentsMargins(0, 0, 0, 0);
-    let newArea{ new VerticalArea{ dispatcher, properties, camera_token, this->area, this} };
+    let newArea{ new VerticalArea{ dispatcher, properties, color_store, this->area, this} };
     connect(newArea, &InstanceSplitter::contentEmpty, this, &VerticalElement::remove);
     layout->addWidget(newArea);
     setLayout(layout);
@@ -105,11 +105,11 @@ VerticalElement::~VerticalElement() {
     qDebug() << "delete vertical element";
 }
 
-VerticalArea::VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area, QWidget *parent) :
+VerticalArea::VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, ViewArea* area, QWidget *parent) :
     InstanceSplitter{{ .parent = parent, .maximum = 2}},
     dispatcher{std::move(dispatcher)},
     properties{std::move(properties)},
-    camera_token{cameraToken},
+    color_store{std::move(colorStore)},
     area{area}
 {
     setContentsMargins(0, 0, 0, 0);
@@ -118,18 +118,19 @@ VerticalArea::VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
 
 
 fn VerticalArea::newElement() -> InstanceElement* {
-    let volumeElement{ new VolumeElement{dispatcher, properties, camera_token, area, this} };
+    let volumeElement{ new VolumeElement{dispatcher, properties, color_store, area, this} };
     connect(this, &InstanceSplitter::contentPartial, volumeElement, &VolumeElement::putHeaderInPlace);
     connect(this, &InstanceSplitter::contentFull, volumeElement, &VolumeElement::putHeaderInPlace);
     return volumeElement;
 }
 
-VolumeElement::VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, LinkToken cameraToken, ViewArea* area, QWidget* parent) :
+VolumeElement::VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, ViewArea* area, QWidget* parent) :
     InstanceElement{ parent },
     dispatcher{std::move(dispatcher)},
     properties{std::move(properties)},
-    camera_token{cameraToken},
-    area{area}
+    color_store{std::move(colorStore)},
+    area{area},
+    volume_header{nullptr}
 {
     setAutoFillBackground(true);
     setContentsMargins(0, 0, 0, 0);
@@ -157,7 +158,7 @@ fn VolumeElement::instantiate() -> void {
     p.setColor(QPalette::Window, QColor{240, 240, 240});
     setPalette(p);
 
-    volume_header = new VolumeHeader{ area->transferFunctionGroup() };
+    volume_header = new VolumeHeader{ color_store, area->transferFunctionGroup() };
 
     let vol{ area->takeNeedInitialWidget() ? area->initialWidget() : new VolumeWidget{dispatcher, properties} };
     connect(vol, &VolumeWidget::ready, area, &ViewArea::volumeWidgetReady);
@@ -171,6 +172,8 @@ fn VolumeElement::instantiate() -> void {
     layout->setSpacing(0);
 
     setLayout(layout);
+    connect(volume_header, &VolumeHeader::linkTokenAdded    , vol, &VolumeWidget::link  );
+    connect(volume_header, &VolumeHeader::linkTokenRemoved  , vol, &VolumeWidget::unlink);
     connect(volume_header, &VolumeHeader::removeVolumeWidget, [this, vol](){
         vol->detachFromRenderer();
         if (area->initialWidget() == vol) {

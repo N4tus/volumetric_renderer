@@ -20,6 +20,7 @@ int main(int argc, char *argv[]) {
 #else
     QDir::setSearchPaths("shader", {":/shader_src"});
 #endif
+    QDir::setSearchPaths("icons", {":/icons"});
 
     let argList{ QApplication::arguments() };
     auto fileToLoad{

@@ -13,34 +13,6 @@
   <property name="windowTitle">
    <string>MainApp</string>
   </property>
-  <widget class="QMenuBar" name="menuBar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>400</width>
-     <height>19</height>
-    </rect>
-   </property>
-   <widget class="QMenu" name="menuFile">
-    <property name="title">
-     <string>File</string>
-    </property>
-    <addaction name="actionQuit"/>
-    <addaction name="actionLoadDat"/>
-   </widget>
-   <addaction name="menuFile"/>
-  </widget>
-  <action name="actionQuit">
-   <property name="text">
-    <string>Quit</string>
-   </property>
-  </action>
-  <action name="actionLoadDat">
-   <property name="text">
-    <string>Load Dat</string>
-   </property>
-  </action>
  </widget>
  <resources/>
  <connections/>

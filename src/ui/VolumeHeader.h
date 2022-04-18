@@ -8,6 +8,8 @@
 #include <QWidget>
 #include <QButtonGroup>
 
+#include "FlowLayout.h"
+#include "LinkTokenWidget.h"
 #include "../oxidize.h"
 
 QT_BEGIN_NAMESPACE
@@ -18,7 +20,7 @@ class VolumeHeader : public QWidget {
 Q_OBJECT
 
 public:
-    explicit VolumeHeader(QButtonGroup* transferFunctionGroup, QWidget *parent = nullptr);
+    VolumeHeader(std::shared_ptr<ColorStore> colorStore, QButtonGroup* transferFunctionGroup, QWidget *parent = nullptr);
 
     ~VolumeHeader() override;
 
@@ -26,12 +28,28 @@ signals:
     fn transferFunctionSelected() -> void;
     fn transferFunctionDeselected() -> void;
     fn removeVolumeWidget() -> void;
+    fn linkTokenAdded(LinkToken) -> void;
+    fn linkTokenRemoved(LinkToken) -> void;
+
+protected:
+    fn dragEnterEvent(QDragEnterEvent* event) -> void override;
+    fn dragMoveEvent(QDragMoveEvent* event) -> void override;
+    fn dragLeaveEvent(QDragLeaveEvent* event) -> void override;
+    fn dropEvent(QDropEvent* event) -> void override;
 
 private slots:
     fn transferFunctionToggled(bool checked) -> void;
+    fn dragStart(LinkTokenWidget* origin) -> void;
+
+private:
+    fn checkDropEvent(QDropEvent* event) -> Option<QColor>;
 
 private:
     Ui::VolumeHeader *ui;
+
+    FlowLayout* token_layout;
+
+    std::shared_ptr<ColorStore> color_store;
 };
 
 

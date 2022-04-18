@@ -28,3 +28,17 @@ std::ostream &operator<<(std::ostream& out, const LinkToken& token) {
     }
     return out << ", " << std::to_string(token.id) << "," << std::to_string(token.generation) << ")";
 }
+
+QDataStream &operator<<(QDataStream& stream, const LinkToken& token) {
+    stream << token.id;
+    stream << token.generation;
+    stream << token.type;
+    return stream;
+}
+
+QDataStream &operator>>(QDataStream& stream, LinkToken& token) {
+    stream >> token.id;
+    stream >> token.generation;
+    stream >> token.type;
+    return stream;
+}

@@ -24,7 +24,7 @@ find_package(Qt6 COMPONENTS
         Test
         REQUIRED)
 
-qt6_add_resources(resources_vis shaders.qrc)
+qt6_add_resources(resources_vis shaders.qrc icons.qrc)
 
 enable_testing(true)
 
@@ -58,6 +58,9 @@ set(UI_SRC # src/ui/
         TransferFnWidget.cpp TransferFnWidget.h
         SideCard.cpp SideCard.h
         VolumeHeader.cpp VolumeHeader.h VolumeHeader.ui
+        MainHeaderBar.cpp MainHeaderBar.h MainHeaderBar.ui
+        LinkTokenWidget.cpp LinkTokenWidget.h
+        FlowLayout.cpp FlowLayout.h
         )
 
 set(IMGUIZMO # vendor/imguizmo/

@@ -22,9 +22,12 @@ public:
 
     friend std::ostream & operator<<(std::ostream &out, const LinkToken& token);
 
-    inline fn linkType() -> PropertyLinkType {
+    inline fn linkType() const -> PropertyLinkType {
         return type;
     };
+
+    friend QDataStream& operator<< (QDataStream& stream, const LinkToken& token);
+    friend QDataStream& operator>> (QDataStream& stream, LinkToken& token);
 
 private:
     LinkToken(PropertyLinkType type, u8 id, u8 generation);
@@ -34,5 +37,8 @@ private:
 
     friend class SharedProperties;
 };
+
+QDataStream& operator<< (QDataStream& stream, const LinkToken& token);
+QDataStream& operator>> (QDataStream& stream, LinkToken& token);
 
 #endif //VIS_PROJECT_LINKTOKEN_H

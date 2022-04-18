@@ -62,16 +62,16 @@ fn DataRendererStore::requestNewTransFn() -> TransFnIndex {
                      | enumerate
                      | drop(6)
                      | FILTER(it.second.free)
-                     | MAP(std::make_tuple(static_cast<u8>(it.first), it.second.generation, it.second.free))
+                     | MAP(std::make_tuple(static_cast<u8>(it.first), it.second.generation, &it.second.free))
     ) {
         TransFnIndex newIdx{ i, gen };
         trans_fns[i].init();
-        freeTFn = false;
+        *freeTFn = false;
         assert(!trans_fn_gens[i].free);
         return newIdx;
     }
     let i{ static_cast<u8>(trans_fn_gens.size()) };
-    trans_fn_gens.push_back({i, false});
+    trans_fn_gens.push_back({0, false});
     trans_fns.emplace_back(vol_tex, geo_env, shader_env, 10, 10);
     trans_fns.back().init();
     return TransFnIndex{ i, 0 };
@@ -92,14 +92,14 @@ fn DataRendererStore::get(RendererIndex idx) const -> const DataRenderer* {
 }
 
 fn DataRendererStore::getTransFn(TransFnIndex idx) -> TransferFunction* {
-    if (idx.index < trans_fn_gens.size() && trans_fn_gens[idx.index].generation == idx.generation){
+    if (idx.index < trans_fn_gens.size() && !trans_fn_gens[idx.index].free && trans_fn_gens[idx.index].generation == idx.generation){
         return &trans_fns[idx.index];
     }
     return nullptr;
 }
 
 fn DataRendererStore::getTransFn(TransFnIndex idx) const -> const TransferFunction* {
-    if (idx.index < trans_fn_gens.size() && trans_fn_gens[idx.index].generation == idx.generation){
+    if (idx.index < trans_fn_gens.size() && !trans_fn_gens[idx.index].free && trans_fn_gens[idx.index].generation == idx.generation){
         return &trans_fns[idx.index];
     }
     return nullptr;

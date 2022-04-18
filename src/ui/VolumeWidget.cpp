@@ -93,6 +93,7 @@ fn VolumeWidget::link(LinkToken token) -> void {
                 break;
             case PropertyLinkType::TRANSFER_FUNCTION:
                 trans_fn_token = token;
+                break;
             default:
                 qFatal("switch-case is missing cases");
         }
@@ -108,6 +109,7 @@ fn VolumeWidget::unlink(LinkToken token) -> void {
             break;
         case PropertyLinkType::TRANSFER_FUNCTION:
             trans_fn_token = LinkToken{};
+            break;
         default:
             qFatal("switch-case is missing cases");
     }

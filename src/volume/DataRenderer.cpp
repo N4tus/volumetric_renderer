@@ -278,7 +278,7 @@ fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
                 if (lastLink) {
                     vol_wid->removeTransFn(trans_fn->transfer_fn_idx);
                 }
-                *trans_fn = *backed_up_transfer_fn_tex;
+                trans_fn = std::make_shared<TransFn>(*backed_up_transfer_fn_tex);
                 backed_up_transfer_fn_tex = None;
             } else {
                 qFatal("unlink transfer function with no background");
