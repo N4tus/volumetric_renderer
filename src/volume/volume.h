@@ -9,6 +9,19 @@
 
 #include "../oxidize.h"
 
+const i32 BLOCK_DIM{ 16 };
+const f32 BLOCK_DIM_F{ static_cast<f32>(BLOCK_DIM) };
+const i32 BLOCK_SIZE{ BLOCK_DIM*BLOCK_DIM*BLOCK_DIM };
+
+struct Volume;
+
+struct VolumeBlock{
+    VolumeBlock(const Volume& volume, i32 xMin, i32 yMin, i32 zMin);
+
+    f32 min;
+    f32 max;
+};
+
 struct VolumeIdx{
     i32 x;
     i32 y;
@@ -23,10 +36,14 @@ struct Volume {
     Volume& operator=(Volume&& volume) = default;
 
     f32 operator[](VolumeIdx idx) const;
+    fn buildTree() -> void;
 
     u16 width{0}, height{0}, depth{0};
     f32 spacing_x{1.0}, spacing_y{1.0}, spacing_z{1.0};
     QList<u16> data;
+
+    std::vector<VolumeBlock> blocks;
+    i32 x_block_count{}, y_block_count{}, z_block_count{};
 };
 
 #endif //VIS_PROJECT_VOLUME_H

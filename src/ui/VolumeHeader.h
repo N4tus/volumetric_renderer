@@ -24,6 +24,8 @@ public:
 
     ~VolumeHeader() override;
 
+    fn hasTransFnSelected() -> bool;
+
 signals:
     fn transferFunctionSelected() -> void;
     fn transferFunctionDeselected() -> void;

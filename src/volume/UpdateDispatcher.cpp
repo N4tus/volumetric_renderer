@@ -7,10 +7,9 @@
 
 UpdateDispatcher::UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent) :
     QObject{parent},
-    all_renderers{volTex, std::move(geoEnv), std::move(shaderEnv) },
+    all_renderers{std::move(volTex), std::move(geoEnv), std::move(shaderEnv) },
     animation_timer{},
-    active_animations{},
-    vol_tex{std::move(volTex)}
+    active_animations{}
 {
     animation_timer.setInterval(41);
     connect(&animation_timer, &QTimer::timeout, this, &UpdateDispatcher::animationUpdate);
@@ -144,15 +143,7 @@ fn UpdateDispatcher::stopAnimation(RendererIndex idx, PropertyLinkType linkType)
 }
 
 fn UpdateDispatcher::sampleTransFn(TransFnIndex transFnIdx) -> void {
-    if (vol_tex->getVolume()) {
-        if (let transFn{ getTransFn(transFnIdx) }; transFn) {
-            std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE> transFnBuffer{};
-            transFn->sample(std::span{ transFnBuffer });
-            let& summedAreaTable{ vol_tex->buildSumAreaTable(std::span{ transFnBuffer }) };
-            vol_tex->classifyTree(summedAreaTable);
-            transFn->writeToTex(std::span{ transFnBuffer });
-        }
-    }
+    TRY(getTransFn(transFnIdx))->sample();
 }
 
 fn UpdateDispatcher::getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> Option<TransFnIndex> {
@@ -161,4 +152,8 @@ fn UpdateDispatcher::getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> 
     } else {
         return None;
     }
+}
+
+fn UpdateDispatcher::deleteTextures() -> void {
+    all_renderers.deleteTextures();
 }

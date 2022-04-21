@@ -47,7 +47,7 @@ set(VOLUME_SRC # src/volume/
         Fbo.cpp Fbo.h
         ShaderEnvironment.cpp ShaderEnvironment.h
         TransferFunction.cpp TransferFunction.h
-        GLTex.h
+        GLTex.cpp GLTex.h
         )
 
 set(UI_SRC # src/ui/

@@ -46,6 +46,7 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     connect(mainHeaderBar , &MainHeaderBar::loadData         , this          , &MainApp::loadDat);
     connect(this          , &MainApp::datLoaded              , &*volTex      , &VolumeTexture::overrideVolume);
     connect(this          , &MainApp::closeRequest           , &*volTex      , &VolumeTexture::deleteTexture);
+    connect(this          , &MainApp::closeRequest           , &*dispatcher      , &UpdateDispatcher::deleteTextures);
     connect(view_area     , &ViewArea::ready                 , this          , &MainApp::viewAreaReady);
     connect(sideCardWidget, &SideCard::ready                 , this          , &MainApp::sideCardReady);
     connect(view_area     , &ViewArea::selectTransferFunction, sideCardWidget, &SideCard::setTransferFunction);

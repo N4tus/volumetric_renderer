@@ -27,6 +27,10 @@ VolumeHeader::~VolumeHeader() {
     delete ui;
 }
 
+fn VolumeHeader::hasTransFnSelected() -> bool {
+    return ui->transfer_function->isChecked();
+}
+
 fn VolumeHeader::transferFunctionToggled(bool checked) -> void {
     if (checked) {
         emit transferFunctionSelected();

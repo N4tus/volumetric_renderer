@@ -51,6 +51,7 @@ fn DataRendererStore::requestNew(VolumeWidget* volWidget) -> Option<RendererInde
         trans_fn_gens[newTransFnIdx.index].free = false;
         trans_fns[newTransFnIdx.index].init();
         getRendererByIdx(newIdx.index)->init(volWidget, newTransFnIdx);
+
         return newIdx;
     } else {
         return None;
@@ -292,6 +293,12 @@ fn DataRendererStore::begin() -> DataRendererStore::DataRendererStoreIter {
 
 fn DataRendererStore::end() -> DataRendererStore::DataRendererStoreIter {
     return DataRendererStore::DataRendererStoreIter(this, 6);
+}
+
+fn DataRendererStore::deleteTextures() -> void {
+    for (auto& tFn : trans_fns) {
+        tFn.deleteTexture();
+    }
 }
 
 DataRendererStore::DataRendererStoreIter::DataRendererStoreIter(DataRendererStore* store, u8 idx) : store{store}, idx{idx} {

@@ -18,6 +18,13 @@ public:
     inline explicit operator bool() noexcept {
         return isCreated();
     }
+
+
+    fn create1DImage(i32 size, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
+    fn create3DImage(i32 width, i32 height, i32 depth, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
+
+    static fn create1DImage(QOpenGLTexture& t, i32 size, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
+    static fn create3DImage(QOpenGLTexture& t, i32 width, i32 height, i32 depth, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
 };
 
 

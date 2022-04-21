@@ -24,7 +24,12 @@ TransferFunction::TransferFunction(std::shared_ptr<VolumeTexture> volTex, std::s
     selected_point_for_color{},
     last_selected_segment{},
     last_mouse_pos{},
-    trans_fn_tex{std::move(std::make_unique<GLTex>(QOpenGLTexture::Target1D))}
+    trans_fn_tex{std::move(std::make_unique<GLTex>(QOpenGLTexture::Target1D))},
+    visible_block_position_tex{ std::make_unique<GLTex>(QOpenGLTexture::Target1D) },
+    visible_block_positions{},
+    blocks_visible{},
+    block_position_update_needed{ true },
+    block_visible_update_needed{ true }
 {
     static u32 debugIndex{ 0 };
     debug_index = debugIndex++;
@@ -69,14 +74,7 @@ fn TransferFunction::init() -> void {
         qDebug() << "transfer fn re-initialized" << debug_index;
     }
 
-    trans_fn_tex->setBorderColor(0.0f, 0.0f, 0.0f, 0.0f);
-    trans_fn_tex->setWrapMode(QOpenGLTexture::ClampToBorder);
-    trans_fn_tex->setFormat(QOpenGLTexture::RGBA32F);
-    trans_fn_tex->setMinificationFilter(QOpenGLTexture::Linear);
-    trans_fn_tex->setMagnificationFilter(QOpenGLTexture::Linear);
-    trans_fn_tex->setAutoMipMapGenerationEnabled(false);
-    trans_fn_tex->setSize(TRANS_FN_TEX_SIZE);
-    trans_fn_tex->allocateStorage();
+    trans_fn_tex->create1DImage(TRANS_FN_TEX_SIZE, QOpenGLTexture::RGBA32F);
     segments.clear();
     segments.emplace_back();
     segments.begin()->color = QColor{0, 0, 0};
@@ -87,10 +85,23 @@ fn TransferFunction::init() -> void {
     selected_point_for_color = None;
     last_selected_segment = None;
     last_mouse_pos = QPoint{};
+
+    visible_block_positions.clear();
+    blocks_visible.clear();
+    block_visible_update_needed = true;
+    block_position_update_needed = true;
+
+    volume_update_connection = QObject::connect(&*vol_tex, &VolumeTexture::newVolumeTransFnUpdate, [this](){
+        block_visible_update_needed = true;
+    });
 }
 
 fn TransferFunction::deinit() -> void {
     TRY(trans_fn_tex)->destroy();
+    QObject::disconnect(volume_update_connection);
+    segments.clear();
+    visible_block_positions.clear();
+    blocks_visible.clear();
 }
 
 fn TransferFunction::renderCurves(QPainter& p) -> void {
@@ -306,6 +317,14 @@ fn TransferFunction::bind() -> void {
     trans_fn_tex->bind();
 }
 
+fn TransferFunction::bindVBPT(u32 unit) -> void {
+    glBindImageTexture(unit, visible_block_position_tex->textureId(), 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA32F);
+}
+
+fn TransferFunction::unbindVBPT(u32 unit) -> void {
+    glBindImageTexture(unit, 0, 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA32F);
+}
+
 fn TransferFunction::unbind() -> void {
     trans_fn_tex->release();
 }
@@ -365,7 +384,105 @@ fn TransferFunction::cloneInto(TransferFunction& transFn) const -> void {
     transFn.width = width;
     transFn.height = height;
     transFn.segment_to_add = !transFn.segments.empty();
+
+    transFn.visible_block_positions = visible_block_positions;
+    transFn.block_visible_update_needed = block_visible_update_needed;
+    transFn.block_position_update_needed = block_position_update_needed;
+    transFn.blocks_visible = blocks_visible;
+
     std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer{};
     transFn.sample(std::span{ buffer });
     transFn.writeToTex(std::span{ buffer });
+
+    TRY(*transFn.visible_block_position_tex).destroy();
+    transFn.visible_block_position_tex->create1DImage(static_cast<i32>(transFn.visible_block_positions.size()), QOpenGLTexture::RGBA32F);
+    transFn.visible_block_position_tex->setData(QOpenGLTexture::RGB, QOpenGLTexture::Float32, visible_block_positions.data());
+}
+
+fn TransferFunction::deleteTexture() -> void {
+    TRY(*visible_block_position_tex).destroy();
+}
+
+fn TransferFunction::sample() -> void {
+    if (auto& volume{ vol_tex->getVolume() }; volume) {
+        std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE> transFnBuffer{};
+        sample(std::span{ transFnBuffer });
+        auto summedAreaTable{ std::move(TransferFunction::buildSumAreaTable(std::span{ transFnBuffer })) };
+        classifyTree(std::span{ summedAreaTable });
+        writeToTex(std::span{ transFnBuffer });
+    }
+}
+
+
+fn TransferFunction::classifyTree(const std::span<f32> sumAreaTable) -> void {
+    auto& volumeOpt{ vol_tex->getVolume() };
+    assert(volumeOpt);
+    auto& volume{ *volumeOpt };
+
+    if (block_visible_update_needed) {
+        blocks_visible.resize(volume.blocks.size(), true);
+    }
+
+    block_position_update_needed |= block_visible_update_needed;
+
+    auto visibleBlockCount{0};
+    for (auto[block, block_visible] : zip(volume.blocks, blocks_visible)) {
+        let minIdx{ static_cast<i32>(block.min * static_cast<f32>(sumAreaTable.size()-1)) };
+        let maxIdx{ static_cast<i32>(block.max * static_cast<f32>(sumAreaTable.size()-1)) };
+        let opacitySum{ sumAreaTable[maxIdx] - sumAreaTable[minIdx] };
+        bool wasVisible{ block_visible };
+        block_visible = opacitySum != 0.0f;
+        if (block_visible) {
+            visibleBlockCount++;
+        }
+
+        block_position_update_needed |= wasVisible != block_visible;
+    }
+
+    if (block_position_update_needed) {
+        visible_block_positions.resize(visibleBlockCount);
+        for (let[i, blockPositionIndex]
+                : blocks_visible
+                  | enumerate
+                  | FILTER(it.second)
+                  | enumerate
+                  | MAP(std::make_tuple(it.second.first, static_cast<i64>(it.first)))
+        ) {
+            let blockZ{ i / (volume.x_block_count * volume.y_block_count) };
+            let blockY{(i - blockZ*volume.x_block_count*volume.y_block_count) / volume.x_block_count };
+            let blockX{ i - blockZ*volume.x_block_count*volume.y_block_count - blockY*volume.x_block_count };
+
+            let volumeX{ static_cast<f32>(blockX * BLOCK_DIM) };
+            let volumeY{ static_cast<f32>(blockY * BLOCK_DIM) };
+            let volumeZ{ static_cast<f32>(blockZ * BLOCK_DIM) };
+
+            visible_block_positions[blockPositionIndex] = QVector3D{volumeX, volumeY, volumeZ };
+        }
+
+        TRY(*visible_block_position_tex).destroy();
+        visible_block_position_tex->create1DImage(visibleBlockCount, QOpenGLTexture::RGBA32F);
+        visible_block_position_tex->setData(QOpenGLTexture::RGB, QOpenGLTexture::Float32, visible_block_positions.data());
+
+        block_position_update_needed = false;
+        block_visible_update_needed = false;
+    }
+}
+
+fn TransferFunction::buildSumAreaTable(std::span<std::array<f32, 4>> transferFn) -> std::vector<f32> {
+    std::vector<f32> sumAreaTable(static_cast<isize>(transferFn.size()), 0.0f);
+    let transferFnOpacity{ transferFn | MAP(it[3]) };
+    std::exclusive_scan(
+            transferFnOpacity.begin(),  transferFnOpacity.end(),
+            sumAreaTable.begin(), 0.0f
+    );
+
+    return sumAreaTable;
+}
+
+fn TransferFunction::visibleBlockPositions() -> std::span<QVector3D> {
+    return std::span{ visible_block_positions };
+}
+
+fn TransferFunction::visibleBlockPositions() const -> const std::span<const QVector3D> {
+    return std::span{ visible_block_positions };
 }

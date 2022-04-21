@@ -200,4 +200,9 @@ fn VolumeElement::instantiate() -> void {
     connect(volume_header, &VolumeHeader::transferFunctionDeselected, [this](){
         emit area->selectTransferFunction(TransFnIndex{});
     });
+    connect(vol, &VolumeWidget::updateTransFnWidgetIfCurrentlyDisplayed, [this](TransFnIndex tIdx){
+        if (volume_header->hasTransFnSelected()) {
+            emit area->selectTransferFunction(tIdx);
+        }
+    });
 }

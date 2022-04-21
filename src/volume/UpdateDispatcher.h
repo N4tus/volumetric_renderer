@@ -60,14 +60,15 @@ public:
     fn sampleTransFn(TransFnIndex idx) -> void;
     fn getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> Option<TransFnIndex>;
 
+public slots:
+    fn deleteTextures() -> void;
+
 private slots:
     fn updateAll() -> void;
     fn animationUpdate() -> void;
 
 private:
     DataRendererStore all_renderers;
-
-    std::shared_ptr<VolumeTexture> vol_tex;
 
     UDState::State state;
 

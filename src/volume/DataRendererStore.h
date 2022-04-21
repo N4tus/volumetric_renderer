@@ -58,6 +58,8 @@ public:
     fn begin() -> DataRendererStoreIter;
     fn end() -> DataRendererStoreIter;
 
+    fn deleteTextures() -> void;
+
     fn operator[](RendererIndex idx) -> DataRenderer*;
     fn operator[](RendererIndex idx) const -> const DataRenderer*;
 

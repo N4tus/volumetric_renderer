@@ -42,6 +42,9 @@ private:
     u8 action;
 };
 
+class TransferFunction;
+
+
 class TransferFunction : protected QOpenGLExtraFunctions{
     NO_COPY(TransferFunction);
 public:
@@ -83,12 +86,19 @@ public:
     fn colorSelected(const QColor& color) -> bool;
     fn addSegment() -> void;
     fn segmentToAdd() -> bool;
-    fn writeToTex(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
-    fn sample(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
     fn bind() -> void;
+    fn bindVBPT(u32 unit) -> void;
+
     fn unbind() -> void;
+    fn unbindVBPT(u32 unit) -> void;
 
     fn cloneInto(TransferFunction& transFn) const -> void;
+    fn deleteTexture() -> void;
+
+    fn sample() -> void;
+
+    fn visibleBlockPositions() -> std::span<QVector3D>;
+    fn visibleBlockPositions() const -> const std::span<const QVector3D>;
 
 private:
     struct PointIdx {
@@ -99,6 +109,12 @@ private:
     fn checkPointCollision(QVector2D mp) -> Option<PointIdx>;
     fn sortAndCorrect() -> void;
     fn removeSegment(PointIdx pIdx) -> bool;
+
+    fn classifyTree(std::span<f32> sumAreaTable) -> void;
+    fn writeToTex(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
+    fn sample(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
+
+    static fn buildSumAreaTable(std::span<std::array<f32, 4>> transferFn) -> std::vector<f32>;
 
 private:
     std::vector<Segment> segments;
@@ -121,6 +137,13 @@ private:
 
     // unfortunate that QOpenGLTexture cannot be moved, this sucks hard, but it is what it is
     std::unique_ptr<GLTex> trans_fn_tex;
+    std::unique_ptr<GLTex> visible_block_position_tex;
+    std::vector<QVector3D> visible_block_positions;
+    std::vector<bool> blocks_visible;
+    bool block_position_update_needed{};
+    bool block_visible_update_needed{};
+
+    QMetaObject::Connection volume_update_connection;
 
     u32 debug_index;
 

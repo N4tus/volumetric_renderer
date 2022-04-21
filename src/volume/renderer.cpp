@@ -255,9 +255,12 @@ fn DataRenderer::renderWhiteSpaceSkippingMaps() -> void {
 
     geo_env->cube.bind();
 
+    let tFnPtr{ vol_wid->transferFunctionByIdx(trans_fn->transfer_fn_idx) };
+    assert(tFnPtr);
+    auto& tFn{ *tFnPtr };
 
-    vol_tex->bindVBPT(0);
-    let &countVisibleBlocks{vol_tex->visibleBlockPositions().size()};
+    tFn.bindVBPT(0);
+    let &countVisibleBlocks{tFn.visibleBlockPositions().size()};
 
     let location{shader->block.attributeLocation("vertexPosition")};
     shader->block.enableAttributeArray(location);
@@ -281,7 +284,7 @@ fn DataRenderer::renderWhiteSpaceSkippingMaps() -> void {
 
     geo_env->cube.draw(countVisibleBlocks);
 
-    vol_tex->unbindVBPT(0);
+    tFn.unbindVBPT(0);
 
     renderer_fbo.bind();
     glDepthFunc(GL_LESS);

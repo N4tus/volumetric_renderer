@@ -32,7 +32,7 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
         renderer{ VolumeRenderer{} }
 #endif
 {
-    QObject::connect(&*vol_tex, &VolumeTexture::newVolume, [this](){
+    QObject::connect(&*vol_tex, &VolumeTexture::newVolumeDataRendererUpdate, [this](){
         if (initialized) {
             vol_wid->sampleTransferFunction();
             markForRedraw();
@@ -261,6 +261,7 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
                 markForRedraw();
                 update();
             }
+            emit vol_wid->updateTransFnWidgetIfCurrentlyDisplayed(trans_fn->transfer_fn_idx);
         }
     }, property);
 }
@@ -283,6 +284,9 @@ fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
             } else {
                 qFatal("unlink transfer function with no background");
             }
+            markForRedraw();
+            update();
+            emit vol_wid->updateTransFnWidgetIfCurrentlyDisplayed(trans_fn->transfer_fn_idx);
             break;
         }
     }

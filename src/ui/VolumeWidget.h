@@ -36,6 +36,7 @@ public:
 
 signals:
     fn ready() -> void;
+    fn updateTransFnWidgetIfCurrentlyDisplayed(TransFnIndex tIdx) -> void;
 
 public slots:
     fn update2(PropertyLinkType link) -> void;
