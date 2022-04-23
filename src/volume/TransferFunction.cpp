@@ -67,7 +67,9 @@ fn TransferFunction::renderHistogram() -> void {
 
 fn TransferFunction::init() -> void {
     if (!initialized) {
+#ifndef Q_TEST
         initializeOpenGLFunctions();
+#endif
         initialized = true;
         qDebug() << "transfer fn initialized" << debug_index;
     } else {

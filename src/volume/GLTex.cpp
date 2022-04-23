@@ -13,6 +13,7 @@ fn GLTex::create3DImage(i32 width, i32 height, i32 depth, QOpenGLTexture::Textur
 }
 
 fn GLTex::create1DImage(QOpenGLTexture& t, i32 size, QOpenGLTexture::TextureFormat format) -> void {
+#ifndef Q_TEST
     t.setBorderColor(0.0f, 0.0f, 0.0f, 0.0f);
     t.setWrapMode(QOpenGLTexture::ClampToBorder);
     t.setFormat(format);
@@ -21,9 +22,11 @@ fn GLTex::create1DImage(QOpenGLTexture& t, i32 size, QOpenGLTexture::TextureForm
     t.setAutoMipMapGenerationEnabled(false);
     t.setSize(size);
     t.allocateStorage();
+#endif
 }
 
 fn GLTex::create3DImage(QOpenGLTexture& t, i32 width, i32 height, i32 depth, QOpenGLTexture::TextureFormat format) -> void {
+#ifndef Q_TEST
     t.setBorderColor(0.0f, 0.0f, 0.0f, 0.0f);
     t.setWrapMode(QOpenGLTexture::ClampToBorder);
     t.setFormat(format);
@@ -32,4 +35,5 @@ fn GLTex::create3DImage(QOpenGLTexture& t, i32 width, i32 height, i32 depth, QOp
     t.setAutoMipMapGenerationEnabled(false);
     t.setSize(width, height, depth);
     t.allocateStorage();
+#endif
 }

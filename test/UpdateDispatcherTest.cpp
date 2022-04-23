@@ -121,9 +121,9 @@ fn UpdateDispatcherTest::add_token_redraw_remove_token_redraw() -> void {
     QVERIFY(!inUse1);
 
     properties->removeLink(token, uuid2);
-    dispatcher->unlink(uuid2, PropertyLinkType::CAMERA_POS);
+    dispatcher->unlink(uuid2, PropertyLinkType::CAMERA_POS, false);
     properties->removeLink(token, uuid1);
-    dispatcher->unlink(uuid1, PropertyLinkType::CAMERA_POS);
+    dispatcher->unlink(uuid1, PropertyLinkType::CAMERA_POS, true);
 
     let inUse2{ properties->removeToken(token) };
     QVERIFY(inUse2);

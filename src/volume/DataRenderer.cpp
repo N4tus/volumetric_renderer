@@ -121,21 +121,19 @@ fn DataRenderer::mouseRelease(QMouseEvent* event) -> void {
 
 fn DataRenderer::render() -> void {
     if (needs_redraw) {
-        if (renderer_fbo) {
-            renderer_fbo.bind();
+        TRY(renderer_fbo).bind();
 
-            std::visit(overloaded{
-                    [this](const VolumeRenderer &r) { renderVolume(r); },
-                    [this](const XRayRenderer &r) { renderXRay(r); },
-                    [this](const SliceRenderer &r) { renderSlice(r); },
-                    [this](const ContourRenderer &r) { renderContour(r); },
+        std::visit(overloaded{
+                [this](const VolumeRenderer &r) { renderVolume(r); },
+                [this](const XRayRenderer &r) { renderXRay(r); },
+                [this](const SliceRenderer &r) { renderSlice(r); },
+                [this](const ContourRenderer &r) { renderContour(r); },
 #ifdef Q_TEST
-                    [this](const EmptyRenderer& r){return renderEmpty(r);},
+                [this](const EmptyRenderer& r){return renderEmpty(r);},
 #endif
-            }, renderer);
+        }, renderer);
 
-            renderer_fbo.unbind();
-        }
+        TRY(renderer_fbo).unbind();
 
         needs_redraw = false;
     }
