@@ -14,13 +14,14 @@
 #include "../volume/ShaderEnvironment.h"
 #include "../volume/TransferFunction.h"
 #include "../volume/UpdateDispatcher.h"
+#include "../volume/SharedProperties.h"
 #include "../oxidize.h"
 #include "TransferFnWidget.h"
 
 class SideCard : public QWidget {
     Q_OBJECT
 public:
-    explicit SideCard(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, std::shared_ptr<VolumeTexture> volume, QWidget* parent = nullptr);
+    SideCard(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, std::shared_ptr<VolumeTexture> volume, QWidget* parent = nullptr);
 
 public slots:
     fn addedSegment() -> void;
@@ -32,13 +33,14 @@ private slots:
 signals:
     fn renderTransFn() -> void;
     fn ready() -> void;
-    fn setTransferFunction(TransFnIndex transFn) -> void;
+    fn setTransferFunction(TransFnIndex transFn, Option<LinkToken> tFnLinkToken) -> void;
 
 private:
     std::shared_ptr<VolumeTexture> volume_tex;
     std::shared_ptr<GeometryEnvironment> geo_env;
     std::shared_ptr<ShaderEnvironment> shader_env;
     std::shared_ptr<UpdateDispatcher> dispatcher;
+    std::shared_ptr<SharedProperties> properties;
 
     TransferFnWidget* transfer_fn_widget;
 

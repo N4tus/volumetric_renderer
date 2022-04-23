@@ -8,12 +8,13 @@
 #include "SideCard.h"
 
 
-SideCard::SideCard(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, std::shared_ptr<VolumeTexture> volume, QWidget* parent) :
+SideCard::SideCard(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, std::shared_ptr<VolumeTexture> volume, QWidget* parent) :
     QWidget{parent},
     volume_tex{std::move(volume)},
     geo_env{std::move(geoEnv)},
     shader_env{std::move(shaderEnv)},
     dispatcher{std::move(dispatcher)},
+    properties{std::move(properties)},
     add_segment_btn{nullptr}
 {
     setAutoFillBackground(true);
@@ -35,7 +36,7 @@ fn SideCard::init() -> void {
     let mainLayout{ new QVBoxLayout{} };
     let btnLayout{ new QHBoxLayout{} };
     let layout{ new QVBoxLayout{} };
-    transfer_fn_widget = new TransferFnWidget{dispatcher, this};
+    transfer_fn_widget = new TransferFnWidget{dispatcher, properties, this};
     add_segment_btn = { new QPushButton{"new segment"} };
     let sampleBtn{ new QPushButton{"sample"} };
     btnLayout->addWidget(add_segment_btn);

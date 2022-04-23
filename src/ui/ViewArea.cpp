@@ -181,7 +181,7 @@ fn VolumeElement::instantiate() -> void {
         } else {
             dispatcher->removeRender(vol->dataRenderer());
         }
-        emit area->selectTransferFunction(TransFnIndex{});
+        emit area->selectTransferFunction(TransFnIndex{}, None);
         remove();
     });
 //    connect(linkBtn, &QPushButton::pressed, [this, vol, linkBtn](){
@@ -195,14 +195,15 @@ fn VolumeElement::instantiate() -> void {
 //    });
     connect(volume_header, &VolumeHeader::transferFunctionSelected, [this, vol](){
         let transFnIdx{ vol->transferFunction() };
-        emit area->selectTransferFunction(transFnIdx);
+        let transFnLinkToken{ vol->getTokenByType(PropertyLinkType::TRANSFER_FUNCTION) };
+        emit area->selectTransferFunction(transFnIdx, transFnLinkToken ? Option<LinkToken>{transFnLinkToken} : None);
     });
     connect(volume_header, &VolumeHeader::transferFunctionDeselected, [this](){
-        emit area->selectTransferFunction(TransFnIndex{});
+        emit area->selectTransferFunction(TransFnIndex{}, None);
     });
-    connect(vol, &VolumeWidget::updateTransFnWidgetIfCurrentlyDisplayed, [this](TransFnIndex tIdx){
+    connect(vol, &VolumeWidget::updateTransFnWidgetIfCurrentlyDisplayed, [this](TransFnIndex tIdx, Option<LinkToken> tFnLinkToken){
         if (volume_header->hasTransFnSelected()) {
-            emit area->selectTransferFunction(tIdx);
+            emit area->selectTransferFunction(tIdx, tFnLinkToken);
         }
     });
 }

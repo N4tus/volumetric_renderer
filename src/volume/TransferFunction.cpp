@@ -162,7 +162,6 @@ fn TransferFunction::mousePress(QMouseEvent* event) -> MousePressAction {
             contextMenu.addAction("remove segment");
 
             if (let action{ contextMenu.exec(event->globalPosition().toPoint()) }; action) {
-                qDebug() << "test" << action->text();
                 if (action->text() == "change color") {
                     selected_point_for_color = pIdx;
                     last_selected_segment = pIdx;
@@ -383,7 +382,7 @@ fn TransferFunction::cloneInto(TransferFunction& transFn) const -> void {
     transFn.segments = segments;
     transFn.width = width;
     transFn.height = height;
-    transFn.segment_to_add = !transFn.segments.empty();
+    transFn.segment_to_add = segment_to_add;
 
     transFn.visible_block_positions = visible_block_positions;
     transFn.block_visible_update_needed = block_visible_update_needed;

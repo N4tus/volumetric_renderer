@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <variant>
+#include <span>
 
 #include <QObject>
 #include <QTimer>
@@ -37,6 +38,7 @@ public:
     fn removeRender(RendererIndex rIdx) -> bool;
     fn cloneTransFn(const TransferFunction& transFn) -> TransFnIndex;
     fn globalUpdate(RendererIndex idx) -> void;
+    fn updateAll() -> void;
     fn link(RendererIndex idx, LinkProperty property, bool firstLink) -> void;
     fn unlink(RendererIndex idx, PropertyLinkType linkType, bool lastLink) -> void;
 
@@ -46,7 +48,7 @@ public:
     fn mousePress(RendererIndex idx, QMouseEvent* event) -> void;
     fn mouseMove(RendererIndex idx, QMouseEvent* event) -> void;
 
-    fn markForRedraw(const std::vector<RendererIndex>& other_renderers) -> void;
+    fn markForRedraw(std::span<const RendererIndex> other_renderers) -> void;
     fn detachFromRenderer(RendererIndex idx) -> void;
 
 //    fn getTransFn(RendererIndex idx) ->
@@ -64,7 +66,6 @@ public slots:
     fn deleteTextures() -> void;
 
 private slots:
-    fn updateAll() -> void;
     fn animationUpdate() -> void;
 
 private:

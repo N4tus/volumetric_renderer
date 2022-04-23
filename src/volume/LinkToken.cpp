@@ -11,10 +11,6 @@ LinkToken::LinkToken() : type{PropertyLinkType::CAMERA_POS}, id{255}, generation
 
 }
 
-constexpr LinkToken::operator bool() const noexcept {
-    return id <= PROPERTY_LINK_COUNT;
-}
-
 std::ostream &operator<<(std::ostream& out, const LinkToken& token) {
     out << "LinkToken(";
     static_assert(PROPERTY_LINK_COUNT == 2, "include other properties");
@@ -40,5 +36,11 @@ QDataStream &operator>>(QDataStream& stream, LinkToken& token) {
     stream >> token.id;
     stream >> token.generation;
     stream >> token.type;
+    return stream;
+}
+
+QDebug &operator<<(QDebug& stream, const LinkToken& token) {
+    QDebugStateSaver saver{stream};
+    stream.nospace() << "LinkToken{" << token.type << ", " << token.id << ", " << token.generation << "}";
     return stream;
 }

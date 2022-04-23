@@ -8,14 +8,30 @@
 #include <memory>
 
 #include <QMatrix4x4>
+#include <QDebug>
 
 #include "RendererIndex.h"
+#include "property_link_count.h"
 #include "../oxidize.h"
 
 enum class PropertyLinkType {
     CAMERA_POS = 0,
     TRANSFER_FUNCTION = 1,
 };
+
+inline QDebug& operator<<(QDebug& debug, const PropertyLinkType& type) {
+    QDebugStateSaver saver{debug};
+    static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing other cases");
+    switch (type) {
+        case PropertyLinkType::CAMERA_POS:
+            debug.nospace() << "CAMERA_POS";
+            break;
+        case PropertyLinkType::TRANSFER_FUNCTION:
+            debug.nospace() << "TRANSFER_FUNCTION";
+            break;
+    }
+    return debug;
+}
 
 template<typename T>
 concept Property = std::is_default_constructible_v<T>;

@@ -9,15 +9,16 @@
 #include "../volume/TransferFunction.h"
 #include "../volume/RendererIndex.h"
 #include "../volume/UpdateDispatcher.h"
+#include "../volume/SharedProperties.h"
 #include "../oxidize.h"
 
 class TransferFnWidget : public QOpenGLWidget, protected QOpenGLExtraFunctions{
     Q_OBJECT
 public:
-    explicit TransferFnWidget(std::shared_ptr<UpdateDispatcher> dispatcher, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
+    TransferFnWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
 
 public slots:
-    fn setTransferFunction(TransFnIndex transFn) -> void;
+    fn setTransferFunction(TransFnIndex transFn, Option<LinkToken> tFnLinkToken) -> void;
     fn update2() -> void;
     fn addSegment() -> void;
     fn sampleTransFn() -> void;
@@ -46,7 +47,9 @@ protected:
 private:
     TransferFunction* trans_fn;
     TransFnIndex trans_fn_index;
+    Option<LinkToken> trans_fn_link_token;
     std::shared_ptr<UpdateDispatcher> dispatcher;
+    std::shared_ptr<SharedProperties> properties;
 };
 
 

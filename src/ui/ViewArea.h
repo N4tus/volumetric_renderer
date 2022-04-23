@@ -87,7 +87,7 @@ public:
 
 signals:
     fn ready() -> void;
-    fn selectTransferFunction(TransFnIndex) -> void;
+    fn selectTransferFunction(TransFnIndex tIdx, Option<LinkToken> tFnLinkToken) -> void;
 
 public slots:
     fn addSingleElement() -> void;

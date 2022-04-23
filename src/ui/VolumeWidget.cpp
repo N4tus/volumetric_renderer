@@ -2,6 +2,9 @@
 // Created by janek on 04.02.22.
 //
 #include <utility>
+#include <span>
+#include <array>
+
 #include <QVBoxLayout>
 #include <QtImGui.h>
 #include <QTimer>
@@ -66,7 +69,8 @@ fn VolumeWidget::update2(PropertyLinkType link) -> void {
     if (let linkedRenderers{ properties->getLinkedRenderers(getTokenByType(link)) }; linkedRenderers.has_value() && !(*linkedRenderers)->empty()) {
         dispatcher->markForRedraw(**linkedRenderers);
     } else {
-        dispatcher->markForRedraw(std::vector<RendererIndex>{ data_renderer });
+        std::array<RendererIndex, 1> dr{ data_renderer };
+        dispatcher->markForRedraw(std::span<RendererIndex>{ dr });
     }
     dispatcher->globalUpdate(data_renderer);
 }
@@ -157,4 +161,8 @@ fn VolumeWidget::removeTransFn(TransFnIndex tIdx) -> void {
 
 fn VolumeWidget::sampleTransferFunction() -> void {
     dispatcher->sampleTransFn(transferFunction());
+}
+
+fn VolumeWidget::notifyNewTransferFunction(TransFnIndex tIdx) -> void {
+    emit updateTransFnWidgetIfCurrentlyDisplayed(tIdx, trans_fn_token ? Option<LinkToken>{trans_fn_token} : None);
 }

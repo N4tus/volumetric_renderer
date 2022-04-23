@@ -98,7 +98,7 @@ fn UpdateDispatcher::mouseMove(RendererIndex idx, QMouseEvent* event) -> void {
     TRY(all_renderers.get(idx))->mouseMove(event);
 }
 
-fn UpdateDispatcher::markForRedraw(const std::vector<RendererIndex>& other_renderers) -> void {
+fn UpdateDispatcher::markForRedraw(std::span<const RendererIndex> other_renderers) -> void {
     for (let indices : other_renderers) {
         TRY(all_renderers.get(indices))->markForRedraw();
     }

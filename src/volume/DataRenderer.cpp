@@ -261,7 +261,7 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
                 markForRedraw();
                 update();
             }
-            emit vol_wid->updateTransFnWidgetIfCurrentlyDisplayed(trans_fn->transfer_fn_idx);
+            vol_wid->notifyNewTransferFunction(trans_fn->transfer_fn_idx);
         }
     }, property);
 }
@@ -286,7 +286,7 @@ fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
             }
             markForRedraw();
             update();
-            emit vol_wid->updateTransFnWidgetIfCurrentlyDisplayed(trans_fn->transfer_fn_idx);
+            vol_wid->notifyNewTransferFunction(trans_fn->transfer_fn_idx);
             break;
         }
     }

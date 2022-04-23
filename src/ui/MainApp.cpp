@@ -30,7 +30,7 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     let mainHeaderBar{ new MainHeaderBar{dispatcher, colorStore, std::span{tokens}} };
 
     view_area = new ViewArea{ dispatcher, properties, colorStore };
-    let sideCardWidget{ new SideCard{dispatcher, geoEnv, shaderEnv, volTex} };
+    let sideCardWidget{ new SideCard{dispatcher, properties, geoEnv, shaderEnv, volTex} };
 
 
     let layout{ new QVBoxLayout{} };

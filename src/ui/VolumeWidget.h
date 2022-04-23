@@ -33,10 +33,12 @@ public:
     fn cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex>;
     fn removeTransFn(TransFnIndex tIdx) -> void;
     fn sampleTransferFunction() -> void;
+    fn getTokenByType(PropertyLinkType linkType) -> LinkToken;
+    fn notifyNewTransferFunction(TransFnIndex tIdx) -> void;
 
 signals:
     fn ready() -> void;
-    fn updateTransFnWidgetIfCurrentlyDisplayed(TransFnIndex tIdx) -> void;
+    fn updateTransFnWidgetIfCurrentlyDisplayed(TransFnIndex tIdx, Option<LinkToken> tFnLinkToken) -> void;
 
 public slots:
     fn update2(PropertyLinkType link) -> void;
@@ -54,9 +56,6 @@ protected:
     fn mousePressEvent(QMouseEvent* event) -> void override;
     fn mouseReleaseEvent(QMouseEvent* event) -> void override;
     fn mouseMoveEvent(QMouseEvent* event) -> void override;
-
-private:
-    fn getTokenByType(PropertyLinkType linkType) -> LinkToken;
 
 private:
 
