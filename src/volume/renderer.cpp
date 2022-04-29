@@ -4,6 +4,7 @@
 
 #include <iostream>
 
+#include <QtMath>
 #include <QtImGui.h>
 #include <imgui.h>
 #include <ImGuizmo.h>
@@ -11,6 +12,12 @@
 #include "../ui/VolumeWidget.h"
 
 fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
+}
+
+fn DataRenderer::renderXRay(const XRayRenderer& xr) -> void {
+    if (!renderer_fbo) {
+        return;
+    }
     glClearColor(0.0f,0.0f,0.0f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -33,13 +40,14 @@ fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
 
         let volDimLoc{ s.uniformLocation("volumeDimensions") };
         let volSpacingLoc{ s.uniformLocation("volumeSpacing") };
-        glUniform3f(
-                volDimLoc,
+        QVector3D volumeSize{
                 static_cast<f32>(volume->width),
                 static_cast<f32>(volume->height),
                 static_cast<f32>(volume->depth)
-        );
-        glUniform3f(volSpacingLoc, volume->spacing_x, volume->spacing_y, volume->spacing_z);
+        };
+        QVector3D volumeSpacing{volume->spacing_x, volume->spacing_y, volume->spacing_z};
+        s.setUniformValue("volumeDimensions", volumeSize);
+        s.setUniformValue("volumeSpacing", volumeSpacing);
 
         glActiveTexture(GL_TEXTURE0);
         vol_tex->bind();
@@ -66,15 +74,79 @@ fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
         geo_env->quad.draw();
 
         s.release();
+
+        if (slice_positions->shared) {
+            QMatrix4x4 scaleMat{};
+            QVector3D scale{
+                    1.0f / slice_positions->scale.x(),
+                    1.0f / slice_positions->scale.y(),
+                    1.0f / slice_positions->scale.z(),
+            };
+            scaleMat.scale(scale);
+            scaleMat.translate(slice_positions->globalCenter);
+            renderSlicePolyLines(None, modelViewProjectionMatrix * scaleMat);
+            renderBoundingBox({1.0, 1.0, 1.0});
+        }
     }
 }
 
-fn DataRenderer::renderXRay(const XRayRenderer& xr) -> void {
-
-}
-
 fn DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
+    if (!renderer_fbo) {
+        return;
+    }
+    glClearColor(0.0f,0.0f,0.0f,1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    if (let& volume{ vol_tex->getVolume() }; volume) {
+        glEnable(GL_DEPTH_TEST);
+        glDepthFunc(GL_LESS);
+
+        QMatrix4x4 globTrans{};
+        globTrans.translate(slice_positions->globalCenter);
+        let modelViewProjectionMatrix{ projection_matrix * camera_position->data * globTrans };
+
+        shader->slice_renderer.bind();
+        glActiveTexture(GL_TEXTURE0);
+        vol_tex->bind();
+        shader->slice_renderer.setUniformValue("volumeTexture", 0);
+
+        glActiveTexture(GL_TEXTURE3);
+        vol_wid->transferFunctionByIdx(trans_fn->transfer_fn_idx)->bind();
+        shader->slice_renderer.setUniformValue("transferFunction", 3);
+
+        shader->slice_renderer.setUniformValue("viewProjection", modelViewProjectionMatrix);
+        QVector3D volSize{
+            static_cast<f32>(volume->width) * volume->spacing_x,
+            static_cast<f32>(volume->height) * volume->spacing_y,
+            static_cast<f32>(volume->depth) * volume->spacing_z,
+        };
+        let m{ std::max({volSize.x(), volSize.y(), volSize.z()}) };
+        shader->slice_renderer.setUniformValue("volSize", volSize / m);
+        shader->slice_renderer.setUniformValue("center", slice_positions->center);
+        shader->slice_renderer.setUniformValue("globalCenter", slice_positions->globalCenter);
+        shader->slice_renderer.setUniformValue("scale", slice_positions->scale);
+
+        std::array<IntersectionPolygon, 3> polygons{
+                IntersectionPolygon{slice_positions->normal1, slice_positions->center},
+                IntersectionPolygon{slice_positions->normal2, slice_positions->center},
+                IntersectionPolygon{slice_positions->normal3, slice_positions->center},
+        };
+
+        for (auto[slice_vb, poly] : zip(slice.polygon, polygons)) {
+            slice_vb.bind();
+            slice_vb.write(0, poly.data(), poly.count() * static_cast<i32>(sizeof(QVector3D)));
+
+            let location{ shader->slice_renderer.attributeLocation("vertexPosition") };
+            shader->slice_renderer.enableAttributeArray(location);
+            shader->slice_renderer.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
+            glDrawArrays(GL_TRIANGLE_FAN, 0, poly.count());
+        }
+
+        shader->slice_renderer.release();
+
+        renderSlicePolyLines(polygons, modelViewProjectionMatrix);
+        renderBoundingBox(slice_positions->scale);
+    }
 }
 
 fn DataRenderer::renderContour(const ContourRenderer& cr) -> void {
@@ -83,6 +155,10 @@ fn DataRenderer::renderContour(const ContourRenderer& cr) -> void {
 
 
 fn DataRenderer::renderImGuiVolume(const VolumeRenderer &r) -> void {
+
+}
+
+fn DataRenderer::renderImGuiXRay(const XRayRenderer &r) -> void {
     let ref{ vol_wid->getImGuiRef() };
     QtImGui::newFrame(ref);
     ImGuizmo::BeginFrame();
@@ -126,12 +202,88 @@ fn DataRenderer::renderImGuiVolume(const VolumeRenderer &r) -> void {
     QtImGui::render(ref);
 }
 
-fn DataRenderer::renderImGuiXRay(const XRayRenderer &r) -> void {
-
-}
-
 fn DataRenderer::renderImGuiSlice(const SliceRenderer &r) -> void {
+    if (let& volume{ vol_tex->getVolume() }; volume) {
 
+        let ref{ vol_wid->getImGuiRef() };
+        QtImGui::newFrame(ref);
+        ImGuizmo::BeginFrame();
+        ImGuizmo::Enable(true);
+
+        if (slice_positions->focus == slice.index) {
+            ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
+            if (slice.showRotate) {
+                let v{ camera_position->data * slice_positions->translateMatrix * slice_positions->globalTranslationMatrix };
+                if (ImGuizmo::Manipulate(
+                        v.constData(),
+                        projection_matrix.constData(),
+                        ImGuizmo::ROTATE,
+                        ImGuizmo::LOCAL,
+                        slice_positions->rotateMatrix.data()
+                )) {
+                    slice_positions->normal1 = slice_positions->rotateMatrix.mapVector(QVector3D{1.0, 0.0, 0.0});
+                    slice_positions->normal2 = slice_positions->rotateMatrix.mapVector(QVector3D{0.0, 1.0, 0.0});
+                    slice_positions->normal3 = slice_positions->rotateMatrix.mapVector(QVector3D{0.0, 0.0, 1.0});
+                    update2(PropertyLinkType::SLICE_POSITIONS);
+                }
+            } else if (slice.showTranslate) {
+                QVector3D volSize{
+                        static_cast<f32>(volume->width) * volume->spacing_x,
+                        static_cast<f32>(volume->height) * volume->spacing_y,
+                        static_cast<f32>(volume->depth) * volume->spacing_z,
+                };
+                let m{ std::max({volSize.x(), volSize.y(), volSize.z()}) };
+                let v{ camera_position->data * slice_positions->globalTranslationMatrix};
+                if (ImGuizmo::Manipulate(
+                        v.constData(),
+                        projection_matrix.constData(),
+                        ImGuizmo::TRANSLATE,
+                        ImGuizmo::LOCAL,
+                        slice_positions->translateMatrix.data()
+                )) {
+                    slice_positions->center = (slice_positions->translateMatrix * QVector4D{0.0, 0.0, 0.0, -1.0}).toVector3D() / (volSize / m);
+                    update2(PropertyLinkType::SLICE_POSITIONS);
+                }
+            } else if (slice.showScale) {
+                if (ImGuizmo::Manipulate(
+                        camera_position->data.constData(),
+                        projection_matrix.constData(),
+                        ImGuizmo::SCALE,
+                        ImGuizmo::LOCAL,
+                        slice_positions->scaleMatrix.data()
+                )) {
+                    slice_positions->scale = slice_positions->scaleMatrix.mapVector(QVector3D{1.0, 1.0, 1.0});
+                    update2(PropertyLinkType::SLICE_POSITIONS);
+                }
+            } else if (slice.showGlobalTranslate) {
+                if (ImGuizmo::Manipulate(
+                        camera_position->data.constData(),
+                        projection_matrix.constData(),
+                        ImGuizmo::TRANSLATE,
+                        ImGuizmo::LOCAL,
+                        slice_positions->globalTranslationMatrix.data()
+                )) {
+                    slice_positions->globalCenter = (slice_positions->globalTranslationMatrix * QVector4D{0.0, 0.0, 0.0, 1.0}).toVector3D();
+                    update2(PropertyLinkType::SLICE_POSITIONS);
+                }
+            }
+        }
+
+        if (ImGuizmo::ViewManipulate(camera_position->data.data(), 2.0f*std::sqrt(3.0f), ImVec2(0, 0), ImVec2(128, 128), 0x10101010, view_manipulate_data)) {
+            if (!animating) {
+                vol_wid->startAnimation(PropertyLinkType::CAMERA_POS);
+                animating = true;
+            }
+        } else {
+            if (animating) {
+                vol_wid->stopAnimation(PropertyLinkType::CAMERA_POS);
+                animating = false;
+            }
+        }
+        // more widgets...
+        ImGui::Render();
+        QtImGui::render(ref);
+    }
 }
 
 fn DataRenderer::renderImGuiContour(const ContourRenderer &r) -> void {
@@ -191,6 +343,10 @@ fn DataRenderer::arcballVector(f32 x, f32 y) const -> QVector3D {
 }
 
 fn DataRenderer::mouseVolume(QMouseEvent* event, const VolumeRenderer& vr) -> bool {
+    return false;
+}
+
+fn DataRenderer::mouseXRay(QMouseEvent* event, const XRayRenderer& xr) -> bool {
     if (event->buttons() & Qt::LeftButton) {
 
         if (current_x != previous_x || current_y != previous_y) {
@@ -214,11 +370,30 @@ fn DataRenderer::mouseVolume(QMouseEvent* event, const VolumeRenderer& vr) -> bo
     return false;
 }
 
-fn DataRenderer::mouseXRay(QMouseEvent* event, const XRayRenderer& xr) -> bool {
-    return false;
-}
-
 fn DataRenderer::mouseSlice(QMouseEvent* event, const SliceRenderer& sr) -> bool {
+    if (ImGuizmo::IsUsing()) {
+        return true;
+    }
+    if (event->buttons() & Qt::LeftButton) {
+
+        if (current_x != previous_x || current_y != previous_y) {
+
+            let va{ arcballVector(previous_x, previous_y) };
+            let vb{ arcballVector(current_x, current_y) };
+
+            if (va != vb) {
+
+                let angle{ std::acos(std::max(-1.0f, std::min(1.0f, QVector3D::dotProduct(va, vb)))) };
+                let axis{ QVector3D::crossProduct(va,vb) };
+
+                let inverseModelViewMatrix{ camera_position->data.inverted() };
+                let transformedAxis{ inverseModelViewMatrix * QVector4D{axis, 0.0f} };
+
+                camera_position->data.rotate(qRadiansToDegrees(angle), transformedAxis.toVector3D());
+                return true;
+            }
+        }
+    }
     return false;
 }
 
@@ -291,6 +466,88 @@ fn DataRenderer::renderWhiteSpaceSkippingMaps() -> void {
     glClearDepthf(1.0);
 }
 
+fn DataRenderer::renderBoundingBox(QVector3D scale) -> void {
+    if (let& volume{ vol_tex->getVolume() }; volume) {
+        shader->line_renderer.bind();
+        geo_env->cube.bindScaffold();
+
+        auto modelViewProjectionMatrix{ projection_matrix * camera_position->data };
+        modelViewProjectionMatrix.scale(scale);
+        QVector3D volSize{
+                static_cast<f32>(volume->width) * volume->spacing_x,
+                static_cast<f32>(volume->height) * volume->spacing_y,
+                static_cast<f32>(volume->depth) * volume->spacing_z,
+        };
+        let m{ std::max({volSize.x(), volSize.y(), volSize.z()}) };
+        shader->line_renderer.setUniformValue("viewProjection", modelViewProjectionMatrix);
+        shader->line_renderer.setUniformValue("volSize", volSize / m);
+        shader->line_renderer.setUniformValue("color", QColor{240, 240, 240});
+
+        let location{ shader->line_renderer.attributeLocation("vertexPosition") };
+        shader->line_renderer.enableAttributeArray(location);
+        shader->line_renderer.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
+
+        geo_env->cube.drawScaffold();
+
+        shader->line_renderer.release();
+    }
+}
+
+fn DataRenderer::renderSlicePolyLines(Option<std::span<const IntersectionPolygon>> polygons, QMatrix4x4 viewProj) -> void {
+    if (let& volume{ vol_tex->getVolume() }; volume) {
+        shader->line_renderer.bind();
+
+        let modelViewProjectionMatrix{ projection_matrix * camera_position->data };
+        QVector3D volumeSize{
+                static_cast<f32>(volume->width),
+                static_cast<f32>(volume->height),
+                static_cast<f32>(volume->depth)
+        };
+        QVector3D volumeSpacing{volume->spacing_x, volume->spacing_y, volume->spacing_z};
+
+        let volSize{ volumeSize * volumeSpacing };
+        let m{ std::max({volSize.x(), volSize.y(), volSize.z()}) };
+
+        shader->line_renderer.setUniformValue("viewProjection", viewProj);
+        shader->line_renderer.setUniformValue("volSize", volSize / m);
+
+        std::array<QColor, 3> colors {
+                QColor{255, 0, 0},
+                QColor{0, 255, 0},
+                QColor{0, 0, 255},
+        };
+
+        std::span<const IntersectionPolygon> polys;
+        if (polygons) {
+            polys = *polygons;
+        } else {
+            std::array<IntersectionPolygon, 3> p{
+                    IntersectionPolygon{slice_positions->normal1, slice_positions->center},
+                    IntersectionPolygon{slice_positions->normal2, slice_positions->center},
+                    IntersectionPolygon{slice_positions->normal3, slice_positions->center},
+            };
+            polys = p;
+        }
+
+        bool polyUpdateDone{ polygons };
+
+        for (auto[slice_vb, color, poly] : zip(slice.polygon, colors, polys)) {
+            shader->line_renderer.setUniformValue("color", color);
+
+            slice_vb.bind();
+            if (!polyUpdateDone) {
+                slice_vb.write(0, poly.data(), poly.count() * static_cast<i32>(sizeof(QVector3D)));
+            }
+
+            let location{ shader->line_renderer.attributeLocation("vertexPosition") };
+            shader->line_renderer.enableAttributeArray(location);
+            shader->line_renderer.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
+
+            glDrawArrays(GL_LINE_LOOP, 0, poly.count());
+        }
+        shader->line_renderer.release();
+    }
+}
 
 #ifdef Q_TEST
 fn DataRenderer::initEmpty(const EmptyRenderer &r) -> void {

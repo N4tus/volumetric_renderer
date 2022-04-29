@@ -19,6 +19,10 @@ VolumeHeader::VolumeHeader(std::shared_ptr<ColorStore> colorStore, QButtonGroup*
     ui->link_token_stack->setLayout(token_layout);
     connect(ui->transfer_function, &QCheckBox::toggled, this, &VolumeHeader::transferFunctionToggled);
     connect(ui->remove, &QToolButton::clicked, this, &VolumeHeader::removeVolumeWidget);
+    connect(ui->volume, &QRadioButton::clicked, [this](){ emit rendererChanges(VOLUME); });
+    connect(ui->slice, &QRadioButton::clicked, [this](){ emit rendererChanges(SLICE); });
+    connect(ui->xray, &QRadioButton::clicked, [this](){ emit rendererChanges(XRAY); });
+    connect(ui->contour, &QRadioButton::clicked, [this](){ emit rendererChanges(CONTOUR); });
     transferFunctionGroup->addButton(ui->transfer_function);
     setAcceptDrops(true);
 }

@@ -6,14 +6,21 @@
 
 constinit QVector3D QUAD_VERTEX_DATA[4] {
         QVector3D{-1.0f, -1.0f,  0.0f}, // bottom left corner
-        QVector3D{-1.0f,  1.0f,  0.0f}, // top left corner
+        QVector3D{ 1.0f, -1.0f,  0.0f}, // bottom right corner
         QVector3D{ 1.0f,  1.0f,  0.0f}, // top right corner
-        QVector3D{ 1.0f, -1.0f,  0.0f}  // bottom right corner
+        QVector3D{-1.0f,  1.0f,  0.0f}, // top left corner
 };
 
 constinit u16 QUAD_INDEX_DATA[6] {
         0, 1, 2, // first triangle (bottom left - top left - top right)
         0, 2, 3, // second triangle (bottom left - top right - bottom right)
+};
+
+constinit u16 QUAD_LINE_INDEX_DATA[8] {
+        0, 1,
+        1, 2,
+        2, 3,
+        3, 0,
 };
 
 constinit QVector3D CUBE_VERTEX_DATA[8] {
@@ -51,6 +58,26 @@ constinit u16 CUBE_INDEX_DATA[36] {
         6, 7, 3
 };
 
+constinit u16 CUBE_LINE_INDEX_DATA[24] {
+        // front
+        0, 1,
+        1, 2,
+        2, 3,
+        3, 0,
+
+        // back
+        4, 5,
+        5, 6,
+        6, 7,
+        7, 4,
+
+        // connection
+        0, 4,
+        1, 5,
+        2, 6,
+        3, 7,
+};
+
 fn GeometryBuffer::bind() -> void {
     vertex_buffer->bind();
     index_buffer->bind();
@@ -59,6 +86,16 @@ fn GeometryBuffer::bind() -> void {
 fn GeometryBuffer::unbind() -> void {
     vertex_buffer->release();
     index_buffer->release();
+}
+
+fn GeometryBuffer::bindScaffold() -> void {
+    vertex_buffer->bind();
+    line_index_buffer->bind();
+}
+
+fn GeometryBuffer::unbindScaffold() -> void {
+    vertex_buffer->release();
+    line_index_buffer->release();
 }
 
 fn GeometryBuffer::draw() -> void {
@@ -72,12 +109,27 @@ fn GeometryBuffer::draw(u32 count) -> void {
     glDrawElementsInstanced(GL_TRIANGLES, static_cast<i32>(indices_count), GL_UNSIGNED_SHORT, nullptr, static_cast<i32>(count));
 }
 
+fn GeometryBuffer::drawScaffold() -> void {
+    glDrawElements(GL_LINES, static_cast<i32>(line_indices_count), GL_UNSIGNED_SHORT, nullptr);
+}
+
+fn GeometryBuffer::drawScaffold(u32 count) -> void {
+    if (count == 0) {
+        return;
+    }
+    glDrawElementsInstanced(GL_LINES, static_cast<i32>(line_indices_count), GL_UNSIGNED_SHORT, nullptr, static_cast<i32>(count));
+}
+
 fn GeometryBuffer::create() -> void {
     if (!created) {
         initializeOpenGLFunctions();
         index_buffer->create();
         index_buffer->bind();
         index_buffer->allocate(indices, static_cast<i32>(indices_count * sizeof(u16)));
+
+        line_index_buffer->create();
+        line_index_buffer->bind();
+        line_index_buffer->allocate(line_indices, static_cast<i32>(line_indices_count * sizeof(u16)));
 
         vertex_buffer->create();
         vertex_buffer->bind();

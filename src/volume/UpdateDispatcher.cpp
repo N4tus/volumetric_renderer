@@ -98,6 +98,14 @@ fn UpdateDispatcher::mouseMove(RendererIndex idx, QMouseEvent* event) -> void {
     TRY(all_renderers.get(idx))->mouseMove(event);
 }
 
+fn UpdateDispatcher::keyPress(RendererIndex idx, QKeyEvent* event) -> void {
+    TRY(all_renderers.get(idx))->keyPress(event);
+}
+
+fn UpdateDispatcher::keyRelease(RendererIndex idx, QKeyEvent* event) -> void {
+    TRY(all_renderers.get(idx))->keyRelease(event);
+}
+
 fn UpdateDispatcher::markForRedraw(std::span<const RendererIndex> other_renderers) -> void {
     for (let indices : other_renderers) {
         TRY(all_renderers.get(indices))->markForRedraw();
@@ -110,6 +118,10 @@ fn UpdateDispatcher::link(RendererIndex idx, LinkProperty property, bool firstLi
 
 fn UpdateDispatcher::unlink(RendererIndex idx, PropertyLinkType linkType, bool lastLink) -> void {
     TRY(all_renderers.get(idx))->unlink(linkType, lastLink);
+}
+
+fn UpdateDispatcher::setRenderer(RendererIndex rIdx, Renderer renderer) -> void {
+    TRY(all_renderers.get(rIdx))->renderChange(renderer);
 }
 
 fn UpdateDispatcher::detachFromRenderer(RendererIndex idx) -> void {

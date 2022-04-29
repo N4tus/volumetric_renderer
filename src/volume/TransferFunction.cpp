@@ -79,7 +79,7 @@ fn TransferFunction::init() -> void {
     trans_fn_tex->create1DImage(TRANS_FN_TEX_SIZE, QOpenGLTexture::RGBA32F);
     segments.clear();
     segments.emplace_back();
-    segments.begin()->color = QColor{0, 0, 0};
+    segments.begin()->color = QColor{200, 200, 200};
     segments.begin()->points = QList<IndexedPoint>{{0.0f, 1.0f, 0}, {1.0f, 0.0f, 1}};
     segment_to_add = false;
     mouse_hover = false;
@@ -198,6 +198,7 @@ fn TransferFunction::mousePress(QMouseEvent* event) -> MousePressAction {
             last_selected_segment = selected_point_for_color;
             segments.emplace_back();
             auto last{ --segments.end() };
+            last->color = QColor{200, 200, 200};
             last->points.push_back({
                 x,
                 y,

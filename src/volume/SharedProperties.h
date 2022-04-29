@@ -22,12 +22,12 @@ class SharedProperties {
     class PropertyElement {
     public:
         inline PropertyElement(
-                Data data,
+                std::shared_ptr<Data> data,
                 u8 generation,
                 std::shared_ptr<std::vector<RendererIndex>> linkedRenderers,
                 bool free
         ) :
-                data{data},
+                data{std::move(data)},
                 generation{generation},
                 linked_renderers{std::move(linkedRenderers)},
                 free{free}
@@ -35,7 +35,7 @@ class SharedProperties {
 
     private:
 
-        Data data;
+        std::shared_ptr<Data> data;
         u8 generation{};
         std::shared_ptr<std::vector<RendererIndex>> linked_renderers;
         bool free{ true };
@@ -57,9 +57,32 @@ public:
     fn removeAllLinks(RendererIndex idx) -> void;
 
 private:
-    static_assert(PROPERTY_LINK_COUNT == 2, "include other properties");
-    std::vector<PropertyElement<CameraPositionProperty>> camera_position_properties;
-    std::vector<PropertyElement<TransFnProperty>> trans_fn_properties;
+    template<Property P>
+    fn getCheckedElement(std::vector<PropertyElement<P>>& properties, LinkToken token) -> PropertyElement<P>*;
+
+    template<Property P>
+    fn requestLinkToken(std::vector<PropertyElement<P>>& properties) -> LinkToken;
+
+    template<Property P>
+    fn removeLinkToken(std::vector<PropertyElement<P>>& properties, LinkToken token) -> bool;
+
+    template<Property P>
+    fn addLink(std::vector<PropertyElement<P>>& properties, LinkToken token, RendererIndex rIdx) -> Option<std::pair<LinkProperty, bool>>;
+
+    template<Property P>
+    fn removeLink(std::vector<PropertyElement<P>>& properties, LinkToken token, RendererIndex rIdx) -> bool;
+
+    template<Property P>
+    fn isLinked(std::vector<PropertyElement<P>>& properties, RendererIndex rIdx) -> bool;
+
+    template<Property P>
+    fn removeAllLinks(std::vector<PropertyElement<P>>& properties, RendererIndex rIdx) -> void;
+
+private:
+    static_assert(PROPERTY_LINK_COUNT == 3, "include other properties");
+    std::vector<PropertyElement<CameraPosition>> camera_position_properties;
+    std::vector<PropertyElement<TransFn>> trans_fn_properties;
+    std::vector<PropertyElement<SlicePositions>> slice_positions_properties;
 };
 
 

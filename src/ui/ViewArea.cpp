@@ -172,6 +172,7 @@ fn VolumeElement::instantiate() -> void {
     layout->setSpacing(0);
 
     setLayout(layout);
+    connect(volume_header, &VolumeHeader::rendererChanges   , vol, &VolumeWidget::setRenderer);
     connect(volume_header, &VolumeHeader::linkTokenAdded    , vol, &VolumeWidget::link  );
     connect(volume_header, &VolumeHeader::linkTokenRemoved  , vol, &VolumeWidget::unlink);
     connect(volume_header, &VolumeHeader::removeVolumeWidget, [this, vol](){

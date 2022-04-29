@@ -1,6 +1,8 @@
 //
 // Created by janek on 15.02.22.
 //
+#include <QKeyEvent>
+
 #include <imgui.h>
 #include <ImGuizmo.h>
 
@@ -21,17 +23,30 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
         initialized{ false },
         needs_redraw{ false },
         camera_position{std::make_shared<CameraPosition>()},
+        trans_fn{},
+        slice_positions{std::make_shared<SlicePositions>()},
         renderer_fbo{},
         white_space_skip_start{},
         white_space_skip_end{},
         animating{false},
+        slice{
+            .showRotate = false,
+            .showTranslate = false,
+            .showScale = false,
+            .showGlobalTranslate = false,
+            .index = 0,
+            .polygon = {QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}, QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}, QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}}
+        },
         backed_up_transfer_fn_tex{None},
 #ifdef Q_TEST
-        renderer{ EmptyRenderer{} }
+        renderer{ EMPTY_RENDERER }
 #else
-        renderer{ VolumeRenderer{} }
+        renderer{ XRAY }
 #endif
 {
+    static u8 i{0};
+    slice.index = i++;
+
     QObject::connect(&*vol_tex, &VolumeTexture::newVolumeDataRendererUpdate, [this](){
         if (initialized) {
             vol_wid->sampleTransferFunction();
@@ -48,9 +63,16 @@ fn DataRenderer::init(VolumeWidget* volWid, TransFnIndex tIdx) -> void {
 
         geo_env->create();
         shader->init();
-        initialized = true;
+        for (auto& sp : slice.polygon) {
+            if (!sp.isCreated()) {
+                sp.create();
+            }
+            sp.bind();
+            sp.allocate(6 * sizeof(QVector3D));
+        }
     }
 
+    initialized = true;
     vol_wid = volWid;
     trans_fn = std::make_shared<TransFn>(tIdx);
     initRenderer();
@@ -70,7 +92,7 @@ fn DataRenderer::update(u32 count) -> void {
 }
 
 fn DataRenderer::update2(PropertyLinkType type) -> void {
-    vol_wid->update2(PropertyLinkType::CAMERA_POS);
+    vol_wid->update2(type);
 }
 
 fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
@@ -117,6 +139,62 @@ fn DataRenderer::mousePress(QMouseEvent* event) -> void {
 fn DataRenderer::mouseRelease(QMouseEvent* event) -> void {
     mouse_pressed = false;
     update(2);
+}
+
+fn DataRenderer::keyPress(QKeyEvent* event) -> void {
+    // R: rotate
+    // T: translate
+    // G: global translate
+    // F: focus zoom | Z: zoom
+    if (event->key() == Qt::Key_R) {
+        if (slice_positions->focus == slice.index) {
+            slice.showRotate = !slice.showRotate;
+        } else {
+            slice.showRotate = true;
+        }
+        slice.showTranslate = false;
+        slice.showScale = false;
+        slice.showGlobalTranslate = false;
+        slice_positions->focus = slice.index;
+        update2(PropertyLinkType::SLICE_POSITIONS);
+    } else if (event->key() == Qt::Key_T) {
+        if (slice_positions->focus == slice.index) {
+            slice.showTranslate = !slice.showTranslate;
+        } else {
+            slice.showTranslate = true;
+        }
+        slice.showRotate = false;
+        slice.showScale = false;
+        slice.showGlobalTranslate = false;
+        slice_positions->focus = slice.index;
+        update2(PropertyLinkType::SLICE_POSITIONS);
+    } else if (event->key() == Qt::Key_F || event->key() == Qt::Key_Z) {
+        if (slice_positions->focus == slice.index) {
+            slice.showScale = !slice.showScale;
+        } else {
+            slice.showScale = true;
+        }
+        slice.showRotate = false;
+        slice.showTranslate = false;
+        slice.showGlobalTranslate = false;
+        slice_positions->focus = slice.index;
+        update2(PropertyLinkType::SLICE_POSITIONS);
+    } else if (event->key() == Qt::Key_G) {
+        if (slice_positions->focus == slice.index) {
+            slice.showGlobalTranslate = !slice.showGlobalTranslate;
+        } else {
+            slice.showGlobalTranslate = true;
+        }
+        slice.showRotate = false;
+        slice.showTranslate = false;
+        slice.showScale = false;
+        slice_positions->focus = slice.index;
+        update2(PropertyLinkType::SLICE_POSITIONS);
+    }
+    update();
+}
+
+fn DataRenderer::keyRelease(QKeyEvent* event) -> void {
 }
 
 fn DataRenderer::render() -> void {
@@ -206,6 +284,8 @@ fn DataRenderer::initRenderer() -> void {
 fn DataRenderer::renderChange(Renderer r) -> void {
     reinit(r);
     renderer = r;
+    markForRedraw();
+    update();
 }
 
 fn DataRenderer::resize(i32 w, i32 h) -> void {
@@ -260,12 +340,23 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
                 update();
             }
             vol_wid->notifyNewTransferFunction(trans_fn->transfer_fn_idx);
+        },
+        [this, firstLink](SlicePositionsProperty& slicePositions) {
+            if (firstLink) {
+                *slicePositions = *slice_positions;
+                slice_positions = slicePositions;
+                slice_positions->shared = true;
+            } else {
+                slice_positions = slicePositions;
+            }
+            markForRedraw();
+            update();
         }
     }, property);
 }
 
 fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
-    static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing other cases");
+    static_assert(PROPERTY_LINK_COUNT == 3, "switch-case is missing other cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS: {
             let cameraMatrix{ camera_position->data };
@@ -285,6 +376,16 @@ fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
             markForRedraw();
             update();
             vol_wid->notifyNewTransferFunction(trans_fn->transfer_fn_idx);
+            break;
+        }
+        case PropertyLinkType::SLICE_POSITIONS: {
+            let slicePosition{ *slice_positions };
+            slice_positions = std::make_shared<SlicePositions>(slicePosition);
+            if (lastLink) {
+                slice_positions->shared = false;
+                markForRedraw();
+                update();
+            }
             break;
         }
     }

@@ -2,5 +2,6 @@
     <qresource>
         <file>icons/transfer_function_link_token.png</file>
         <file>icons/camera_pos_link_token.png</file>
+        <file>icons/slice_positions_link_token.png</file>
     </qresource>
 </RCC>

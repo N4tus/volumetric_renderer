@@ -53,12 +53,16 @@ fn ShaderEnvironment::init() -> void {
 fn ShaderEnvironment::createShaders() -> void {
     createShader(xray_average, "xray average", "volume", "xray_average");
     createShader(xray_maximum, "xray maximum", "volume", "xray_maximum");
+    createShader(slice_renderer, "slice renderer", "slice_renderer", "slice_renderer");
     createShader(cube, "cube", "cube", "cube");
-    createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
+
     createShader(histogram, "histogram", "matrix_quad", "histogram_quad");
-    createShader(block, "block test shader", "block", "block");
     createCompute(histogram_gradient, "histogram gradient", "histogram_gradient");
     createCompute(histogram_postprocess, "histogram postprocess", "histogram_postprocess");
+
+    createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
+    createShader(line_renderer, "line renderer", "line_renderer", "line_renderer");
+    createShader(block, "block test shader", "block", "block");
 }
 
 #ifdef QT_DEBUG
@@ -67,16 +71,22 @@ fn ShaderEnvironment::reload() -> void {
     xray_average.release();
     xray_maximum.removeAllShaders();
     xray_maximum.release();
+    slice_renderer.removeAllShaders();
+    slice_renderer.release();
     cube.removeAllShaders();
     cube.release();
-    depth_texture.removeAllShaders();
-    depth_texture.release();
+
     histogram.removeAllShaders();
     histogram.release();
     histogram_gradient.removeAllShaders();
     histogram_gradient.release();
     histogram_postprocess.removeAllShaders();
     histogram_postprocess.release();
+
+    depth_texture.removeAllShaders();
+    depth_texture.release();
+    line_renderer.removeAllShaders();
+    line_renderer.release();
     block.removeAllShaders();
     block.release();
     createShaders();

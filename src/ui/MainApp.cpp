@@ -25,7 +25,8 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     let colorStore{ std::make_shared<ColorStore>() };
     let cameraLinkToken{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
     let transFnLinkToken{ properties->requestToken(PropertyLinkType::TRANSFER_FUNCTION) };
-    std::array<LinkToken, 2> tokens{ cameraLinkToken, transFnLinkToken };
+    let slicePositionsLinkToken{ properties->requestToken(PropertyLinkType::SLICE_POSITIONS) };
+    std::array<LinkToken, 3> tokens{ cameraLinkToken, transFnLinkToken, slicePositionsLinkToken };
 
     let mainHeaderBar{ new MainHeaderBar{dispatcher, colorStore, std::span{tokens}} };
 

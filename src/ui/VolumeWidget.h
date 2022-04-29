@@ -48,6 +48,7 @@ public slots:
     fn detachFromRenderer() -> void;
     fn startAnimation(PropertyLinkType linkType) -> void;
     fn stopAnimation(PropertyLinkType linkType) -> void;
+    fn setRenderer(Renderer renderer) -> void;
 
 protected:
     fn initializeGL() -> void override;
@@ -56,6 +57,8 @@ protected:
     fn mousePressEvent(QMouseEvent* event) -> void override;
     fn mouseReleaseEvent(QMouseEvent* event) -> void override;
     fn mouseMoveEvent(QMouseEvent* event) -> void override;
+    fn keyPressEvent(QKeyEvent* event) -> void override;
+    fn keyReleaseEvent(QKeyEvent* event) -> void override;
 
 private:
 
@@ -63,9 +66,10 @@ private:
     std::shared_ptr<SharedProperties> properties;
     RendererIndex data_renderer;
 
-    static_assert(PROPERTY_LINK_COUNT == 2, "LinkTokens are missing");
+    static_assert(PROPERTY_LINK_COUNT == 3, "LinkTokens are missing");
     LinkToken camera_token;
     LinkToken trans_fn_token;
+    LinkToken slice_position_token;
 
     QtImGui::RenderRef ref;
 };

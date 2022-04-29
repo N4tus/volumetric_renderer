@@ -10,6 +10,7 @@
 
 #include "FlowLayout.h"
 #include "LinkTokenWidget.h"
+#include "../volume/renderer_types.h"
 #include "../oxidize.h"
 
 QT_BEGIN_NAMESPACE
@@ -30,8 +31,9 @@ signals:
     fn transferFunctionSelected() -> void;
     fn transferFunctionDeselected() -> void;
     fn removeVolumeWidget() -> void;
-    fn linkTokenAdded(LinkToken) -> void;
-    fn linkTokenRemoved(LinkToken) -> void;
+    fn linkTokenAdded(LinkToken token) -> void;
+    fn linkTokenRemoved(LinkToken token) -> void;
+    fn rendererChanges(Renderer renderer) -> void;
 
 protected:
     fn dragEnterEvent(QDragEnterEvent* event) -> void override;

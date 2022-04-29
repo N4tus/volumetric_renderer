@@ -41,12 +41,15 @@ public:
     fn updateAll() -> void;
     fn link(RendererIndex idx, LinkProperty property, bool firstLink) -> void;
     fn unlink(RendererIndex idx, PropertyLinkType linkType, bool lastLink) -> void;
+    fn setRenderer(RendererIndex rIdx, Renderer renderer) -> void;
 
     fn resize(RendererIndex idx, i32 w, i32 h) -> void;
     fn render(RendererIndex idx) -> void;
     fn mouseRelease(RendererIndex idx, QMouseEvent* event) -> void;
     fn mousePress(RendererIndex idx, QMouseEvent* event) -> void;
     fn mouseMove(RendererIndex idx, QMouseEvent* event) -> void;
+    fn keyPress(RendererIndex idx, QKeyEvent* event) -> void;
+    fn keyRelease(RendererIndex idx, QKeyEvent* event) -> void;
 
     fn markForRedraw(std::span<const RendererIndex> other_renderers) -> void;
     fn detachFromRenderer(RendererIndex idx) -> void;

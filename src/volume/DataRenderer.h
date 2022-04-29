@@ -19,6 +19,7 @@
 #include "Fbo.h"
 #include "ShaderEnvironment.h"
 #include "../oxidize.h"
+#include "../util/plane_math.h"
 
 class VolumeWidget;
 
@@ -39,6 +40,8 @@ public:
     fn mouseMove(QMouseEvent* event) -> void;
     fn mousePress(QMouseEvent* event) -> void;
     fn mouseRelease(QMouseEvent* event) -> void;
+    fn keyPress(QKeyEvent* event) -> void;
+    fn keyRelease(QKeyEvent* event) -> void;
 
     fn resize(i32 w, i32 h) -> void;
 
@@ -82,6 +85,8 @@ private: // implemented in renderer.cpp
     fn mouseContour(QMouseEvent*, const ContourRenderer& r) -> bool;
 
     fn renderWhiteSpaceSkippingMaps() -> void;
+    fn renderBoundingBox(QVector3D scale) -> void;
+    fn renderSlicePolyLines(Option<std::span<const IntersectionPolygon>> polygons, QMatrix4x4 viewProj) -> void;
 
 #ifdef Q_TEST
     fn initEmpty(const EmptyRenderer& r) -> void;
@@ -90,6 +95,16 @@ private: // implemented in renderer.cpp
     fn reinitEmpty(const EmptyRenderer& r) -> void;
     fn mouseEmpty(QMouseEvent*, const EmptyRenderer& r) -> bool;
 #endif
+
+private:
+    struct Slice {
+        bool showRotate;
+        bool showTranslate;
+        bool showScale;
+        bool showGlobalTranslate;
+        u8 index;
+        std::array<QOpenGLBuffer, 3> polygon;
+    };
 
 private:
     std::shared_ptr<VolumeTexture> vol_tex;
@@ -113,8 +128,11 @@ private:
     bool x_ray_variant;
     bool animating;
 
+    Slice slice;
+
     CameraPositionProperty camera_position;
     TransFnProperty trans_fn;
+    SlicePositionsProperty slice_positions;
 
     Option<TransFn> backed_up_transfer_fn_tex;
 

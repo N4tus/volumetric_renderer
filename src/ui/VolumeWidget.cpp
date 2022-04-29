@@ -62,7 +62,16 @@ fn VolumeWidget::mousePressEvent(QMouseEvent* event) -> void {
 }
 
 fn VolumeWidget::mouseMoveEvent(QMouseEvent* event) -> void {
+    setFocus();
     dispatcher->mouseMove(data_renderer, event);
+}
+
+fn VolumeWidget::keyPressEvent(QKeyEvent* event) -> void {
+    dispatcher->keyPress(data_renderer, event);
+}
+
+fn VolumeWidget::keyReleaseEvent(QKeyEvent* event) -> void {
+    dispatcher->keyRelease(data_renderer, event);
 }
 
 fn VolumeWidget::update2(PropertyLinkType link) -> void {
@@ -76,12 +85,14 @@ fn VolumeWidget::update2(PropertyLinkType link) -> void {
 }
 
 fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
-    static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing cases");
+    static_assert(PROPERTY_LINK_COUNT == 3, "switch-case is missing cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS:
             return camera_token;
         case PropertyLinkType::TRANSFER_FUNCTION:
             return trans_fn_token;
+        case PropertyLinkType::SLICE_POSITIONS:
+            return slice_position_token;
         default:
             qFatal("switch-case is missing cases");
     }
@@ -90,13 +101,16 @@ fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
 fn VolumeWidget::link(LinkToken token) -> void {
     if (let res{ properties->addLink(token, data_renderer) }; res){
         auto[property, firstLink]{ *res };
-        static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing cases");
+        static_assert(PROPERTY_LINK_COUNT == 3, "switch-case is missing cases");
         switch(token.linkType()) {
             case PropertyLinkType::CAMERA_POS:
                 camera_token = token;
                 break;
             case PropertyLinkType::TRANSFER_FUNCTION:
                 trans_fn_token = token;
+                break;
+            case PropertyLinkType::SLICE_POSITIONS:
+                slice_position_token = token;
                 break;
             default:
                 qFatal("switch-case is missing cases");
@@ -106,13 +120,16 @@ fn VolumeWidget::link(LinkToken token) -> void {
 }
 
 fn VolumeWidget::unlink(LinkToken token) -> void {
-    static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing cases");
+    static_assert(PROPERTY_LINK_COUNT == 3, "switch-case is missing cases");
     switch(token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
             camera_token = LinkToken{};
             break;
         case PropertyLinkType::TRANSFER_FUNCTION:
             trans_fn_token = LinkToken{};
+            break;
+        case PropertyLinkType::SLICE_POSITIONS:
+            slice_position_token = LinkToken{};
             break;
         default:
             qFatal("switch-case is missing cases");
@@ -146,6 +163,10 @@ fn VolumeWidget::startAnimation(PropertyLinkType linkType) -> void {
 
 fn VolumeWidget::stopAnimation(PropertyLinkType linkType) -> void {
     dispatcher->stopAnimation(data_renderer, linkType);
+}
+
+fn VolumeWidget::setRenderer(Renderer renderer) -> void {
+    dispatcher->setRenderer(data_renderer, renderer);
 }
 
 fn VolumeWidget::cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex> {

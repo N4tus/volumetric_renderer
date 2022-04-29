@@ -79,6 +79,7 @@ addprefix(vendor/imguizmo/ IMGUIZMO _IMGUIZMO)
 set(SOURCE
         src/oxidize.h
         src/util/MoveCell.cpp src/util/MoveCell.h
+        src/util/plane_math.cpp src/util/plane_math.h
         ${_UI_SRC}
         ${_VOLUME_SRC}
         ${_IMGUIZMO}

@@ -13,11 +13,9 @@ uniform sampler2D skipWhitespaceEnd;
 uniform sampler1D transferFunction;
 
 float calcDepth(vec3 pos) {
-    float far = 1.0;
-    float near = -1.0;
     vec4 clip_space_pos = viewProjection * vec4(pos, 1.0);
     float ndc_depth = clip_space_pos.z / clip_space_pos.w;
-    return (((far - near) * ndc_depth) + near + far) / 2.0;
+    return ndc_depth / 2.0 + 0.5;
 }
 
 void main() {
@@ -48,12 +46,19 @@ void main() {
 
     float nonWhitespacedistance = distance(whitespaceStartPos, whitespaceEndPos);
 
+    vec3 maxValuePos = whitespaceStartPos;
+
     do {
         float rawValue = texture(volumeTexture, clamp((ray_pos / normalizedVolSize / 2.0)+0.5, 0.0, 1.0)).r;
-        value = max(texture(transferFunction, rawValue).a, value);
+        float v = texture(transferFunction, rawValue).a;
+        if (v > value) {
+            value = v;
+            maxValuePos = ray_pos;
+        }
         ray_pos += step_direction;
     } while(nonWhitespacedistance > distance(whitespaceStartPos, ray_pos));
 
     fragmentColor = vec4(vec3(value), 1.0);
-    gl_FragDepth = calcDepth(whitespaceStartPos);
+    gl_FragDepth = calcDepth(maxValuePos);
+//    gl_FragDepth = 0.9;
 }

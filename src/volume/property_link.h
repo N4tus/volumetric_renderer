@@ -17,11 +17,12 @@
 enum class PropertyLinkType {
     CAMERA_POS = 0,
     TRANSFER_FUNCTION = 1,
+    SLICE_POSITIONS = 3,
 };
 
 inline QDebug& operator<<(QDebug& debug, const PropertyLinkType& type) {
     QDebugStateSaver saver{debug};
-    static_assert(PROPERTY_LINK_COUNT == 2, "switch-case is missing other cases");
+    static_assert(PROPERTY_LINK_COUNT == 3, "switch-case is missing other cases");
     switch (type) {
         case PropertyLinkType::CAMERA_POS:
             debug.nospace() << "CAMERA_POS";
@@ -29,14 +30,20 @@ inline QDebug& operator<<(QDebug& debug, const PropertyLinkType& type) {
         case PropertyLinkType::TRANSFER_FUNCTION:
             debug.nospace() << "TRANSFER_FUNCTION";
             break;
+        case PropertyLinkType::SLICE_POSITIONS:
+            debug.nospace() << "SLICE_POSITIONS";
+            break;
     }
     return debug;
 }
 
 template<typename T>
-concept Property = std::is_default_constructible_v<T>;
+concept Property = std::is_default_constructible_v<T> &&
+        requires{ {T::TOKEN_TYPE} -> std::same_as<const PropertyLinkType&>; };
 
 struct CameraPosition {
+    static const PropertyLinkType TOKEN_TYPE{ PropertyLinkType::CAMERA_POS };
+
     inline CameraPosition() : data{ [](){
         QMatrix4x4 mat{};
         mat.setToIdentity();
@@ -45,10 +52,13 @@ struct CameraPosition {
     }() } { };
 
     inline explicit CameraPosition(QMatrix4x4 matrix) : data{ matrix } {};
+
     QMatrix4x4 data;
 };
 
 struct TransFn {
+    static const PropertyLinkType TOKEN_TYPE{ PropertyLinkType::TRANSFER_FUNCTION };
+
     inline TransFn() : transfer_fn_idx{} {};
 
     explicit inline TransFn(TransFnIndex transferFnIdx) : transfer_fn_idx{transferFnIdx} {}
@@ -56,10 +66,67 @@ struct TransFn {
     TransFnIndex transfer_fn_idx;
 };
 
+struct SlicePositions {
+    static const PropertyLinkType TOKEN_TYPE{ PropertyLinkType::SLICE_POSITIONS };
+
+    inline SlicePositions() :
+        center{0.0, 0.0, 0.0},
+        globalCenter{0.0, 0.0, 0.0},
+        scale{1.0, 1.0, 1.0},
+        normal1{1.0, 0.0, 0.0},
+        normal2{0.0, 1.0, 0.0},
+        normal3{0.0, 0.0, 1.0},
+        rotateMatrix{},
+        translateMatrix{},
+        scaleMatrix{},
+        globalTranslationMatrix{},
+        focus{255},
+        shared{false}
+    {}
+
+    inline fn getNormal(usize i) -> QVector3D& {
+        switch(i) {
+            case 0:
+                return normal1;
+            case 1:
+                return normal2;
+            case 2:
+                return normal3;
+        }
+        qFatal("normal out of range");
+    }
+
+    inline fn getNormal(usize i) const -> const QVector3D& {
+        switch(i) {
+            case 0:
+                return normal1;
+            case 1:
+                return normal2;
+            case 2:
+                return normal3;
+        }
+        qFatal("normal out of range");
+    }
+
+    QVector3D center;
+    QVector3D globalCenter;
+    QVector3D scale;
+    QVector3D normal1;
+    QVector3D normal2;
+    QVector3D normal3;
+    QMatrix4x4 rotateMatrix;
+    QMatrix4x4 translateMatrix;
+    QMatrix4x4 scaleMatrix;
+    QMatrix4x4 globalTranslationMatrix;
+    u8 focus;
+    bool shared;
+};
+
 using CameraPositionProperty = std::shared_ptr<CameraPosition>;
 using TransFnProperty = std::shared_ptr<TransFn>;
+using SlicePositionsProperty = std::shared_ptr<SlicePositions>;
 
-using LinkProperty = std::variant<CameraPositionProperty, TransFnProperty>;
+using LinkProperty = std::variant<CameraPositionProperty, TransFnProperty, SlicePositionsProperty>;
 
 
 #endif //VIS_PROJECT_PROPERTY_LINK_H
