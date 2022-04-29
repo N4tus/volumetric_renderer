@@ -99,6 +99,16 @@ if (WIN32)
     set(CMAKE_SHARED_LIBRARY_PREFIX "")
 endif ()
 
+include(CheckIPOSupported)
+check_ipo_supported(RESULT supported OUTPUT error)
+
+if(supported)
+    message(STATUS "IPO / LTO enabled")
+    set_property(TARGET vis_project PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+else()
+    message(STATUS "IPO / LTO not supported: <${error}>")
+endif()
+
 add_subdirectory(vendor/expected)
 target_include_directories(vis_project PRIVATE vendor/expected/include)
 target_include_directories(vis_project_tests PRIVATE vendor/expected/include)
