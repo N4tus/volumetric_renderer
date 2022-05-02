@@ -12,9 +12,18 @@
 #include "../ui/VolumeWidget.h"
 
 fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
+    renderVolumetric(shader->volume_renderer);
 }
 
 fn DataRenderer::renderXRay(const XRayRenderer& xr) -> void {
+    if (x_ray_variant) {
+        renderVolumetric(shader->xray_average);
+    } else {
+        renderVolumetric(shader->xray_maximum);
+    }
+}
+
+fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader) -> void {
     if (!renderer_fbo) {
         return;
     }
@@ -31,49 +40,47 @@ fn DataRenderer::renderXRay(const XRayRenderer& xr) -> void {
         let modelViewProjectionMatrix{ projection_matrix * camera_position->data };
         let invertedViewProjection{ modelViewProjectionMatrix.inverted() };
 
-        auto& s = x_ray_variant ? shader->xray_average : shader->xray_maximum;
-
-        s.bind();
-        s.setUniformValue("viewProjection", modelViewProjectionMatrix);
-        s.setUniformValue("inversViewProjection", invertedViewProjection);
+        volumeShader.bind();
+        volumeShader.setUniformValue("viewProjection", modelViewProjectionMatrix);
+        volumeShader.setUniformValue("inversViewProjection", invertedViewProjection);
 
 
-        let volDimLoc{ s.uniformLocation("volumeDimensions") };
-        let volSpacingLoc{ s.uniformLocation("volumeSpacing") };
+        let volDimLoc{ volumeShader.uniformLocation("volumeDimensions") };
+        let volSpacingLoc{ volumeShader.uniformLocation("volumeSpacing") };
         QVector3D volumeSize{
                 static_cast<f32>(volume->width),
                 static_cast<f32>(volume->height),
                 static_cast<f32>(volume->depth)
         };
         QVector3D volumeSpacing{volume->spacing_x, volume->spacing_y, volume->spacing_z};
-        s.setUniformValue("volumeDimensions", volumeSize);
-        s.setUniformValue("volumeSpacing", volumeSpacing);
+        volumeShader.setUniformValue("volumeDimensions", volumeSize);
+        volumeShader.setUniformValue("volumeSpacing", volumeSpacing);
 
         glActiveTexture(GL_TEXTURE0);
         vol_tex->bind();
-        s.setUniformValue("volumeTexture", 0);
+        volumeShader.setUniformValue("volumeTexture", 0);
 
         glActiveTexture(GL_TEXTURE1);
         white_space_skip_start.bindDepth();
-        s.setUniformValue("skipWhitespaceStart", 1);
+        volumeShader.setUniformValue("skipWhitespaceStart", 1);
 
         glActiveTexture(GL_TEXTURE2);
         white_space_skip_end.bindDepth();
-        s.setUniformValue("skipWhitespaceEnd", 2);
+        volumeShader.setUniformValue("skipWhitespaceEnd", 2);
 
         glActiveTexture(GL_TEXTURE3);
         vol_wid->transferFunctionByIdx(trans_fn->transfer_fn_idx)->bind();
-        s.setUniformValue("transferFunction", 3);
+        volumeShader.setUniformValue("transferFunction", 3);
 
         geo_env->quad.bind();
 
-        let location{ s.attributeLocation("vertexPosition") };
-        s.enableAttributeArray(location);
-        s.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
+        let location{ volumeShader.attributeLocation("vertexPosition") };
+        volumeShader.enableAttributeArray(location);
+        volumeShader.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
 
         geo_env->quad.draw();
 
-        s.release();
+        volumeShader.release();
 
         if (slice_positions->shared) {
             QMatrix4x4 scaleMat{};
@@ -154,63 +161,32 @@ fn DataRenderer::renderContour(const ContourRenderer& cr) -> void {
 }
 
 
-fn DataRenderer::renderImGuiVolume(const VolumeRenderer &r) -> void {
-
+fn DataRenderer::renderImGuiVolume(const VolumeRenderer& r) -> void {
+    renderGuiOverlay([this, r](){
+        renderViewManipulation();
+    });
 }
 
-fn DataRenderer::renderImGuiXRay(const XRayRenderer &r) -> void {
-    let ref{ vol_wid->getImGuiRef() };
-    QtImGui::newFrame(ref);
-    ImGuizmo::BeginFrame();
-    ImGuizmo::Enable(true);
-
-    if (x_ray_variant) {
-        if (ImGui::Button("maximum")) {
-            x_ray_variant = false;
-            markForRedraw();
+fn DataRenderer::renderImGuiXRay(const XRayRenderer& r) -> void {
+    renderGuiOverlay([this, r](){
+        if (x_ray_variant) {
+            if (ImGui::Button("maximum")) {
+                x_ray_variant = false;
+                markForRedraw();
+            }
+        } else {
+            if (ImGui::Button("average")) {
+                x_ray_variant = true;
+                markForRedraw();
+            }
         }
-    } else {
-        if (ImGui::Button("average")) {
-            x_ray_variant = true;
-            markForRedraw();
-        }
-    }
-
-    static QMatrix4x4 matrix{};
-    static bool init = true;
-    if (init) {
-        matrix.setToIdentity();
-        init = false;
-    }
-//    ImGuizmo::SetRect(0, 0, width, height);
-//    ImGuizmo::DrawCubes(camera_position.data->data(), projection_matrix.data(), matrix.data(), 1);
-//    ImGuizmo::Manipulate(camera_position.data->data(), projection_matrix.data(), ImGuizmo::ROTATE, ImGuizmo::WORLD, matrix.data(),
-//                         nullptr, nullptr);
-    if (ImGuizmo::ViewManipulate(camera_position->data.data(), 2.0f*std::sqrt(3.0f), ImVec2(0, 0), ImVec2(128, 128), 0x10101010, view_manipulate_data)) {
-        if (!animating) {
-            vol_wid->startAnimation(PropertyLinkType::CAMERA_POS);
-            animating = true;
-        }
-    } else {
-        if (animating) {
-            vol_wid->stopAnimation(PropertyLinkType::CAMERA_POS);
-            animating = false;
-        }
-    }
-    // more widgets...
-    ImGui::Render();
-    QtImGui::render(ref);
+        renderViewManipulation();
+    });
 }
 
-fn DataRenderer::renderImGuiSlice(const SliceRenderer &r) -> void {
-    if (let& volume{ vol_tex->getVolume() }; volume) {
-
-        let ref{ vol_wid->getImGuiRef() };
-        QtImGui::newFrame(ref);
-        ImGuizmo::BeginFrame();
-        ImGuizmo::Enable(true);
-
-        if (slice_positions->focus == slice.index) {
+fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
+    renderGuiOverlay([this, r](){
+        if (let& volume{ vol_tex->getVolume() }; volume && slice_positions->focus == slice.index) {
             ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
             if (slice.showRotate) {
                 let v{ camera_position->data * slice_positions->translateMatrix * slice_positions->globalTranslationMatrix };
@@ -268,28 +244,13 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer &r) -> void {
                 }
             }
         }
-
-        if (ImGuizmo::ViewManipulate(camera_position->data.data(), 2.0f*std::sqrt(3.0f), ImVec2(0, 0), ImVec2(128, 128), 0x10101010, view_manipulate_data)) {
-            if (!animating) {
-                vol_wid->startAnimation(PropertyLinkType::CAMERA_POS);
-                animating = true;
-            }
-        } else {
-            if (animating) {
-                vol_wid->stopAnimation(PropertyLinkType::CAMERA_POS);
-                animating = false;
-            }
-        }
-        // more widgets...
-        ImGui::Render();
-        QtImGui::render(ref);
-    }
+        renderViewManipulation();
+    });
 }
 
 fn DataRenderer::renderImGuiContour(const ContourRenderer &r) -> void {
 
 }
-
 
 fn DataRenderer::initVolume(const VolumeRenderer& vr) -> void {
 
@@ -343,58 +304,15 @@ fn DataRenderer::arcballVector(f32 x, f32 y) const -> QVector3D {
 }
 
 fn DataRenderer::mouseVolume(QMouseEvent* event, const VolumeRenderer& vr) -> bool {
-    return false;
+    return basicMouseInteraction(event);
 }
 
 fn DataRenderer::mouseXRay(QMouseEvent* event, const XRayRenderer& xr) -> bool {
-    if (event->buttons() & Qt::LeftButton) {
-
-        if (current_x != previous_x || current_y != previous_y) {
-
-            let va{ arcballVector(previous_x, previous_y) };
-            let vb{ arcballVector(current_x, current_y) };
-
-            if (va != vb) {
-
-                let angle{ std::acos(std::max(-1.0f, std::min(1.0f, QVector3D::dotProduct(va, vb)))) };
-                let axis{ QVector3D::crossProduct(va,vb) };
-
-                let inverseModelViewMatrix{ camera_position->data.inverted() };
-                let transformedAxis{ inverseModelViewMatrix * QVector4D{axis, 0.0f} };
-
-                camera_position->data.rotate(qRadiansToDegrees(angle), transformedAxis.toVector3D());
-                return true;
-            }
-        }
-    }
-    return false;
+    return basicMouseInteraction(event);
 }
 
 fn DataRenderer::mouseSlice(QMouseEvent* event, const SliceRenderer& sr) -> bool {
-    if (ImGuizmo::IsUsing()) {
-        return true;
-    }
-    if (event->buttons() & Qt::LeftButton) {
-
-        if (current_x != previous_x || current_y != previous_y) {
-
-            let va{ arcballVector(previous_x, previous_y) };
-            let vb{ arcballVector(current_x, current_y) };
-
-            if (va != vb) {
-
-                let angle{ std::acos(std::max(-1.0f, std::min(1.0f, QVector3D::dotProduct(va, vb)))) };
-                let axis{ QVector3D::crossProduct(va,vb) };
-
-                let inverseModelViewMatrix{ camera_position->data.inverted() };
-                let transformedAxis{ inverseModelViewMatrix * QVector4D{axis, 0.0f} };
-
-                camera_position->data.rotate(qRadiansToDegrees(angle), transformedAxis.toVector3D());
-                return true;
-            }
-        }
-    }
-    return false;
+    return basicMouseInteraction(event);
 }
 
 fn DataRenderer::mouseContour(QMouseEvent* event, const ContourRenderer& cr) -> bool {
@@ -547,6 +465,54 @@ fn DataRenderer::renderSlicePolyLines(Option<std::span<const IntersectionPolygon
         }
         shader->line_renderer.release();
     }
+}
+
+fn DataRenderer::renderViewManipulation() -> void {
+    if (ImGuizmo::ViewManipulate(camera_position->data.data(), 2.0f*std::sqrt(3.0f), ImVec2(0, 0), ImVec2(128, 128), 0x10101010, view_manipulate_data)) {
+        if (!animating) {
+            vol_wid->startAnimation(PropertyLinkType::CAMERA_POS);
+            animating = true;
+        }
+    } else {
+        if (animating) {
+            vol_wid->stopAnimation(PropertyLinkType::CAMERA_POS);
+            animating = false;
+        }
+    }
+}
+
+fn DataRenderer::basicMouseInteraction(QMouseEvent* event) -> bool {
+    if (event->buttons() & Qt::LeftButton) {
+        if (current_x != previous_x || current_y != previous_y) {
+
+            let va{ arcballVector(previous_x, previous_y) };
+            let vb{ arcballVector(current_x, current_y) };
+
+            if (va != vb) {
+                let angle{ std::acos(std::max(-1.0f, std::min(1.0f, QVector3D::dotProduct(va, vb)))) };
+                let axis{ QVector3D::crossProduct(va,vb) };
+
+                let inverseModelViewMatrix{ camera_position->data.inverted() };
+                let transformedAxis{ inverseModelViewMatrix * QVector4D{axis, 0.0f} };
+
+                camera_position->data.rotate(qRadiansToDegrees(angle), transformedAxis.toVector3D());
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+fn DataRenderer::renderGuiOverlay(std::invocable<> auto fun) -> void {
+    let imguiRef{ vol_wid->getImGuiRef() };
+    QtImGui::newFrame(imguiRef);
+    ImGuizmo::BeginFrame();
+    ImGuizmo::Enable(true);
+
+    fun();
+
+    ImGui::Render();
+    QtImGui::render(imguiRef);
 }
 
 #ifdef Q_TEST

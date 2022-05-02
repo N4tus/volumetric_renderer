@@ -87,6 +87,10 @@ private: // implemented in renderer.cpp
     fn renderWhiteSpaceSkippingMaps() -> void;
     fn renderBoundingBox(QVector3D scale) -> void;
     fn renderSlicePolyLines(Option<std::span<const IntersectionPolygon>> polygons, QMatrix4x4 viewProj) -> void;
+    fn renderGuiOverlay(std::invocable<> auto fun) -> void;
+    fn renderViewManipulation() -> void;
+    fn basicMouseInteraction(QMouseEvent* event) -> bool;
+    fn renderVolumetric(QOpenGLShaderProgram& volumeShader) -> void;
 
 #ifdef Q_TEST
     fn initEmpty(const EmptyRenderer& r) -> void;

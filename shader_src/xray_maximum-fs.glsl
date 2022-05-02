@@ -38,27 +38,35 @@ void main() {
     vec4 whitespaceEndPos_raw = inversViewProjection * vec4(texCoord, whitespaceEnd, 1.0);
     vec3 whitespaceEndPos = whitespaceEndPos_raw.xyz / whitespaceEndPos_raw.w;
 
-    vec3 ray_direction = normalize(whitespaceEndPos-whitespaceStartPos);
-    vec3 step_direction = ray_direction / m;
+    vec3 whitespaceStartVolCoord = (whitespaceStartPos / normalizedVolSize / 2.0 + 0.5) * volumeDimensions;
+    vec3 whitespaceEndVolCoord = (whitespaceEndPos / normalizedVolSize / 2.0 + 0.5) * volumeDimensions;
+
+    vec3 ray_direction = whitespaceEndVolCoord-whitespaceStartVolCoord;
+    vec3 step_direction = normalize(ray_direction);
     float value = 0.0;
 
-    vec3 ray_pos = whitespaceStartPos;
+    vec3 ray_pos = whitespaceStartVolCoord;
 
-    float nonWhitespacedistance = distance(whitespaceStartPos, whitespaceEndPos);
+    float nonWhitespacedistance = distance(whitespaceStartVolCoord, whitespaceEndVolCoord);
 
-    vec3 maxValuePos = whitespaceStartPos;
+    vec3 maxValuePos = whitespaceStartVolCoord;
+
+    uint c = 0;
 
     do {
-        float rawValue = texture(volumeTexture, clamp((ray_pos / normalizedVolSize / 2.0)+0.5, 0.0, 1.0)).r;
+        float rawValue = texture(volumeTexture, clamp(ray_pos / volumeDimensions, 0.0, 1.0)).r;
         float v = texture(transferFunction, rawValue).a;
         if (v > value) {
             value = v;
             maxValuePos = ray_pos;
         }
         ray_pos += step_direction;
-    } while(nonWhitespacedistance > distance(whitespaceStartPos, ray_pos));
+        c++;
+    } while(nonWhitespacedistance > distance(whitespaceStartVolCoord, ray_pos) && c < 3000);
+    if (value == 0.0) {
+        discard;
+    }
 
     fragmentColor = vec4(vec3(value), 1.0);
-    gl_FragDepth = calcDepth(maxValuePos);
-//    gl_FragDepth = 0.9;
+    gl_FragDepth = calcDepth((maxValuePos / volumeDimensions - 0.5) * 2.0 * normalizedVolSize);
 }

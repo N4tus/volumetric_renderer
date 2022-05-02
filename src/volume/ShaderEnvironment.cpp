@@ -53,6 +53,7 @@ fn ShaderEnvironment::init() -> void {
 fn ShaderEnvironment::createShaders() -> void {
     createShader(xray_average, "xray average", "volume", "xray_average");
     createShader(xray_maximum, "xray maximum", "volume", "xray_maximum");
+    createShader(volume_renderer, "volume renderer", "volume", "volume_renderer");
     createShader(slice_renderer, "slice renderer", "slice_renderer", "slice_renderer");
     createShader(cube, "cube", "cube", "cube");
 
@@ -71,6 +72,8 @@ fn ShaderEnvironment::reload() -> void {
     xray_average.release();
     xray_maximum.removeAllShaders();
     xray_maximum.release();
+    volume_renderer.removeAllShaders();
+    volume_renderer.release();
     slice_renderer.removeAllShaders();
     slice_renderer.release();
     cube.removeAllShaders();

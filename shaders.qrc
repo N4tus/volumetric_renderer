@@ -14,6 +14,7 @@
         <file>shader_src/matrix_quad-vs.glsl</file>
         <file>shader_src/slice_renderer-fs.glsl</file>
         <file>shader_src/volume-vs.glsl</file>
+        <file>shader_src/volume_renderer-fs.glsl</file>
         <file>shader_src/xray_average-fs.glsl</file>
         <file>shader_src/xray_maximum-fs.glsl</file>
     </qresource>

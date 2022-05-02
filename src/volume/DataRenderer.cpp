@@ -381,7 +381,7 @@ fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
         case PropertyLinkType::SLICE_POSITIONS: {
             let slicePosition{ *slice_positions };
             slice_positions = std::make_shared<SlicePositions>(slicePosition);
-            if (lastLink) {
+            if (slice_positions->shared) {
                 slice_positions->shared = false;
                 markForRedraw();
                 update();
