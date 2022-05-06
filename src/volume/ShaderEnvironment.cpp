@@ -52,10 +52,15 @@ fn ShaderEnvironment::init() -> void {
 
 fn ShaderEnvironment::createShaders() -> void {
     createShader(xray_average, "xray average", "volume", "xray_average");
+    createShader(xray_average_shaded, "xray average shaded", "volume", "xray_average_shaded");
     createShader(xray_maximum, "xray maximum", "volume", "xray_maximum");
     createShader(volume_renderer, "volume renderer", "volume", "volume_renderer");
+    createShader(volume_renderer_shaded, "volume renderer shaded", "volume", "volume_renderer_shaded");
     createShader(slice_renderer, "slice renderer", "slice_renderer", "slice_renderer");
+    createShader(slice_renderer_shaded, "slice renderer shaded", "slice_renderer", "slice_renderer_shaded");
     createShader(cube, "cube", "cube", "cube");
+
+    createCompute(low_pass, "texture low pass", "low_pass");
 
     createShader(histogram, "histogram", "matrix_quad", "histogram_quad");
     createCompute(histogram_gradient, "histogram gradient", "histogram_gradient");
@@ -70,14 +75,23 @@ fn ShaderEnvironment::createShaders() -> void {
 fn ShaderEnvironment::reload() -> void {
     xray_average.removeAllShaders();
     xray_average.release();
+    xray_average_shaded.removeAllShaders();
+    xray_average_shaded.release();
     xray_maximum.removeAllShaders();
     xray_maximum.release();
     volume_renderer.removeAllShaders();
     volume_renderer.release();
+    volume_renderer_shaded.removeAllShaders();
+    volume_renderer_shaded.release();
     slice_renderer.removeAllShaders();
     slice_renderer.release();
+    slice_renderer_shaded.removeAllShaders();
+    slice_renderer_shaded.release();
     cube.removeAllShaders();
     cube.release();
+
+    low_pass.removeAllShaders();
+    low_pass.release();
 
     histogram.removeAllShaders();
     histogram.release();

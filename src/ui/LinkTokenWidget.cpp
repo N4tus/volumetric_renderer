@@ -10,7 +10,7 @@
 #include "../volume/property_link_count.h"
 
 fn resourceFromLinkToken(LinkToken token) -> const char* {
-    static_assert(PROPERTY_LINK_COUNT == 3, "missing switch case branches.");
+    static_assert(PROPERTY_LINK_COUNT == 4, "missing switch case branches.");
     switch (token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
             return "icons:/camera_pos_link_token.png";
@@ -18,6 +18,8 @@ fn resourceFromLinkToken(LinkToken token) -> const char* {
             return "icons:/transfer_function_link_token.png";
         case PropertyLinkType::SLICE_POSITIONS:
             return "icons:/slice_positions_link_token.png";
+        case PropertyLinkType::LIGHT:
+            return "icons:/light_link_token.png";
         default:
             qFatal("missing switch case branches.");
     }

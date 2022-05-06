@@ -50,16 +50,16 @@ void main() {
 
     vec3 maxValuePos = whitespaceStartVolCoord;
 
-    float value = 0.0;
+    vec3 value = vec3(0.0);
     uint sample_count = 0u;
 
     uint c = 0;
 
     do {
         float rawValue = texture(volumeTexture, clamp(ray_pos / volumeDimensions, 0.0, 1.0)).r;
-        float v = texture(transferFunction, rawValue).a;
-        if (v > 0.02) {
-            value += v;
+        vec4 v = texture(transferFunction, rawValue);
+        if (v.a > 0.02) {
+            value += v.rgb * v.a;
             sample_count++;
         }
         ray_pos += step_direction;

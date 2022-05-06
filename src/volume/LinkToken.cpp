@@ -13,7 +13,7 @@ LinkToken::LinkToken() : type{PropertyLinkType::CAMERA_POS}, id{255}, generation
 
 std::ostream &operator<<(std::ostream& out, const LinkToken& token) {
     out << "LinkToken(";
-    static_assert(PROPERTY_LINK_COUNT == 3, "include other properties");
+    static_assert(PROPERTY_LINK_COUNT == 4, "include other properties");
     switch(token.type) {
         case PropertyLinkType::CAMERA_POS:
             out << "CAMERA_POS";
@@ -23,6 +23,9 @@ std::ostream &operator<<(std::ostream& out, const LinkToken& token) {
             break;
         case PropertyLinkType::SLICE_POSITIONS:
             out << "SLICE_POSITIONS";
+            break;
+        case PropertyLinkType::LIGHT:
+            out << "LIGHT";
             break;
     }
     return out << ", " << std::to_string(token.id) << "," << std::to_string(token.generation) << ")";

@@ -7,6 +7,6 @@
 
 #include <concepts>
 
-const std::integral auto PROPERTY_LINK_COUNT = 3;
+const std::integral auto PROPERTY_LINK_COUNT = 4;
 
 #endif //VIS_PROJECT_PROPERTY_LINK_COUNT_H

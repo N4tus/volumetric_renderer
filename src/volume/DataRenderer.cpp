@@ -25,6 +25,7 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
         camera_position{std::make_shared<CameraPosition>()},
         trans_fn{},
         slice_positions{std::make_shared<SlicePositions>()},
+        light{std::make_shared<Light>()},
         renderer_fbo{},
         white_space_skip_start{},
         white_space_skip_end{},
@@ -34,7 +35,6 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
             .showTranslate = false,
             .showScale = false,
             .showGlobalTranslate = false,
-            .index = 0,
             .polygon = {QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}, QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}, QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}}
         },
         backed_up_transfer_fn_tex{None},
@@ -45,7 +45,7 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
 #endif
 {
     static u8 i{0};
-    slice.index = i++;
+    render_index = i++;
 
     QObject::connect(&*vol_tex, &VolumeTexture::newVolumeDataRendererUpdate, [this](){
         if (initialized) {
@@ -146,8 +146,10 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
     // T: translate
     // G: global translate
     // F: focus zoom | Z: zoom
+
+    // L: light pos
     if (event->key() == Qt::Key_R) {
-        if (slice_positions->focus == slice.index) {
+        if (slice_positions->focus == render_index) {
             slice.showRotate = !slice.showRotate;
         } else {
             slice.showRotate = true;
@@ -155,10 +157,10 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
         slice.showTranslate = false;
         slice.showScale = false;
         slice.showGlobalTranslate = false;
-        slice_positions->focus = slice.index;
+        slice_positions->focus = render_index;
         update2(PropertyLinkType::SLICE_POSITIONS);
     } else if (event->key() == Qt::Key_T) {
-        if (slice_positions->focus == slice.index) {
+        if (slice_positions->focus == render_index) {
             slice.showTranslate = !slice.showTranslate;
         } else {
             slice.showTranslate = true;
@@ -166,10 +168,10 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
         slice.showRotate = false;
         slice.showScale = false;
         slice.showGlobalTranslate = false;
-        slice_positions->focus = slice.index;
+        slice_positions->focus = render_index;
         update2(PropertyLinkType::SLICE_POSITIONS);
     } else if (event->key() == Qt::Key_F || event->key() == Qt::Key_Z) {
-        if (slice_positions->focus == slice.index) {
+        if (slice_positions->focus == render_index) {
             slice.showScale = !slice.showScale;
         } else {
             slice.showScale = true;
@@ -177,10 +179,10 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
         slice.showRotate = false;
         slice.showTranslate = false;
         slice.showGlobalTranslate = false;
-        slice_positions->focus = slice.index;
+        slice_positions->focus = render_index;
         update2(PropertyLinkType::SLICE_POSITIONS);
     } else if (event->key() == Qt::Key_G) {
-        if (slice_positions->focus == slice.index) {
+        if (slice_positions->focus == render_index) {
             slice.showGlobalTranslate = !slice.showGlobalTranslate;
         } else {
             slice.showGlobalTranslate = true;
@@ -188,8 +190,17 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
         slice.showRotate = false;
         slice.showTranslate = false;
         slice.showScale = false;
-        slice_positions->focus = slice.index;
+        slice_positions->focus = render_index;
         update2(PropertyLinkType::SLICE_POSITIONS);
+    }
+
+    if (event->key() == Qt::Key_L) {
+        if (light->focus == render_index) {
+            light->focus = 255;
+        } else {
+            light->focus = render_index;
+        }
+        update2(PropertyLinkType::LIGHT);
     }
     update();
 }
@@ -351,12 +362,20 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
             }
             markForRedraw();
             update();
+        },
+        [this, firstLink](LightProperty& lightProperty) {
+            if (firstLink) {
+                *lightProperty = *light;
+            }
+            light = lightProperty;
+            markForRedraw();
+            update();
         }
     }, property);
 }
 
 fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
-    static_assert(PROPERTY_LINK_COUNT == 3, "switch-case is missing other cases");
+    static_assert(PROPERTY_LINK_COUNT == 4, "switch-case is missing other cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS: {
             let cameraMatrix{ camera_position->data };
@@ -386,6 +405,10 @@ fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
                 markForRedraw();
                 update();
             }
+            break;
+        }
+        case PropertyLinkType::LIGHT: {
+            light = std::make_shared<Light>(*light);
             break;
         }
     }

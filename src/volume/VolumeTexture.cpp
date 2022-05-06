@@ -69,9 +69,16 @@ fn VolumeTexture::overrideVolume(MoveCell<Volume> pVol) -> void {
         TRY(tex).destroy();
         TRY(gradient).destroy();
         tex.create3DImage(volume->width, volume->height, volume->depth);
-        gradient.create3DImage(volume->width, volume->height, volume->depth);
+
+        i32 grnGX = std::ceil(static_cast<f32>(volume->width)/3.0);
+        i32 grnGY = std::ceil(static_cast<f32>(volume->height)/3.0);
+        i32 grnGZ = std::ceil(static_cast<f32>(volume->depth)/3.0);
+        gradient.create3DImage(grnGX, grnGY, grnGZ, QOpenGLTexture::RGBA32F);
 
         let data{ reinterpret_cast<const void*>(volume->data.data()) };
+
+        GLTex rawGradient{QOpenGLTexture::Target3D};
+        rawGradient.create3DImage(volume->width, volume->height, volume->depth, QOpenGLTexture::RGBA32F);
         tex.setData(
                   0,
                   0,
@@ -89,14 +96,23 @@ fn VolumeTexture::overrideVolume(MoveCell<Volume> pVol) -> void {
         i32 nGY = std::ceil(static_cast<f32>(volume->height)/static_cast<f32>(gSY));
         i32 nGZ = std::ceil(static_cast<f32>(volume->depth)/static_cast<f32>(gSZ));
 
+
         GLTex histogramImmediate{QOpenGLTexture::Target1D};
         histogramImmediate.create1DImage(4096, QOpenGLTexture::R32U);
         shader_env->histogram_gradient.bind();
         glBindImageTexture(0, tex.textureId(), 0, GL_TRUE, 0, GL_READ_ONLY, GL_R32F);
-        glBindImageTexture(1, gradient.textureId(), 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_R32F);
+        glBindImageTexture(1, rawGradient.textureId(), 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_RGBA32F);
         glBindImageTexture(2, histogramImmediate.textureId(), 0, GL_FALSE, 0, GL_READ_WRITE, GL_R32UI);
         glDispatchCompute(nGX, nGY, nGZ);
         shader_env->histogram_gradient.release();
+
+        shader_env->low_pass.bind();
+        glBindImageTexture(0, rawGradient.textureId(), 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA32F);
+        glBindImageTexture(1, gradient.textureId(), 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_RGBA32F);
+        // yes, it is divided by 9 in total
+        glDispatchCompute(grnGX, grnGY, grnGZ);
+        shader_env->low_pass.release();
+        rawGradient.destroy();
 
         shader_env->histogram_postprocess.bind();
         glBindImageTexture(0, histogramImmediate.textureId(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32UI);

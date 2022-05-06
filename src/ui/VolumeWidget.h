@@ -66,10 +66,11 @@ private:
     std::shared_ptr<SharedProperties> properties;
     RendererIndex data_renderer;
 
-    static_assert(PROPERTY_LINK_COUNT == 3, "LinkTokens are missing");
+    static_assert(PROPERTY_LINK_COUNT == 4, "LinkTokens are missing");
     LinkToken camera_token;
     LinkToken trans_fn_token;
     LinkToken slice_position_token;
+    LinkToken light_token;
 
     QtImGui::RenderRef ref;
 };

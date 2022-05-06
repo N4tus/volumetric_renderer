@@ -12,18 +12,18 @@
 #include "../ui/VolumeWidget.h"
 
 fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
-    renderVolumetric(shader->volume_renderer);
+    renderVolumetric(shader->volume_renderer, &shader->volume_renderer_shaded);
 }
 
 fn DataRenderer::renderXRay(const XRayRenderer& xr) -> void {
     if (x_ray_variant) {
-        renderVolumetric(shader->xray_average);
+        renderVolumetric(shader->xray_average, &shader->xray_average_shaded);
     } else {
-        renderVolumetric(shader->xray_maximum);
+        renderVolumetric(shader->xray_maximum, nullptr);
     }
 }
 
-fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader) -> void {
+fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderShaded) -> void {
     if (!renderer_fbo) {
         return;
     }
@@ -37,50 +37,71 @@ fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader) -> void {
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
 
+        let useShading{ light->shaded && (volumeShaderShaded != nullptr) };
+        auto& s{ useShading ? *volumeShaderShaded : volumeShader };
+
         let modelViewProjectionMatrix{ projection_matrix * camera_position->data };
         let invertedViewProjection{ modelViewProjectionMatrix.inverted() };
 
-        volumeShader.bind();
-        volumeShader.setUniformValue("viewProjection", modelViewProjectionMatrix);
-        volumeShader.setUniformValue("inversViewProjection", invertedViewProjection);
+        s.bind();
+        s.setUniformValue("viewProjection", modelViewProjectionMatrix);
+        s.setUniformValue("inversViewProjection", invertedViewProjection);
 
 
-        let volDimLoc{ volumeShader.uniformLocation("volumeDimensions") };
-        let volSpacingLoc{ volumeShader.uniformLocation("volumeSpacing") };
+        let volDimLoc{ s.uniformLocation("volumeDimensions") };
+        let volSpacingLoc{ s.uniformLocation("volumeSpacing") };
         QVector3D volumeSize{
                 static_cast<f32>(volume->width),
                 static_cast<f32>(volume->height),
                 static_cast<f32>(volume->depth)
         };
         QVector3D volumeSpacing{volume->spacing_x, volume->spacing_y, volume->spacing_z};
-        volumeShader.setUniformValue("volumeDimensions", volumeSize);
-        volumeShader.setUniformValue("volumeSpacing", volumeSpacing);
+        s.setUniformValue("volumeDimensions", volumeSize);
+        s.setUniformValue("volumeSpacing", volumeSpacing);
+
+        if (useShading) {
+            let cameraPos{ camera_position->data.inverted() * QVector4D{0.0, 0.0, 0.0, 1.0}};
+            s.setUniformValue("cameraPos", cameraPos.toVector3D() / cameraPos.w());
+            s.setUniformValue("lightPos", (light->lightPos * QVector4D{0.0, 0.0, 0.0, 1.0}).toVector3D());
+            s.setUniformValue("lightPower", light->lightPower);
+            s.setUniformValue("ambientF", light->ambientF);
+            s.setUniformValue("diffuseF", light->diffuseF);
+            s.setUniformValue("specularF", light->specularF);
+            s.setUniformValue("shininess", light->shininess);
+        }
 
         glActiveTexture(GL_TEXTURE0);
         vol_tex->bind();
-        volumeShader.setUniformValue("volumeTexture", 0);
+        s.setUniformValue("volumeTexture", 0);
+
 
         glActiveTexture(GL_TEXTURE1);
         white_space_skip_start.bindDepth();
-        volumeShader.setUniformValue("skipWhitespaceStart", 1);
+        s.setUniformValue("skipWhitespaceStart", 1);
 
         glActiveTexture(GL_TEXTURE2);
         white_space_skip_end.bindDepth();
-        volumeShader.setUniformValue("skipWhitespaceEnd", 2);
+        s.setUniformValue("skipWhitespaceEnd", 2);
 
         glActiveTexture(GL_TEXTURE3);
         vol_wid->transferFunctionByIdx(trans_fn->transfer_fn_idx)->bind();
-        volumeShader.setUniformValue("transferFunction", 3);
+        s.setUniformValue("transferFunction", 3);
+
+        if (useShading) {
+            glActiveTexture(GL_TEXTURE4);
+            vol_tex->bindGradient();
+            s.setUniformValue("gradientTexture", 4);
+        }
 
         geo_env->quad.bind();
 
-        let location{ volumeShader.attributeLocation("vertexPosition") };
-        volumeShader.enableAttributeArray(location);
-        volumeShader.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
+        let location{ s.attributeLocation("vertexPosition") };
+        s.enableAttributeArray(location);
+        s.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
 
         geo_env->quad.draw();
 
-        volumeShader.release();
+        s.release();
 
         if (slice_positions->shared) {
             QMatrix4x4 scaleMat{};
@@ -108,30 +129,57 @@ fn DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
 
+        auto& s{ light->shaded ? shader->slice_renderer_shaded : shader->slice_renderer };
+
         QMatrix4x4 globTrans{};
         globTrans.translate(slice_positions->globalCenter);
         let modelViewProjectionMatrix{ projection_matrix * camera_position->data * globTrans };
 
-        shader->slice_renderer.bind();
+        s.bind();
         glActiveTexture(GL_TEXTURE0);
         vol_tex->bind();
-        shader->slice_renderer.setUniformValue("volumeTexture", 0);
+        s.setUniformValue("volumeTexture", 0);
 
         glActiveTexture(GL_TEXTURE3);
         vol_wid->transferFunctionByIdx(trans_fn->transfer_fn_idx)->bind();
-        shader->slice_renderer.setUniformValue("transferFunction", 3);
+        s.setUniformValue("transferFunction", 3);
 
-        shader->slice_renderer.setUniformValue("viewProjection", modelViewProjectionMatrix);
+        if (light->shaded) {
+            glActiveTexture(GL_TEXTURE4);
+            vol_tex->bindGradient();
+            s.setUniformValue("gradientTexture", 4);
+        }
+
+        s.setUniformValue("viewProjection", modelViewProjectionMatrix);
         QVector3D volSize{
             static_cast<f32>(volume->width) * volume->spacing_x,
             static_cast<f32>(volume->height) * volume->spacing_y,
             static_cast<f32>(volume->depth) * volume->spacing_z,
         };
         let m{ std::max({volSize.x(), volSize.y(), volSize.z()}) };
-        shader->slice_renderer.setUniformValue("volSize", volSize / m);
-        shader->slice_renderer.setUniformValue("center", slice_positions->center);
-        shader->slice_renderer.setUniformValue("globalCenter", slice_positions->globalCenter);
-        shader->slice_renderer.setUniformValue("scale", slice_positions->scale);
+        s.setUniformValue("volSize", volSize / m);
+        s.setUniformValue("center", slice_positions->center);
+        s.setUniformValue("globalCenter", slice_positions->globalCenter);
+        s.setUniformValue("scale", slice_positions->scale);
+        if (light->shaded) {
+            QVector3D volumeSize{
+                    static_cast<f32>(volume->width),
+                    static_cast<f32>(volume->height),
+                    static_cast<f32>(volume->depth)
+            };
+            QVector3D volumeSpacing{volume->spacing_x, volume->spacing_y, volume->spacing_z};
+            let cameraPos{ camera_position->data.inverted() * QVector4D{0.0, 0.0, 0.0, 1.0}};
+
+            s.setUniformValue("volumeDimensions", volumeSize);
+            s.setUniformValue("volumeSpacing", volumeSpacing);
+            s.setUniformValue("cameraPos", cameraPos.toVector3D() / cameraPos.w());
+            s.setUniformValue("lightPos", (light->lightPos * QVector4D{0.0, 0.0, 0.0, 1.0}).toVector3D());
+            s.setUniformValue("lightPower", light->lightPower);
+            s.setUniformValue("ambientF", light->ambientF);
+            s.setUniformValue("diffuseF", light->diffuseF);
+            s.setUniformValue("specularF", light->specularF);
+            s.setUniformValue("shininess", light->shininess);
+        }
 
         std::array<IntersectionPolygon, 3> polygons{
                 IntersectionPolygon{slice_positions->normal1, slice_positions->center},
@@ -143,13 +191,13 @@ fn DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
             slice_vb.bind();
             slice_vb.write(0, poly.data(), poly.count() * static_cast<i32>(sizeof(QVector3D)));
 
-            let location{ shader->slice_renderer.attributeLocation("vertexPosition") };
-            shader->slice_renderer.enableAttributeArray(location);
-            shader->slice_renderer.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
+            let location{ s.attributeLocation("vertexPosition") };
+            s.enableAttributeArray(location);
+            s.setAttributeBuffer(location, GL_FLOAT, 0, 3, sizeof(QVector3D));
             glDrawArrays(GL_TRIANGLE_FAN, 0, poly.count());
         }
 
-        shader->slice_renderer.release();
+        s.release();
 
         renderSlicePolyLines(polygons, modelViewProjectionMatrix);
         renderBoundingBox(slice_positions->scale);
@@ -163,12 +211,25 @@ fn DataRenderer::renderContour(const ContourRenderer& cr) -> void {
 
 fn DataRenderer::renderImGuiVolume(const VolumeRenderer& r) -> void {
     renderGuiOverlay([this, r](){
+        renderLightWidget();
+        if (light->shaded) {
+            if (ImGui::Button("disable light")) {
+                light->shaded = false;
+                update2(PropertyLinkType::LIGHT);
+            }
+        } else {
+            if (ImGui::Button("enable light")) {
+                light->shaded = true;
+                update2(PropertyLinkType::LIGHT);
+            }
+        }
         renderViewManipulation();
     });
 }
 
 fn DataRenderer::renderImGuiXRay(const XRayRenderer& r) -> void {
     renderGuiOverlay([this, r](){
+        renderLightWidget();
         if (x_ray_variant) {
             if (ImGui::Button("maximum")) {
                 x_ray_variant = false;
@@ -180,13 +241,36 @@ fn DataRenderer::renderImGuiXRay(const XRayRenderer& r) -> void {
                 markForRedraw();
             }
         }
+        if (light->shaded) {
+            if (ImGui::Button("disable light")) {
+                light->shaded = false;
+                update2(PropertyLinkType::LIGHT);
+            }
+        } else {
+            if (ImGui::Button("enable light")) {
+                light->shaded = true;
+                update2(PropertyLinkType::LIGHT);
+            }
+        }
         renderViewManipulation();
     });
 }
 
 fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
     renderGuiOverlay([this, r](){
-        if (let& volume{ vol_tex->getVolume() }; volume && slice_positions->focus == slice.index) {
+        renderLightWidget();
+        if (light->shaded) {
+            if (ImGui::Button("disable light")) {
+                light->shaded = false;
+                update2(PropertyLinkType::LIGHT);
+            }
+        } else {
+            if (ImGui::Button("enable light")) {
+                light->shaded = true;
+                update2(PropertyLinkType::LIGHT);
+            }
+        }
+        if (let& volume{ vol_tex->getVolume() }; volume && slice_positions->focus == render_index) {
             ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
             if (slice.showRotate) {
                 let v{ camera_position->data * slice_positions->translateMatrix * slice_positions->globalTranslationMatrix };
@@ -318,8 +402,6 @@ fn DataRenderer::mouseSlice(QMouseEvent* event, const SliceRenderer& sr) -> bool
 fn DataRenderer::mouseContour(QMouseEvent* event, const ContourRenderer& cr) -> bool {
     return false;
 }
-
-
 
 fn DataRenderer::renderWhiteSpaceSkippingMaps() -> void {
     let volW{static_cast<f32>(vol_tex->getVolume()->width)};
@@ -501,6 +583,21 @@ fn DataRenderer::basicMouseInteraction(QMouseEvent* event) -> bool {
         }
     }
     return false;
+}
+
+fn DataRenderer::renderLightWidget() -> void {
+    if (light->focus == render_index) {
+        ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
+        if (ImGuizmo::Manipulate(
+                camera_position->data.constData(),
+                projection_matrix.constData(),
+                ImGuizmo::TRANSLATE,
+                ImGuizmo::LOCAL,
+                light->lightPos.data()
+        )) {
+            update2(PropertyLinkType::LIGHT);
+        }
+    }
 }
 
 fn DataRenderer::renderGuiOverlay(std::invocable<> auto fun) -> void {

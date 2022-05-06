@@ -90,7 +90,10 @@ private: // implemented in renderer.cpp
     fn renderGuiOverlay(std::invocable<> auto fun) -> void;
     fn renderViewManipulation() -> void;
     fn basicMouseInteraction(QMouseEvent* event) -> bool;
-    fn renderVolumetric(QOpenGLShaderProgram& volumeShader) -> void;
+    /// the second parameter is a pointer, because c++ does not support putting a reference in an Option.
+    /// That means nullptr is used as the None variant.
+    fn renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight) -> void;
+    fn renderLightWidget() -> void;
 
 #ifdef Q_TEST
     fn initEmpty(const EmptyRenderer& r) -> void;
@@ -106,7 +109,6 @@ private:
         bool showTranslate;
         bool showScale;
         bool showGlobalTranslate;
-        u8 index;
         std::array<QOpenGLBuffer, 3> polygon;
     };
 
@@ -131,12 +133,14 @@ private:
 
     bool x_ray_variant;
     bool animating;
+    u8 render_index;
 
     Slice slice;
 
     CameraPositionProperty camera_position;
     TransFnProperty trans_fn;
     SlicePositionsProperty slice_positions;
+    LightProperty  light;
 
     Option<TransFn> backed_up_transfer_fn_tex;
 

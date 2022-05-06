@@ -11,11 +11,15 @@
         <file>shader_src/histogram_quad-fs.glsl</file>
         <file>shader_src/line_renderer-vs.glsl</file>
         <file>shader_src/line_renderer-fs.glsl</file>
+        <file>shader_src/low_pass-cs.glsl</file>
         <file>shader_src/matrix_quad-vs.glsl</file>
         <file>shader_src/slice_renderer-fs.glsl</file>
+        <file>shader_src/slice_renderer_shaded-fs.glsl</file>
         <file>shader_src/volume-vs.glsl</file>
         <file>shader_src/volume_renderer-fs.glsl</file>
+        <file>shader_src/volume_renderer_shaded-fs.glsl</file>
         <file>shader_src/xray_average-fs.glsl</file>
+        <file>shader_src/xray_average_shaded-fs.glsl</file>
         <file>shader_src/xray_maximum-fs.glsl</file>
     </qresource>
 </RCC>

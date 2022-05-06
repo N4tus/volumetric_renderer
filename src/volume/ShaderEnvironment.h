@@ -28,10 +28,15 @@ public slots:
 
 public:
     QOpenGLShaderProgram xray_average;
+    QOpenGLShaderProgram xray_average_shaded;
     QOpenGLShaderProgram xray_maximum;
     QOpenGLShaderProgram volume_renderer;
+    QOpenGLShaderProgram volume_renderer_shaded;
     QOpenGLShaderProgram slice_renderer;
+    QOpenGLShaderProgram slice_renderer_shaded;
     QOpenGLShaderProgram cube;
+
+    QOpenGLShaderProgram low_pass;
 
     QOpenGLShaderProgram histogram;
     QOpenGLShaderProgram histogram_gradient;

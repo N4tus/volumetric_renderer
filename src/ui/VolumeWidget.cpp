@@ -85,7 +85,7 @@ fn VolumeWidget::update2(PropertyLinkType link) -> void {
 }
 
 fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
-    static_assert(PROPERTY_LINK_COUNT == 3, "switch-case is missing cases");
+    static_assert(PROPERTY_LINK_COUNT == 4, "switch-case is missing cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS:
             return camera_token;
@@ -93,6 +93,8 @@ fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
             return trans_fn_token;
         case PropertyLinkType::SLICE_POSITIONS:
             return slice_position_token;
+        case PropertyLinkType::LIGHT:
+            return light_token;
         default:
             qFatal("switch-case is missing cases");
     }
@@ -101,7 +103,7 @@ fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
 fn VolumeWidget::link(LinkToken token) -> void {
     if (let res{ properties->addLink(token, data_renderer) }; res){
         auto[property, firstLink]{ *res };
-        static_assert(PROPERTY_LINK_COUNT == 3, "switch-case is missing cases");
+        static_assert(PROPERTY_LINK_COUNT == 4, "switch-case is missing cases");
         switch(token.linkType()) {
             case PropertyLinkType::CAMERA_POS:
                 camera_token = token;
@@ -112,6 +114,9 @@ fn VolumeWidget::link(LinkToken token) -> void {
             case PropertyLinkType::SLICE_POSITIONS:
                 slice_position_token = token;
                 break;
+            case PropertyLinkType::LIGHT:
+                light_token = token;
+                break;
             default:
                 qFatal("switch-case is missing cases");
         }
@@ -120,7 +125,7 @@ fn VolumeWidget::link(LinkToken token) -> void {
 }
 
 fn VolumeWidget::unlink(LinkToken token) -> void {
-    static_assert(PROPERTY_LINK_COUNT == 3, "switch-case is missing cases");
+    static_assert(PROPERTY_LINK_COUNT == 4, "switch-case is missing cases");
     switch(token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
             camera_token = LinkToken{};
@@ -130,6 +135,9 @@ fn VolumeWidget::unlink(LinkToken token) -> void {
             break;
         case PropertyLinkType::SLICE_POSITIONS:
             slice_position_token = LinkToken{};
+            break;
+        case PropertyLinkType::LIGHT:
+            light_token = LinkToken{};
             break;
         default:
             qFatal("switch-case is missing cases");

@@ -43,7 +43,7 @@ void main() {
 
     vec3 ray_direction = whitespaceEndVolCoord-whitespaceStartVolCoord;
     vec3 step_direction = normalize(ray_direction);
-    float value = 0.0;
+    vec4 value = vec4(0.0);
 
     vec3 ray_pos = whitespaceStartVolCoord;
 
@@ -55,8 +55,8 @@ void main() {
 
     do {
         float rawValue = texture(volumeTexture, clamp(ray_pos / volumeDimensions, 0.0, 1.0)).r;
-        float v = texture(transferFunction, rawValue).a;
-        if (v > value) {
+        vec4 v = texture(transferFunction, rawValue);
+        if (v.a > 0.001 && v.a > value.a) {
             value = v;
             maxValuePos = ray_pos;
         }
@@ -66,7 +66,6 @@ void main() {
     if (value == 0.0) {
         discard;
     }
-
-    fragmentColor = vec4(vec3(value), 1.0);
+    fragmentColor = vec4(value.rgb * value.a, 1.0);
     gl_FragDepth = calcDepth((maxValuePos / volumeDimensions - 0.5) * 2.0 * normalizedVolSize);
 }
