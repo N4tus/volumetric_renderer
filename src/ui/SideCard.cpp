@@ -5,6 +5,7 @@
 #include <iostream>
 
 #include <QVBoxLayout>
+#include "RenderSettings.h"
 #include "SideCard.h"
 
 
@@ -22,6 +23,11 @@ SideCard::SideCard(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
     p.setColor(QPalette::Window, QColor{241, 241, 241});
     setPalette(p);
     QMetaObject::invokeMethod(this, &SideCard::init, Qt::QueuedConnection);
+    render_settings = new RenderSettings{};
+}
+
+fn SideCard::renderSettings() -> RenderSettings* {
+    return render_settings;
 }
 
 fn SideCard::addedSegment() -> void {
@@ -56,9 +62,16 @@ fn SideCard::init() -> void {
     connect(this, &SideCard::setTransferFunction, transfer_fn_widget, &TransferFnWidget::setTransferFunction);
     connect(sampleBtn, &QPushButton::pressed, transfer_fn_widget, &TransferFnWidget::sampleTransFn);
 
-    let botWidget{ new QWidget{} };
+    connect(this, &SideCard::showVolumeInfo, render_settings, &RenderSettings::showVolumeInfo);
+    connect(this, &SideCard::updateSettings, render_settings, &RenderSettings::updateSettings);
+    connect(render_settings, &RenderSettings::updateQuality, this, &SideCard::updateQuality);
+    connect(render_settings, &RenderSettings::updateLight, this, &SideCard::updateLight);
+    connect(render_settings, &RenderSettings::updateSlice, this, &SideCard::updateSlice);
+    connect(render_settings, &RenderSettings::updateVolume, this, &SideCard::updateVolume);
+    connect(render_settings, &RenderSettings::updateXray, this, &SideCard::updateXray);
+
     mainLayout->addLayout(layout, 1);
-    mainLayout->addWidget(botWidget, 1);
+    mainLayout->addWidget(render_settings, 1);
 
     setLayout(mainLayout);
     emit ready();

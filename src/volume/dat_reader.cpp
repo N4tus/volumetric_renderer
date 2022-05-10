@@ -44,6 +44,7 @@ fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolu
     QSettings ini{iniNameStr, QSettings::IniFormat};
 
     return Volume {
+        QString::fromStdString(name.stem().string()),
         std::move(data),
         w,
         h,

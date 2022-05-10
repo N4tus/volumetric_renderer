@@ -15,6 +15,9 @@ struct RendererIndex {
 
     bool operator==(const RendererIndex& other) const = default;
     bool operator!=(const RendererIndex& other) const = default;
+    inline constexpr explicit operator bool() const noexcept {
+        return index <= 6;
+    }
 
     friend QDebug operator<<(QDebug debug, const RendererIndex& rIdx);
 private:

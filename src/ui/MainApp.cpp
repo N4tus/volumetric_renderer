@@ -32,8 +32,8 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
 
     let mainHeaderBar{ new MainHeaderBar{dispatcher, colorStore, std::span{tokens}} };
 
-    view_area = new ViewArea{ dispatcher, properties, colorStore };
     let sideCardWidget{ new SideCard{dispatcher, properties, geoEnv, shaderEnv, volTex} };
+    view_area = new ViewArea{ dispatcher, properties, colorStore, sideCardWidget->renderSettings() };
 
 
     let layout{ new QVBoxLayout{} };
@@ -53,6 +53,16 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     connect(view_area     , &ViewArea::ready                 , this          , &MainApp::viewAreaReady);
     connect(sideCardWidget, &SideCard::ready                 , this          , &MainApp::sideCardReady);
     connect(view_area     , &ViewArea::selectTransferFunction, sideCardWidget, &SideCard::setTransferFunction);
+    connect(&*volTex      , &VolumeTexture::newVolumeTransFnUpdate, [volTex, sideCardWidget](){
+        if (let& vol{ volTex->getVolume() }; vol) {
+            emit sideCardWidget->showVolumeInfo(
+                    vol->name,
+                    static_cast<u32>(static_cast<f32>(vol->width) * vol->spacing_x),
+                    static_cast<u32>(static_cast<f32>(vol->height) * vol->spacing_y),
+                    static_cast<u32>(static_cast<f32>(vol->depth) * vol->spacing_z)
+            );
+        }
+    });
 
     let headerLayout{ new QVBoxLayout{} };
     headerLayout->setContentsMargins(0, 0, 0, 0);

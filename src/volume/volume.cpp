@@ -4,7 +4,8 @@
 
 #include "volume.h"
 
-Volume::Volume(QList<u16>&& data, u16 width, u16 height, u16 depth, f32 spacingX, f32 spacingY, f32 spacingZ) :
+Volume::Volume(QString name, QList<u16>&& data, u16 width, u16 height, u16 depth, f32 spacingX, f32 spacingY, f32 spacingZ) :
+    name{std::move(name)},
     data{std::move(data)},
     width{width},
     height{height},

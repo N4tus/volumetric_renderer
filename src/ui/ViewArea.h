@@ -12,6 +12,7 @@
 #include "InstanceSplitter.h"
 #include "VolumeHeader.h"
 #include "LinkTokenWidget.h"
+#include "RenderSettings.h"
 #include "../volume/VolumeTexture.h"
 #include "../volume/UpdateDispatcher.h"
 #include "../volume/SharedProperties.h"
@@ -23,7 +24,14 @@ class ViewArea;
 class VolumeElement : public InstanceElement {
     Q_OBJECT
 public:
-    explicit VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, ViewArea* area, QWidget* parent);
+    explicit VolumeElement(
+            std::shared_ptr<UpdateDispatcher> dispatcher,
+            std::shared_ptr<SharedProperties> properties,
+            std::shared_ptr<ColorStore> colorStore,
+            ViewArea* area,
+            RenderSettings* renderSettings,
+            QWidget* parent
+    );
 
 public slots:
     fn putHeaderInPlace() -> void;
@@ -39,13 +47,21 @@ private:
     std::shared_ptr<SharedProperties> properties;
     std::shared_ptr<ColorStore> color_store;
     ViewArea* area;
+    RenderSettings* render_settings;
     VolumeHeader* volume_header;
 };
 
 class VerticalArea : public InstanceSplitter {
     Q_OBJECT
 public:
-    explicit VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, ViewArea* area, QWidget* parent = nullptr);
+    explicit VerticalArea(
+            std::shared_ptr<UpdateDispatcher> dispatcher,
+		    std::shared_ptr<SharedProperties> properties,
+		    std::shared_ptr<ColorStore> colorStore,
+		    ViewArea* area,
+            RenderSettings* renderSettings,
+		    QWidget* parent = nullptr
+    );
 
 protected:
     fn newElement() -> InstanceElement* override;
@@ -55,12 +71,19 @@ private:
     std::shared_ptr<SharedProperties> properties;
     std::shared_ptr<ColorStore> color_store;
     ViewArea* area;
+    RenderSettings* render_settings;
 };
 
 class VerticalElement : public InstanceElement {
     Q_OBJECT
 public:
-    explicit VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, ViewArea* area);
+    explicit VerticalElement(
+            std::shared_ptr<UpdateDispatcher> dispatcher,
+			std::shared_ptr<SharedProperties> properties,
+			std::shared_ptr<ColorStore> colorStore,
+			ViewArea* area,
+            RenderSettings* renderSettings
+    );
     ~VerticalElement() override;
 
 protected:
@@ -71,12 +94,19 @@ private:
     std::shared_ptr<SharedProperties> properties;
     std::shared_ptr<ColorStore> color_store;
     ViewArea* area;
+    RenderSettings* render_settings;
 };
 
 class ViewArea : public InstanceSplitter {
 Q_OBJECT
 public:
-    explicit ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, QWidget *parent = nullptr);
+    explicit ViewArea(
+            std::shared_ptr<UpdateDispatcher> dispatcher,
+			std::shared_ptr<SharedProperties> properties,
+			std::shared_ptr<ColorStore> colorStore,
+            RenderSettings* renderSettings,
+			QWidget *parent = nullptr
+    );
 
     fn setInitialWidget(VolumeWidget* widget) -> void;
     fn initialWidget() -> VolumeWidget*;
@@ -100,6 +130,7 @@ private:
     std::shared_ptr<UpdateDispatcher> dispatcher;
     std::shared_ptr<SharedProperties> properties;
     std::shared_ptr<ColorStore> color_store;
+    RenderSettings* render_settings;
     VolumeWidget* initial_widget;
     bool need_initial_widget;
     QVBoxLayout* save_layout;

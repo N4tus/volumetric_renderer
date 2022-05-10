@@ -12,6 +12,7 @@
 
 #include "RendererIndex.h"
 #include "property_link_count.h"
+#include "../ui/render_settings_event.h"
 #include "../oxidize.h"
 
 enum class PropertyLinkType {
@@ -52,14 +53,9 @@ concept Property = std::is_default_constructible_v<T> &&
 struct CameraPosition {
     static const PropertyLinkType TOKEN_TYPE{ PropertyLinkType::CAMERA_POS };
 
-    inline CameraPosition() : data{ [](){
-        QMatrix4x4 mat{};
-        mat.setToIdentity();
-        mat.translate(0.0, 0.0, -2.0f*std::sqrt(3.0f));
-        return mat;
-    }() } { };
-
-    inline explicit CameraPosition(QMatrix4x4 matrix) : data{ matrix } {};
+    inline CameraPosition() : data{} {
+        data.translate(0.0, 0.0, -2.0f*std::sqrt(3.0f));
+    };
 
     QMatrix4x4 data;
 };
@@ -67,11 +63,7 @@ struct CameraPosition {
 struct CameraZoom {
     static const PropertyLinkType TOKEN_TYPE{ PropertyLinkType::CAMERA_ZOOM };
 
-    inline explicit CameraZoom(f32 zoomFactor) : zoomValue{zoomFactor}, zoom{}, panning{}, panValue{} {
-        zoom.scale(zoomValue);
-    };
-
-    inline CameraZoom() : CameraZoom{1.0} {};
+    inline explicit CameraZoom() : zoomValue{1.0}, zoom{}, panning{}, panValue{} { };
 
     f32 zoomValue;
     QVector3D panValue;
@@ -93,6 +85,11 @@ struct SlicePositions {
     static const PropertyLinkType TOKEN_TYPE{ PropertyLinkType::SLICE_POSITIONS };
 
     inline SlicePositions() :
+        data{
+            .show_plane_x = true,
+            .show_plane_y = true,
+            .show_plane_z = true,
+        },
         center{0.0, 0.0, 0.0},
         globalCenter{0.0, 0.0, 0.0},
         scale{1.0, 1.0, 1.0},
@@ -131,6 +128,7 @@ struct SlicePositions {
         qFatal("normal out of range");
     }
 
+    SliceData data;
     QVector3D center;
     QVector3D globalCenter;
     QVector3D scale;
@@ -150,22 +148,19 @@ struct Light {
 
     inline Light() :
         lightPos{},
-        lightPower{5.0},
-        ambientF{0.5},
-        diffuseF{0.7},
-        specularF{1.0},
-        shininess{30.0},
-        shaded{false},
+        data{
+            .status = false,
+            .power = 5.0,
+            .ambient = 0.5,
+            .diffuse = 0.7,
+            .specular = 1.0,
+            .shininess = 30.0,
+        },
         focus{255}
     { };
 
     QMatrix4x4 lightPos;
-    f32 lightPower;
-    f32 ambientF;
-    f32 diffuseF;
-    f32 specularF;
-    f32 shininess;
-    bool shaded;
+    LightData data;
     u8 focus;
 };
 

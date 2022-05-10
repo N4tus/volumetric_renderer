@@ -190,6 +190,18 @@ fn VolumeWidget::setRenderer(Renderer renderer) -> void {
     dispatcher->setRenderer(data_renderer, renderer);
 }
 
+fn VolumeWidget::transferFunctionSelected() -> void {
+    let transFnLinkToken{ getTokenByType(PropertyLinkType::TRANSFER_FUNCTION) };
+    emit showTransferFunction(transferFunction(), transFnLinkToken ? Option<LinkToken>{transFnLinkToken} : None);
+    let sig{ dispatcher->createSettingsUpdateSignal(data_renderer) };
+    assert(sig);
+    emit showRenderSettings(data_renderer, *sig);
+}
+
+fn VolumeWidget::transferFunctionDeselected() -> void {
+    emit showTransferFunction(TransFnIndex{}, None);
+}
+
 fn VolumeWidget::cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex> {
     if (let tFn{ dispatcher->getTransFn(tIdx) }; tFn) {
         return dispatcher->cloneTransFn(*tFn);
@@ -207,4 +219,38 @@ fn VolumeWidget::sampleTransferFunction() -> void {
 
 fn VolumeWidget::notifyNewTransferFunction(TransFnIndex tIdx) -> void {
     emit updateTransFnWidgetIfCurrentlyDisplayed(tIdx, trans_fn_token ? Option<LinkToken>{trans_fn_token} : None);
+}
+
+fn VolumeWidget::notifyNewRenderSettings(SettingsUpdateSignal sig) -> void {
+    emit updateRenderSettingsIfCurrentlyDisplayed(data_renderer, sig);
+}
+
+fn VolumeWidget::updateQuality(RendererIndex rIdx, QualityData data) -> void {
+    if (rIdx == data_renderer) {
+        dispatcher->qualityUpdate(data_renderer, data);
+    }
+}
+
+fn VolumeWidget::updateXray(RendererIndex rIdx, XRayData data) -> void {
+    if (rIdx == data_renderer) {
+        dispatcher->xRayUpdate(data_renderer, data);
+    }
+}
+
+fn VolumeWidget::updateVolume(RendererIndex rIdx, VolumeData data) -> void {
+    if (rIdx == data_renderer) {
+        dispatcher->volumeUpdate(data_renderer, data);
+    }
+}
+
+fn VolumeWidget::updateSlice(RendererIndex rIdx, SliceData data) -> void {
+    if (rIdx == data_renderer) {
+        dispatcher->sliceUpdate(data_renderer, data);
+    }
+}
+
+fn VolumeWidget::updateLight(RendererIndex rIdx, LightData data) -> void {
+    if (rIdx == data_renderer) {
+        dispatcher->lightUpdate(data_renderer, data);
+    }
 }

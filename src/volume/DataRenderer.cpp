@@ -31,14 +31,27 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
         white_space_skip_start{},
         white_space_skip_end{},
         animating{false},
+        backed_up_transfer_fn_tex{None},
+        xray{
+            .mode = Mode::MAXIMUM,
+        },
+        volume{
+            .color_density = 10.0f,
+        },
         slice{
             .showRotate = false,
             .showTranslate = false,
             .showScale = false,
             .showGlobalTranslate = false,
-            .polygon = {QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}, QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}, QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}}
+            .polygon{
+                QOpenGLBuffer{QOpenGLBuffer::VertexBuffer},
+                QOpenGLBuffer{QOpenGLBuffer::VertexBuffer},
+                QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}
+            },
         },
-        backed_up_transfer_fn_tex{None},
+        quality{
+            .quality = 1.0f,
+        },
 #ifdef Q_TEST
         renderer{ EMPTY_RENDERER }
 #else
@@ -118,7 +131,7 @@ fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
         previous_y = current_y;
 
         if (update){
-            update2(PropertyLinkType::CAMERA_POS);
+            update2(*update);
         }
     } else {
         this->update();
@@ -382,6 +395,7 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
             } else {
                 slice_positions = slicePositions;
             }
+            vol_wid->notifyNewRenderSettings(createSettingsUpdateSignal());
             markForRedraw();
             update();
         },
@@ -390,6 +404,7 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
                 *lightProperty = *light;
             }
             light = lightProperty;
+            vol_wid->notifyNewRenderSettings(createSettingsUpdateSignal());
             markForRedraw();
             update();
         }
@@ -400,13 +415,11 @@ fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS: {
-            let cameraMatrix{ camera_position->data };
-            camera_position = std::make_shared<CameraPosition>(cameraMatrix);
+            camera_position = std::make_shared<CameraPosition>(*camera_position);
             break;
         }
         case PropertyLinkType::CAMERA_ZOOM: {
-            let cameraZoomValue{ camera_zoom->zoomValue };
-            camera_zoom = std::make_shared<CameraZoom>(cameraZoomValue);
+            camera_zoom = std::make_shared<CameraZoom>(*camera_zoom);
             break;
         }
         case PropertyLinkType::TRANSFER_FUNCTION: {
@@ -444,4 +457,44 @@ fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
 
 fn DataRenderer::getTransferFunctionIndex() -> TransFnIndex {
     return trans_fn->transfer_fn_idx;
+}
+
+fn DataRenderer::createSettingsUpdateSignal() -> SettingsUpdateSignal {
+    return SettingsUpdateSignal{
+        .quality = quality,
+        .xray{
+            .mode = xray.mode ? Mode::AVERAGE : Mode::MAXIMUM,
+        },
+        .volume = volume,
+        .slice = slice_positions->data,
+        .light = light->data,
+    };
+}
+
+fn DataRenderer::qualityUpdate(QualityData data) -> void {
+    quality = data;
+    markForRedraw();
+    update();
+}
+
+fn DataRenderer::xRayUpdate(XRayData data) -> void {
+    xray = data;
+    markForRedraw();
+    update();
+}
+
+fn DataRenderer::volumeUpdate(VolumeData data) -> void {
+    volume = data;
+    markForRedraw();
+    update();
+}
+
+fn DataRenderer::sliceUpdate(SliceData data) -> void {
+    slice_positions->data = data;
+    update2(PropertyLinkType::SLICE_POSITIONS);
+}
+
+fn DataRenderer::lightUpdate(LightData data) -> void {
+    light->data = data;
+    update2(PropertyLinkType::LIGHT);
 }

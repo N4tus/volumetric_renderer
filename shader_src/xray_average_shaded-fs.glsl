@@ -12,6 +12,7 @@ uniform vec3 volumeSpacing;
 uniform sampler2D skipWhitespaceStart;
 uniform sampler2D skipWhitespaceEnd;
 uniform sampler1D transferFunction;
+uniform float quality;
 
 uniform vec3 cameraPos;
 uniform vec3 lightPos;
@@ -74,7 +75,7 @@ void main() {
     vec3 whitespaceEndVolCoord = (whitespaceEndPos / normalizedVolSize / 2.0 + 0.5) * volumeDimensions;
 
     vec3 ray_direction = whitespaceEndVolCoord-whitespaceStartVolCoord;
-    vec3 step_direction = normalize(ray_direction);
+    vec3 step_direction = normalize(ray_direction) * quality;
 
     vec3 ray_pos = whitespaceStartVolCoord;
 
@@ -97,7 +98,7 @@ void main() {
         }
         ray_pos += step_direction;
         c++;
-    } while(nonWhitespacedistance > distance(whitespaceStartVolCoord, ray_pos) && c < 3000);
+    } while(nonWhitespacedistance > distance(whitespaceStartVolCoord, ray_pos) && c < 3000 / quality);
     if (value == 0.0) {
         discard;
     }

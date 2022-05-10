@@ -29,7 +29,7 @@ struct VolumeIdx{
 };
 
 struct Volume {
-    Volume(QList<u16>&& data, u16 width, u16 height, u16 depth, f32 spacingX, f32 spacingY, f32 spacingZ);
+    Volume(QString name, QList<u16>&& data, u16 width, u16 height, u16 depth, f32 spacingX, f32 spacingY, f32 spacingZ);
 
     NO_COPY(Volume);
     Volume(Volume&& volume) = default;
@@ -44,6 +44,8 @@ struct Volume {
 
     std::vector<VolumeBlock> blocks;
     i32 x_block_count{}, y_block_count{}, z_block_count{};
+
+    QString name;
 };
 
 #endif //VIS_PROJECT_VOLUME_H

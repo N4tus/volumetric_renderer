@@ -19,8 +19,9 @@
 #include "geometry_environment.h"
 #include "Fbo.h"
 #include "ShaderEnvironment.h"
-#include "../oxidize.h"
+#include "../ui/render_settings_event.h"
 #include "../util/plane_math.h"
+#include "../oxidize.h"
 
 class VolumeWidget;
 
@@ -56,6 +57,12 @@ public:
     fn unlink(PropertyLinkType linkType, bool lastLink) -> void;
 
     fn getTransferFunctionIndex() -> TransFnIndex;
+    fn createSettingsUpdateSignal() -> SettingsUpdateSignal;
+    fn qualityUpdate(QualityData data) -> void;
+    fn xRayUpdate(XRayData data) -> void;
+    fn volumeUpdate(VolumeData data) -> void;
+    fn sliceUpdate(SliceData data) -> void;
+    fn lightUpdate(LightData data) -> void;
 
 private: // implemented in renderer.cpp
 
@@ -81,21 +88,21 @@ private: // implemented in renderer.cpp
     fn reinitSlice(const SliceRenderer& r) -> void;
     fn reinitContour(const ContourRenderer& r) -> void;
 
-    fn mouseVolume(QMouseEvent*, const VolumeRenderer& r) -> bool;
+    fn mouseVolume(QMouseEvent*, const VolumeRenderer& r) -> Option<PropertyLinkType>;
     fn mouseZoom(QWheelEvent*) -> bool;
-    fn mouseXRay(QMouseEvent*, const XRayRenderer& r) -> bool;
-    fn mouseSlice(QMouseEvent*, const SliceRenderer& r) -> bool;
-    fn mouseContour(QMouseEvent*, const ContourRenderer& r) -> bool;
+    fn mouseXRay(QMouseEvent*, const XRayRenderer& r) -> Option<PropertyLinkType>;
+    fn mouseSlice(QMouseEvent*, const SliceRenderer& r) -> Option<PropertyLinkType>;
+    fn mouseContour(QMouseEvent*, const ContourRenderer& r) -> Option<PropertyLinkType>;
 
     fn renderWhiteSpaceSkippingMaps() -> void;
     fn renderBoundingBox(QVector3D scale) -> void;
     fn renderSlicePolyLines(Option<std::span<const IntersectionPolygon>> polygons, QMatrix4x4 viewProj) -> void;
     fn renderGuiOverlay(std::invocable<> auto fun) -> void;
     fn renderViewManipulation() -> void;
-    fn basicMouseInteraction(QMouseEvent* event) -> bool;
+    fn basicMouseInteraction(QMouseEvent* event) -> Option<PropertyLinkType>;
     /// the second parameter is a pointer, because c++ does not support putting a reference in an Option.
     /// That means nullptr is used as the None variant.
-    fn renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight) -> void;
+    fn renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight, std::invocable<QOpenGLShaderProgram&> auto fun) -> void;
     fn renderLightWidget() -> void;
     fn modelView() const -> QMatrix4x4;
 
@@ -135,17 +142,19 @@ private:
     bool needs_redraw;
     u32 update_count;
 
-    bool x_ray_variant;
     bool animating;
     u8 render_index;
 
     Slice slice;
+    XRayData xray;
+    VolumeData volume;
+    QualityData quality;
 
     CameraPositionProperty camera_position;
     CameraZoomProperty camera_zoom;
     TransFnProperty trans_fn;
     SlicePositionsProperty slice_positions;
-    LightProperty  light;
+    LightProperty light;
 
     Option<TransFn> backed_up_transfer_fn_tex;
 

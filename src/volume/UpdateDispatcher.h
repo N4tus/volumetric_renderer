@@ -16,6 +16,7 @@
 #include "DataRendererStore.h"
 #include "property_link.h"
 #include "LinkToken.h"
+#include "../ui/render_settings_event.h"
 #include "../oxidize.h"
 
 namespace UDState {
@@ -65,6 +66,12 @@ public:
 
     fn sampleTransFn(TransFnIndex idx) -> void;
     fn getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> Option<TransFnIndex>;
+    fn createSettingsUpdateSignal(RendererIndex rIdx) -> Option<SettingsUpdateSignal>;
+    fn qualityUpdate(RendererIndex rIdx, QualityData data) -> void;
+    fn xRayUpdate(RendererIndex rIdx, XRayData data) -> void;
+    fn volumeUpdate(RendererIndex rIdx, VolumeData data) -> void;
+    fn sliceUpdate(RendererIndex rIdx, SliceData data) -> void;
+    fn lightUpdate(RendererIndex rIdx, LightData data) -> void;
 
 public slots:
     fn deleteTextures() -> void;

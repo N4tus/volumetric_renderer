@@ -61,6 +61,8 @@ set(UI_SRC # src/ui/
         MainHeaderBar.cpp MainHeaderBar.h MainHeaderBar.ui
         LinkTokenWidget.cpp LinkTokenWidget.h
         FlowLayout.cpp FlowLayout.h
+        RenderSettings.cpp RenderSettings.h RenderSettings.ui
+        render_settings_event.cpp render_settings_event.h
         )
 
 set(IMGUIZMO # vendor/imguizmo/

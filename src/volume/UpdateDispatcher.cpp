@@ -170,6 +170,34 @@ fn UpdateDispatcher::getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> 
     }
 }
 
+fn UpdateDispatcher::createSettingsUpdateSignal(RendererIndex rIdx) -> Option<SettingsUpdateSignal> {
+    if (let r{ all_renderers.get(rIdx) }; r) {
+        return r->createSettingsUpdateSignal();
+    } else {
+        return None;
+    }
+}
+
+fn UpdateDispatcher::qualityUpdate(RendererIndex rIdx, QualityData data) -> void {
+    TRY(all_renderers.get(rIdx))->qualityUpdate(data);
+}
+
+fn UpdateDispatcher::xRayUpdate(RendererIndex rIdx, XRayData data) -> void {
+    TRY(all_renderers.get(rIdx))->xRayUpdate(data);
+}
+
+fn UpdateDispatcher::volumeUpdate(RendererIndex rIdx, VolumeData data) -> void {
+    TRY(all_renderers.get(rIdx))->volumeUpdate(data);
+}
+
+fn UpdateDispatcher::sliceUpdate(RendererIndex rIdx, SliceData data) -> void {
+    TRY(all_renderers.get(rIdx))->sliceUpdate(data);
+}
+
+fn UpdateDispatcher::lightUpdate(RendererIndex rIdx, LightData data) -> void {
+    TRY(all_renderers.get(rIdx))->lightUpdate(data);
+}
+
 fn UpdateDispatcher::deleteTextures() -> void {
     all_renderers.deleteTextures();
 }

@@ -10,17 +10,24 @@
 #include "InstanceSplitter.h"
 #include "VolumeWidget.h"
 
-ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, QWidget* parent) :
-        InstanceSplitter{{
-            .parent = parent,
-            .orientation = Qt::Orientation::Horizontal,
-            .maximum = 3
-        }},
-        dispatcher{std::move(dispatcher)},
-        properties{std::move(properties)},
-        color_store{std::move(colorStore)},
-        initial_widget{nullptr},
-        need_initial_widget{false}
+ViewArea::ViewArea(
+        std::shared_ptr<UpdateDispatcher> dispatcher,
+		std::shared_ptr<SharedProperties> properties,
+		std::shared_ptr<ColorStore> colorStore,
+        RenderSettings* renderSettings,
+		QWidget* parent
+) :
+    InstanceSplitter{{
+        .parent = parent,
+        .orientation = Qt::Orientation::Horizontal,
+        .maximum = 3
+    }},
+    dispatcher{std::move(dispatcher)},
+    properties{std::move(properties)},
+    color_store{std::move(colorStore)},
+    render_settings{renderSettings},
+    initial_widget{nullptr},
+    need_initial_widget{false}
 {
     connect(this, &InstanceSplitter::contentEmpty, this, &ViewArea::addSingleElement);
 
@@ -34,7 +41,7 @@ ViewArea::ViewArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
 }
 
 fn ViewArea::newElement() -> InstanceElement* {
-    return new VerticalElement{dispatcher, properties, color_store, this};
+    return new VerticalElement{dispatcher, properties, color_store, this, render_settings};
 }
 
 fn ViewArea::addSingleElement() -> void {
@@ -78,12 +85,19 @@ fn ViewArea::transferFunctionGroup() -> QButtonGroup* {
     return transfer_function_group;
 }
 
-VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, ViewArea* area) :
+VerticalElement::VerticalElement(
+        std::shared_ptr<UpdateDispatcher> dispatcher,
+	    std::shared_ptr<SharedProperties> properties,
+	    std::shared_ptr<ColorStore> colorStore,
+	    ViewArea* area,
+        RenderSettings* renderSettings
+) :
     InstanceElement{area},
     dispatcher{std::move(dispatcher)},
     properties{std::move(properties)},
     color_store{std::move(colorStore)},
-    area{area}
+    area{area},
+    render_settings{renderSettings}
 {
     setContentsMargins(0, 0, 0, 0);
     setAutoFillBackground(true);
@@ -95,7 +109,7 @@ VerticalElement::VerticalElement(std::shared_ptr<UpdateDispatcher> dispatcher, s
 fn VerticalElement::instantiate() -> void {
     let layout{ new QVBoxLayout{ this } };
     layout->setContentsMargins(0, 0, 0, 0);
-    let newArea{ new VerticalArea{ dispatcher, properties, color_store, this->area, this} };
+    let newArea{ new VerticalArea{ dispatcher, properties, color_store, area, render_settings, this} };
     connect(newArea, &InstanceSplitter::contentEmpty, this, &VerticalElement::remove);
     layout->addWidget(newArea);
     setLayout(layout);
@@ -105,12 +119,20 @@ VerticalElement::~VerticalElement() {
     qDebug() << "delete vertical element";
 }
 
-VerticalArea::VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, ViewArea* area, QWidget *parent) :
+VerticalArea::VerticalArea(
+        std::shared_ptr<UpdateDispatcher> dispatcher,
+		std::shared_ptr<SharedProperties> properties,
+		std::shared_ptr<ColorStore> colorStore,
+		ViewArea* area,
+        RenderSettings* renderSettings,
+		QWidget *parent
+) :
     InstanceSplitter{{ .parent = parent, .maximum = 2}},
     dispatcher{std::move(dispatcher)},
     properties{std::move(properties)},
     color_store{std::move(colorStore)},
-    area{area}
+    area{area},
+    render_settings{renderSettings}
 {
     setContentsMargins(0, 0, 0, 0);
     setHandleWidth(10);
@@ -118,18 +140,26 @@ VerticalArea::VerticalArea(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
 
 
 fn VerticalArea::newElement() -> InstanceElement* {
-    let volumeElement{ new VolumeElement{dispatcher, properties, color_store, area, this} };
+    let volumeElement{ new VolumeElement{dispatcher, properties, color_store, area, render_settings, this} };
     connect(this, &InstanceSplitter::contentPartial, volumeElement, &VolumeElement::putHeaderInPlace);
     connect(this, &InstanceSplitter::contentFull, volumeElement, &VolumeElement::putHeaderInPlace);
     return volumeElement;
 }
 
-VolumeElement::VolumeElement(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<ColorStore> colorStore, ViewArea* area, QWidget* parent) :
+VolumeElement::VolumeElement(
+        std::shared_ptr<UpdateDispatcher> dispatcher,
+		std::shared_ptr<SharedProperties> properties,
+		std::shared_ptr<ColorStore> colorStore,
+		ViewArea* area,
+        RenderSettings* renderSettings,
+		QWidget* parent
+) :
     InstanceElement{ parent },
     dispatcher{std::move(dispatcher)},
     properties{std::move(properties)},
     color_store{std::move(colorStore)},
     area{area},
+    render_settings{renderSettings},
     volume_header{nullptr}
 {
     setAutoFillBackground(true);
@@ -182,29 +212,30 @@ fn VolumeElement::instantiate() -> void {
         } else {
             dispatcher->removeRender(vol->dataRenderer());
         }
-        emit area->selectTransferFunction(TransFnIndex{}, None);
+        if (volume_header->hasTransFnSelected()) {
+            emit area->selectTransferFunction(TransFnIndex{}, None);
+            render_settings->updateSettings(RendererIndex{}, SettingsUpdateSignal{});
+        }
         remove();
     });
-//    connect(linkBtn, &QPushButton::pressed, [this, vol, linkBtn](){
-//        if (linkBtn->text() == "link") {
-//            vol->link(camera_token);
-//            linkBtn->setText("unlink");
-//        } else {
-//            vol->unlink(camera_token);
-//            linkBtn->setText("link");
-//        }
-//    });
-    connect(volume_header, &VolumeHeader::transferFunctionSelected, [this, vol](){
-        let transFnIdx{ vol->transferFunction() };
-        let transFnLinkToken{ vol->getTokenByType(PropertyLinkType::TRANSFER_FUNCTION) };
-        emit area->selectTransferFunction(transFnIdx, transFnLinkToken ? Option<LinkToken>{transFnLinkToken} : None);
-    });
-    connect(volume_header, &VolumeHeader::transferFunctionDeselected, [this](){
-        emit area->selectTransferFunction(TransFnIndex{}, None);
-    });
+    connect(volume_header, &VolumeHeader::transferFunctionSelected, vol, &VolumeWidget::transferFunctionSelected);
+    connect(volume_header, &VolumeHeader::transferFunctionDeselected, vol, &VolumeWidget::transferFunctionDeselected);
+    connect(vol, &VolumeWidget::showTransferFunction, area, &ViewArea::selectTransferFunction);
+    connect(vol, &VolumeWidget::showRenderSettings, render_settings, &RenderSettings::updateSettings);
+    connect(render_settings, &RenderSettings::updateQuality, vol, &VolumeWidget::updateQuality);
+    connect(render_settings, &RenderSettings::updateXray, vol, &VolumeWidget::updateXray);
+    connect(render_settings, &RenderSettings::updateVolume, vol, &VolumeWidget::updateVolume);
+    connect(render_settings, &RenderSettings::updateSlice, vol, &VolumeWidget::updateSlice);
+    connect(render_settings, &RenderSettings::updateLight, vol, &VolumeWidget::updateLight);
+
     connect(vol, &VolumeWidget::updateTransFnWidgetIfCurrentlyDisplayed, [this](TransFnIndex tIdx, Option<LinkToken> tFnLinkToken){
         if (volume_header->hasTransFnSelected()) {
             emit area->selectTransferFunction(tIdx, tFnLinkToken);
+        }
+    });
+    connect(vol, &VolumeWidget::updateRenderSettingsIfCurrentlyDisplayed, [this](RendererIndex rIdx, SettingsUpdateSignal sig){
+        if (volume_header->hasTransFnSelected()) {
+            render_settings->updateSettings(rIdx, sig);
         }
     });
 }
