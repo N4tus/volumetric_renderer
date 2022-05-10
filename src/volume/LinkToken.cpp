@@ -13,10 +13,13 @@ LinkToken::LinkToken() : type{PropertyLinkType::CAMERA_POS}, id{255}, generation
 
 std::ostream &operator<<(std::ostream& out, const LinkToken& token) {
     out << "LinkToken(";
-    static_assert(PROPERTY_LINK_COUNT == 4, "include other properties");
+    static_assert(PROPERTY_LINK_COUNT == 5, "include other properties");
     switch(token.type) {
         case PropertyLinkType::CAMERA_POS:
             out << "CAMERA_POS";
+            break;
+        case PropertyLinkType::CAMERA_ZOOM:
+            out << "CAMERA_ZOOM";
             break;
         case PropertyLinkType::TRANSFER_FUNCTION:
             out << "TRANSFER_FUNCTION";

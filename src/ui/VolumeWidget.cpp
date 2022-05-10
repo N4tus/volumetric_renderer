@@ -28,6 +28,7 @@ VolumeWidget::VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
     dispatcher{std::move(dispatcher)},
     properties{std::move(properties)},
     camera_token{},
+    zoom_token{},
     ref{nullptr}
 {
     setMouseTracking(true);
@@ -66,6 +67,10 @@ fn VolumeWidget::mouseMoveEvent(QMouseEvent* event) -> void {
     dispatcher->mouseMove(data_renderer, event);
 }
 
+fn VolumeWidget::wheelEvent(QWheelEvent* event) -> void {
+    dispatcher->mouseScroll(data_renderer, event);
+}
+
 fn VolumeWidget::keyPressEvent(QKeyEvent* event) -> void {
     dispatcher->keyPress(data_renderer, event);
 }
@@ -85,10 +90,12 @@ fn VolumeWidget::update2(PropertyLinkType link) -> void {
 }
 
 fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
-    static_assert(PROPERTY_LINK_COUNT == 4, "switch-case is missing cases");
+    static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS:
             return camera_token;
+        case PropertyLinkType::CAMERA_ZOOM:
+            return zoom_token;
         case PropertyLinkType::TRANSFER_FUNCTION:
             return trans_fn_token;
         case PropertyLinkType::SLICE_POSITIONS:
@@ -103,10 +110,13 @@ fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
 fn VolumeWidget::link(LinkToken token) -> void {
     if (let res{ properties->addLink(token, data_renderer) }; res){
         auto[property, firstLink]{ *res };
-        static_assert(PROPERTY_LINK_COUNT == 4, "switch-case is missing cases");
+        static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing cases");
         switch(token.linkType()) {
             case PropertyLinkType::CAMERA_POS:
                 camera_token = token;
+                break;
+            case PropertyLinkType::CAMERA_ZOOM:
+                zoom_token = token;
                 break;
             case PropertyLinkType::TRANSFER_FUNCTION:
                 trans_fn_token = token;
@@ -125,10 +135,13 @@ fn VolumeWidget::link(LinkToken token) -> void {
 }
 
 fn VolumeWidget::unlink(LinkToken token) -> void {
-    static_assert(PROPERTY_LINK_COUNT == 4, "switch-case is missing cases");
+    static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing cases");
     switch(token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
             camera_token = LinkToken{};
+            break;
+        case PropertyLinkType::CAMERA_ZOOM:
+            zoom_token = LinkToken{};
             break;
         case PropertyLinkType::TRANSFER_FUNCTION:
             trans_fn_token = LinkToken{};

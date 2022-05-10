@@ -57,6 +57,7 @@ protected:
     fn mousePressEvent(QMouseEvent* event) -> void override;
     fn mouseReleaseEvent(QMouseEvent* event) -> void override;
     fn mouseMoveEvent(QMouseEvent* event) -> void override;
+    fn wheelEvent(QWheelEvent* event) -> void override;
     fn keyPressEvent(QKeyEvent* event) -> void override;
     fn keyReleaseEvent(QKeyEvent* event) -> void override;
 
@@ -66,8 +67,9 @@ private:
     std::shared_ptr<SharedProperties> properties;
     RendererIndex data_renderer;
 
-    static_assert(PROPERTY_LINK_COUNT == 4, "LinkTokens are missing");
+    static_assert(PROPERTY_LINK_COUNT == 5, "LinkTokens are missing");
     LinkToken camera_token;
+    LinkToken zoom_token;
     LinkToken trans_fn_token;
     LinkToken slice_position_token;
     LinkToken light_token;

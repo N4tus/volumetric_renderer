@@ -19,7 +19,7 @@ SideCard::SideCard(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
 {
     setAutoFillBackground(true);
     QPalette p{};
-    p.setColor(QPalette::Window, QColor{240, 240, 240});
+    p.setColor(QPalette::Window, QColor{241, 241, 241});
     setPalette(p);
     QMetaObject::invokeMethod(this, &SideCard::init, Qt::QueuedConnection);
 }
@@ -47,6 +47,7 @@ fn SideCard::init() -> void {
     layout->addLayout(btnLayout);
     layout->addWidget(transfer_fn_widget);
 
+
     connect(this, &SideCard::renderTransFn, transfer_fn_widget, &TransferFnWidget::update2);
     connect(add_segment_btn, &QPushButton::pressed, this, &SideCard::addSegment);
     connect(add_segment_btn, &QPushButton::pressed, transfer_fn_widget, &TransferFnWidget::addSegment);
@@ -58,6 +59,7 @@ fn SideCard::init() -> void {
     let botWidget{ new QWidget{} };
     mainLayout->addLayout(layout, 1);
     mainLayout->addWidget(botWidget, 1);
+
     setLayout(mainLayout);
     emit ready();
 }

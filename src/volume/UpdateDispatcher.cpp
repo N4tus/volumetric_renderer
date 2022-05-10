@@ -106,6 +106,10 @@ fn UpdateDispatcher::keyRelease(RendererIndex idx, QKeyEvent* event) -> void {
     TRY(all_renderers.get(idx))->keyRelease(event);
 }
 
+fn UpdateDispatcher::mouseScroll(RendererIndex idx, QWheelEvent* event) -> void {
+    TRY(all_renderers.get(idx))->mouseScroll(event);
+}
+
 fn UpdateDispatcher::markForRedraw(std::span<const RendererIndex> other_renderers) -> void {
     for (let indices : other_renderers) {
         TRY(all_renderers.get(indices))->markForRedraw();

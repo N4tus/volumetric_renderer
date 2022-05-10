@@ -16,17 +16,21 @@
 
 enum class PropertyLinkType {
     CAMERA_POS = 0,
-    TRANSFER_FUNCTION = 1,
+    CAMERA_ZOOM = 1,
+    TRANSFER_FUNCTION = 2,
     SLICE_POSITIONS = 3,
     LIGHT = 4,
 };
 
 inline QDebug& operator<<(QDebug& debug, const PropertyLinkType& type) {
     QDebugStateSaver saver{debug};
-    static_assert(PROPERTY_LINK_COUNT == 4, "switch-case is missing other cases");
+    static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch (type) {
         case PropertyLinkType::CAMERA_POS:
             debug.nospace() << "CAMERA_POS";
+            break;
+        case PropertyLinkType::CAMERA_ZOOM:
+            debug.nospace() << "CAMERA_ZOOM";
             break;
         case PropertyLinkType::TRANSFER_FUNCTION:
             debug.nospace() << "TRANSFER_FUNCTION";
@@ -58,6 +62,21 @@ struct CameraPosition {
     inline explicit CameraPosition(QMatrix4x4 matrix) : data{ matrix } {};
 
     QMatrix4x4 data;
+};
+
+struct CameraZoom {
+    static const PropertyLinkType TOKEN_TYPE{ PropertyLinkType::CAMERA_ZOOM };
+
+    inline explicit CameraZoom(f32 zoomFactor) : zoomValue{zoomFactor}, zoom{}, panning{}, panValue{} {
+        zoom.scale(zoomValue);
+    };
+
+    inline CameraZoom() : CameraZoom{1.0} {};
+
+    f32 zoomValue;
+    QVector3D panValue;
+    QMatrix4x4 zoom;
+    QMatrix4x4 panning;
 };
 
 struct TransFn {
@@ -151,11 +170,12 @@ struct Light {
 };
 
 using CameraPositionProperty = std::shared_ptr<CameraPosition>;
+using CameraZoomProperty = std::shared_ptr<CameraZoom>;
 using TransFnProperty = std::shared_ptr<TransFn>;
 using SlicePositionsProperty = std::shared_ptr<SlicePositions>;
 using LightProperty = std::shared_ptr<Light>;
 
-using LinkProperty = std::variant<CameraPositionProperty, TransFnProperty, SlicePositionsProperty, LightProperty>;
+using LinkProperty = std::variant<CameraPositionProperty, CameraZoomProperty, TransFnProperty, SlicePositionsProperty, LightProperty>;
 
 
 #endif //VIS_PROJECT_PROPERTY_LINK_H

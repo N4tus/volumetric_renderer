@@ -8,6 +8,7 @@
 #include <QOpenGLExtraFunctions>
 #include <QOpenGLShaderProgram>
 #include <QMouseEvent>
+#include <QWheelEvent>
 #include <QList>
 #include <imgui.h>
 #include <ImGuizmo.h>
@@ -38,6 +39,7 @@ public:
     fn initRenderer() -> void;
 
     fn mouseMove(QMouseEvent* event) -> void;
+    fn mouseScroll(QWheelEvent* event) -> void;
     fn mousePress(QMouseEvent* event) -> void;
     fn mouseRelease(QMouseEvent* event) -> void;
     fn keyPress(QKeyEvent* event) -> void;
@@ -80,6 +82,7 @@ private: // implemented in renderer.cpp
     fn reinitContour(const ContourRenderer& r) -> void;
 
     fn mouseVolume(QMouseEvent*, const VolumeRenderer& r) -> bool;
+    fn mouseZoom(QWheelEvent*) -> bool;
     fn mouseXRay(QMouseEvent*, const XRayRenderer& r) -> bool;
     fn mouseSlice(QMouseEvent*, const SliceRenderer& r) -> bool;
     fn mouseContour(QMouseEvent*, const ContourRenderer& r) -> bool;
@@ -94,6 +97,7 @@ private: // implemented in renderer.cpp
     /// That means nullptr is used as the None variant.
     fn renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight) -> void;
     fn renderLightWidget() -> void;
+    fn modelView() const -> QMatrix4x4;
 
 #ifdef Q_TEST
     fn initEmpty(const EmptyRenderer& r) -> void;
@@ -138,6 +142,7 @@ private:
     Slice slice;
 
     CameraPositionProperty camera_position;
+    CameraZoomProperty camera_zoom;
     TransFnProperty trans_fn;
     SlicePositionsProperty slice_positions;
     LightProperty  light;

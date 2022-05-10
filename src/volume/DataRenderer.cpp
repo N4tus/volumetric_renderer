@@ -23,6 +23,7 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
         initialized{ false },
         needs_redraw{ false },
         camera_position{std::make_shared<CameraPosition>()},
+        camera_zoom{std::make_shared<CameraZoom>()},
         trans_fn{},
         slice_positions{std::make_shared<SlicePositions>()},
         light{std::make_shared<Light>()},
@@ -208,6 +209,17 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
 fn DataRenderer::keyRelease(QKeyEvent* event) -> void {
 }
 
+fn DataRenderer::mouseScroll(QWheelEvent* event) -> void{
+    if (!ImGuizmo::IsOver() && !ImGuizmo::IsUsing()) {
+        if(mouseZoom(event)){
+            update2(PropertyLinkType::CAMERA_ZOOM);
+        }
+    }else{
+        this->update();
+    }
+
+}
+
 fn DataRenderer::render() -> void {
     if (needs_redraw) {
         TRY(renderer_fbo).bind();
@@ -337,6 +349,16 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
                 update();
             }
         },
+        [this, firstLink](CameraZoomProperty& cameraZoom) {
+           if (firstLink) {
+               *cameraZoom = *camera_zoom;
+               camera_zoom = cameraZoom;
+           } else {
+               camera_zoom = cameraZoom;
+               markForRedraw();
+               update();
+           }
+        },
         [this, firstLink](TransFnProperty& transFn) {
             if (firstLink) {
                 let newTransFn{ vol_wid->cloneTransFn(trans_fn->transfer_fn_idx) };
@@ -375,11 +397,16 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
 }
 
 fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
-    static_assert(PROPERTY_LINK_COUNT == 4, "switch-case is missing other cases");
+    static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS: {
             let cameraMatrix{ camera_position->data };
             camera_position = std::make_shared<CameraPosition>(cameraMatrix);
+            break;
+        }
+        case PropertyLinkType::CAMERA_ZOOM: {
+            let cameraZoomValue{ camera_zoom->zoomValue };
+            camera_zoom = std::make_shared<CameraZoom>(cameraZoomValue);
             break;
         }
         case PropertyLinkType::TRANSFER_FUNCTION: {

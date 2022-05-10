@@ -10,10 +10,12 @@
 #include "../volume/property_link_count.h"
 
 fn resourceFromLinkToken(LinkToken token) -> const char* {
-    static_assert(PROPERTY_LINK_COUNT == 4, "missing switch case branches.");
+    static_assert(PROPERTY_LINK_COUNT == 5, "missing switch case branches.");
     switch (token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
             return "icons:/camera_pos_link_token.png";
+        case PropertyLinkType::CAMERA_ZOOM:
+            return "icons:/camera_zoom_link_token.png";
         case PropertyLinkType::TRANSFER_FUNCTION:
             return "icons:/transfer_function_link_token.png";
         case PropertyLinkType::SLICE_POSITIONS:

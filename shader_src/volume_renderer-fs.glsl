@@ -49,9 +49,11 @@ void main() {
 
     float nonWhitespacedistance = distance(whitespaceStartVolCoord, whitespaceEndVolCoord);
 
-    vec3 maxValuePos = whitespaceStartPos;
+    vec3 maxValuePos = whitespaceStartVolCoord;
 
     uint c = 0;
+
+    bool saturated = false;
 
     do {
         float rawValue = texture(volumeTexture, clamp(ray_pos / volumeDimensions, 0.0, 1.0)).r;
@@ -75,6 +77,7 @@ void main() {
 
         float newAlphaValue = alphaValue + (1.0 - alphaValue)*alpha;
         if (newAlphaValue >= 1.0) {
+            saturated = true;
             break;
         }
         colorValue = colorValue + (1.0 - alphaValue)*preMultipliedColor;
@@ -87,4 +90,5 @@ void main() {
     }
 
     fragmentColor = vec4(colorValue, alphaValue);
+    gl_FragDepth = calcDepth((maxValuePos / volumeDimensions - 0.5) * 2.0 * normalizedVolSize);
 }

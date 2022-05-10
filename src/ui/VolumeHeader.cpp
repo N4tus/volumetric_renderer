@@ -25,6 +25,10 @@ VolumeHeader::VolumeHeader(std::shared_ptr<ColorStore> colorStore, QButtonGroup*
     connect(ui->contour, &QRadioButton::clicked, [this](){ emit rendererChanges(CONTOUR); });
     transferFunctionGroup->addButton(ui->transfer_function);
     setAcceptDrops(true);
+    setAutoFillBackground(true);
+    QPalette p{};
+    p.setColor(QPalette::Window, QColor{241, 241, 241});
+    setPalette(p);
 }
 
 VolumeHeader::~VolumeHeader() {
@@ -73,7 +77,7 @@ fn VolumeHeader::dragEnterEvent(QDragEnterEvent* event) -> void {
         ui->link_token_stack->setPalette(p);
         event->acceptProposedAction();
     } else {
-        p.setColor(QPalette::Window, QColor{240, 240, 240});
+        p.setColor(QPalette::Window, QColor{241, 241, 241});
         ui->link_token_stack->setPalette(p);
         event->ignore();
     }
@@ -86,7 +90,7 @@ fn VolumeHeader::dragMoveEvent(QDragMoveEvent* event) -> void {
         ui->link_token_stack->setPalette(p);
         event->acceptProposedAction();
     } else {
-        p.setColor(QPalette::Window, QColor{240, 240, 240});
+        p.setColor(QPalette::Window, QColor{241, 241, 241});
         ui->link_token_stack->setPalette(p);
         event->ignore();
     }
@@ -94,14 +98,14 @@ fn VolumeHeader::dragMoveEvent(QDragMoveEvent* event) -> void {
 
 fn VolumeHeader::dragLeaveEvent(QDragLeaveEvent* event) -> void {
     QPalette p{};
-    p.setColor(QPalette::Window, QColor{240, 240, 240});
+    p.setColor(QPalette::Window, QColor{241, 241, 241});
     ui->link_token_stack->setPalette(p);
     event->accept();
 }
 
 fn VolumeHeader::dropEvent(QDropEvent* event) -> void {
     QPalette p{};
-    p.setColor(QPalette::Window, QColor{240, 240, 240});
+    p.setColor(QPalette::Window, QColor{241, 241, 241});
     ui->link_token_stack->setPalette(p);
     auto mime{ event->mimeData() };
     if (mime->hasFormat("application/x-linkTokenWidgetData")) {

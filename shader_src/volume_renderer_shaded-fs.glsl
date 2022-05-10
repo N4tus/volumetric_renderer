@@ -81,7 +81,7 @@ void main() {
 
     float nonWhitespacedistance = distance(whitespaceStartVolCoord, whitespaceEndVolCoord);
 
-    vec3 maxValuePos = whitespaceStartPos;
+    vec3 maxValuePos = whitespaceStartVolCoord;
 
     uint c = 0;
 
@@ -122,4 +122,5 @@ void main() {
     }
 
     fragmentColor = vec4(colorValue, alphaValue);
+    gl_FragDepth = calcDepth((maxValuePos / volumeDimensions - 0.5) * 2.0 * normalizedVolSize);
 }

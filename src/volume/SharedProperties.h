@@ -79,8 +79,9 @@ private:
     fn removeAllLinks(std::vector<PropertyElement<P>>& properties, RendererIndex rIdx) -> void;
 
 private:
-    static_assert(PROPERTY_LINK_COUNT == 4, "include other properties");
+    static_assert(PROPERTY_LINK_COUNT == 5, "include other properties");
     std::vector<PropertyElement<CameraPosition>> camera_position_properties;
+    std::vector<PropertyElement<CameraZoom>> camera_zoom_properties;
     std::vector<PropertyElement<TransFn>> trans_fn_properties;
     std::vector<PropertyElement<SlicePositions>> slice_positions_properties;
     std::vector<PropertyElement<Light>> light_properties;

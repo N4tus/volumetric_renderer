@@ -40,7 +40,7 @@ fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLSha
         let useShading{ light->shaded && (volumeShaderShaded != nullptr) };
         auto& s{ useShading ? *volumeShaderShaded : volumeShader };
 
-        let modelViewProjectionMatrix{ projection_matrix * camera_position->data };
+        let modelViewProjectionMatrix{ projection_matrix * modelView()};
         let invertedViewProjection{ modelViewProjectionMatrix.inverted() };
 
         s.bind();
@@ -133,7 +133,7 @@ fn DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
 
         QMatrix4x4 globTrans{};
         globTrans.translate(slice_positions->globalCenter);
-        let modelViewProjectionMatrix{ projection_matrix * camera_position->data * globTrans };
+        let modelViewProjectionMatrix{projection_matrix * modelView() * globTrans };
 
         s.bind();
         glActiveTexture(GL_TEXTURE0);
@@ -168,7 +168,7 @@ fn DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
                     static_cast<f32>(volume->depth)
             };
             QVector3D volumeSpacing{volume->spacing_x, volume->spacing_y, volume->spacing_z};
-            let cameraPos{ camera_position->data.inverted() * QVector4D{0.0, 0.0, 0.0, 1.0}};
+            let cameraPos{(camera_position->data * camera_zoom->zoom).inverted() * QVector4D{0.0, 0.0, 0.0, 1.0}};
 
             s.setUniformValue("volumeDimensions", volumeSize);
             s.setUniformValue("volumeSpacing", volumeSpacing);
@@ -273,7 +273,7 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
         if (let& volume{ vol_tex->getVolume() }; volume && slice_positions->focus == render_index) {
             ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
             if (slice.showRotate) {
-                let v{ camera_position->data * slice_positions->translateMatrix * slice_positions->globalTranslationMatrix };
+                let v{modelView() * slice_positions->translateMatrix * slice_positions->globalTranslationMatrix };
                 if (ImGuizmo::Manipulate(
                         v.constData(),
                         projection_matrix.constData(),
@@ -293,7 +293,7 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
                         static_cast<f32>(volume->depth) * volume->spacing_z,
                 };
                 let m{ std::max({volSize.x(), volSize.y(), volSize.z()}) };
-                let v{ camera_position->data * slice_positions->globalTranslationMatrix};
+                let v{modelView() * slice_positions->globalTranslationMatrix};
                 if (ImGuizmo::Manipulate(
                         v.constData(),
                         projection_matrix.constData(),
@@ -306,7 +306,7 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
                 }
             } else if (slice.showScale) {
                 if (ImGuizmo::Manipulate(
-                        camera_position->data.constData(),
+                        modelView().constData(),
                         projection_matrix.constData(),
                         ImGuizmo::SCALE,
                         ImGuizmo::LOCAL,
@@ -317,7 +317,7 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
                 }
             } else if (slice.showGlobalTranslate) {
                 if (ImGuizmo::Manipulate(
-                        camera_position->data.constData(),
+                        modelView().constData(),
                         projection_matrix.constData(),
                         ImGuizmo::TRANSLATE,
                         ImGuizmo::LOCAL,
@@ -391,6 +391,27 @@ fn DataRenderer::mouseVolume(QMouseEvent* event, const VolumeRenderer& vr) -> bo
     return basicMouseInteraction(event);
 }
 
+fn DataRenderer::mouseZoom(QWheelEvent* event) -> bool {
+    f32 scaleFactor{ 0.01 };
+
+    if(let scrollAmountI{ event->angleDelta().y() }; scrollAmountI){
+        let scrollAmount{ static_cast<f32>(scrollAmountI)};
+        f32 zoomValue;
+        if(scrollAmount > 0.0){
+            zoomValue = scrollAmount * scaleFactor;
+        }else{
+            zoomValue = 1.0f/(-scrollAmount * scaleFactor);
+        }
+
+        camera_zoom->zoomValue *= zoomValue;
+        camera_zoom->zoom.scale(zoomValue);
+
+        qDebug() << camera_zoom->zoomValue;
+        return true;
+    }
+    return false;
+}
+
 fn DataRenderer::mouseXRay(QMouseEvent* event, const XRayRenderer& xr) -> bool {
     return basicMouseInteraction(event);
 }
@@ -420,7 +441,7 @@ fn DataRenderer::renderWhiteSpaceSkippingMaps() -> void {
     volumeToUnitCoordinates.scale(2.0);
     volumeToUnitCoordinates.scale(1.0f / maxScale, 1.0f / maxScale, 1.0f / maxScale);
 
-    let modelViewProjectionMatrix{projection_matrix * camera_position->data * volumeToUnitCoordinates};
+    let modelViewProjectionMatrix{projection_matrix * modelView() * volumeToUnitCoordinates};
     QVector3D blockSize{BLOCK_DIM_F * spacingW, BLOCK_DIM_F * spacingH, BLOCK_DIM_F * spacingD};
 
     shader->block.bind();
@@ -471,7 +492,7 @@ fn DataRenderer::renderBoundingBox(QVector3D scale) -> void {
         shader->line_renderer.bind();
         geo_env->cube.bindScaffold();
 
-        auto modelViewProjectionMatrix{ projection_matrix * camera_position->data };
+        auto modelViewProjectionMatrix{ projection_matrix * modelView()};
         modelViewProjectionMatrix.scale(scale);
         QVector3D volSize{
                 static_cast<f32>(volume->width) * volume->spacing_x,
@@ -497,7 +518,7 @@ fn DataRenderer::renderSlicePolyLines(Option<std::span<const IntersectionPolygon
     if (let& volume{ vol_tex->getVolume() }; volume) {
         shader->line_renderer.bind();
 
-        let modelViewProjectionMatrix{ projection_matrix * camera_position->data };
+        let modelViewProjectionMatrix{ projection_matrix * modelView()};
         QVector3D volumeSize{
                 static_cast<f32>(volume->width),
                 static_cast<f32>(volume->height),
@@ -574,7 +595,7 @@ fn DataRenderer::basicMouseInteraction(QMouseEvent* event) -> bool {
                 let angle{ std::acos(std::max(-1.0f, std::min(1.0f, QVector3D::dotProduct(va, vb)))) };
                 let axis{ QVector3D::crossProduct(va,vb) };
 
-                let inverseModelViewMatrix{ camera_position->data.inverted() };
+                let inverseModelViewMatrix{ (camera_zoom->panning * camera_position->data * camera_zoom->zoom).inverted() };
                 let transformedAxis{ inverseModelViewMatrix * QVector4D{axis, 0.0f} };
 
                 camera_position->data.rotate(qRadiansToDegrees(angle), transformedAxis.toVector3D());
@@ -582,6 +603,19 @@ fn DataRenderer::basicMouseInteraction(QMouseEvent* event) -> bool {
             }
         }
     }
+
+    f32 moveFactor{ 0.0025 };
+    if (event->buttons() & Qt::RightButton) {
+        if (current_x != previous_x || current_y != previous_y) {
+            let xPan{ ( current_x - previous_x) * moveFactor };
+            let yPan{ ( previous_y - current_y) * moveFactor };
+            camera_zoom->panning.translate(xPan, yPan);
+            camera_zoom->panValue += QVector3D{xPan, yPan, 0.0};
+
+            return true;
+        }
+    }
+
     return false;
 }
 
@@ -610,6 +644,10 @@ fn DataRenderer::renderGuiOverlay(std::invocable<> auto fun) -> void {
 
     ImGui::Render();
     QtImGui::render(imguiRef);
+}
+
+fn DataRenderer::modelView() const -> QMatrix4x4 {
+    return camera_zoom->panning * camera_position->data * camera_zoom->zoom;
 }
 
 #ifdef Q_TEST

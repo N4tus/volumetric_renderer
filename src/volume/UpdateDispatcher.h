@@ -48,6 +48,7 @@ public:
     fn mouseRelease(RendererIndex idx, QMouseEvent* event) -> void;
     fn mousePress(RendererIndex idx, QMouseEvent* event) -> void;
     fn mouseMove(RendererIndex idx, QMouseEvent* event) -> void;
+    fn mouseScroll(RendererIndex idx, QWheelEvent* event) -> void;
     fn keyPress(RendererIndex idx, QKeyEvent* event) -> void;
     fn keyRelease(RendererIndex idx, QKeyEvent* event) -> void;
 

@@ -24,10 +24,11 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     let properties{ std::make_shared<SharedProperties>() };
     let colorStore{ std::make_shared<ColorStore>() };
     let cameraLinkToken{ properties->requestToken(PropertyLinkType::CAMERA_POS) };
+    let zoomLinkToken{ properties->requestToken(PropertyLinkType::CAMERA_ZOOM) };
     let transFnLinkToken{ properties->requestToken(PropertyLinkType::TRANSFER_FUNCTION) };
     let slicePositionsLinkToken{ properties->requestToken(PropertyLinkType::SLICE_POSITIONS) };
     let lightLinkToken{ properties->requestToken(PropertyLinkType::LIGHT) };
-    std::array<LinkToken, 4> tokens{ cameraLinkToken, transFnLinkToken, slicePositionsLinkToken, lightLinkToken };
+    std::array<LinkToken, 5> tokens{ cameraLinkToken, zoomLinkToken, transFnLinkToken, slicePositionsLinkToken, lightLinkToken };
 
     let mainHeaderBar{ new MainHeaderBar{dispatcher, colorStore, std::span{tokens}} };
 
