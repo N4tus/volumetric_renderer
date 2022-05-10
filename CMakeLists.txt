@@ -63,6 +63,7 @@ set(UI_SRC # src/ui/
         FlowLayout.cpp FlowLayout.h
         RenderSettings.cpp RenderSettings.h RenderSettings.ui
         render_settings_event.cpp render_settings_event.h
+        LinkTokenDialog.cpp LinkTokenDialog.h
         )
 
 set(IMGUIZMO # vendor/imguizmo/

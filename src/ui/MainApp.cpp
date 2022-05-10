@@ -30,7 +30,7 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     let lightLinkToken{ properties->requestToken(PropertyLinkType::LIGHT) };
     std::array<LinkToken, 5> tokens{ cameraLinkToken, zoomLinkToken, transFnLinkToken, slicePositionsLinkToken, lightLinkToken };
 
-    let mainHeaderBar{ new MainHeaderBar{dispatcher, colorStore, std::span{tokens}} };
+    let mainHeaderBar{ new MainHeaderBar{dispatcher, properties, colorStore, std::span{tokens}} };
 
     let sideCardWidget{ new SideCard{dispatcher, properties, geoEnv, shaderEnv, volTex} };
     view_area = new ViewArea{ dispatcher, properties, colorStore, sideCardWidget->renderSettings() };

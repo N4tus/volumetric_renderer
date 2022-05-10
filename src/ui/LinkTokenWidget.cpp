@@ -2,12 +2,13 @@
 // Created by janek on 17.04.22.
 //
 
-#include <QRandomGenerator>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QColorDialog>
 #include <QPainter>
-#include "LinkTokenWidget.h"
 #include "../volume/property_link_count.h"
+#include "../volume/property_link.h"
+#include "LinkTokenWidget.h"
 
 fn resourceFromLinkToken(LinkToken token) -> const char* {
     static_assert(PROPERTY_LINK_COUNT == 5, "missing switch case branches.");
@@ -66,20 +67,37 @@ QDataStream& operator>>(QDataStream& stream, LinkTokenWidgetSerde& ltws) {
     return stream;
 }
 
-LinkTokenWidget::LinkTokenWidget(std::shared_ptr<ColorStore> colorStore, LinkToken token, QWidget* parent) :
-    LinkTokenWidget{colorStore->requestNew(), std::move(colorStore), token, parent}
+LinkTokenWidget::LinkTokenWidget(
+        std::shared_ptr<ColorStore> colorStore,
+		LinkToken token,
+        Option<QColor> c,
+		bool deletable,
+		QWidget* parent
+) :
+    LinkTokenWidget{colorStore->requestNew(), std::move(colorStore), token, c, deletable, parent}
 {
 }
 
-LinkTokenWidget::LinkTokenWidget(ColorIndex cIdx, std::shared_ptr<ColorStore> colorStore, LinkToken token, QWidget* parent) :
+LinkTokenWidget::LinkTokenWidget(
+        ColorIndex cIdx,
+		std::shared_ptr<ColorStore> colorStore,
+		LinkToken token,
+        Option<QColor> c,
+		bool deletable,
+		QWidget* parent
+) :
     QWidget{parent},
     token{token},
     color_store{std::move(colorStore)},
-    c_idx{cIdx}
+    c_idx{cIdx},
+    deletable{deletable}
 {
     setFixedSize(25, 25);
     QPalette p{};
-    if (let color{ color_store->getColor(c_idx) }; color) {
+    if (c) {
+        p.setColor(QPalette::Window, *c);
+        color_store->setColor(c_idx, *c);
+    } else if (let color{ color_store->getColor(c_idx) }; color) {
         p.setColor(QPalette::Window, *color);
     } else {
         qWarning() << "could not read color information for LinkTokenWidget, defaulting to transparent";
@@ -95,13 +113,38 @@ LinkTokenWidget::LinkTokenWidget(ColorIndex cIdx, std::shared_ptr<ColorStore> co
     icon->setContentsMargins(0, 0, 0, 0);
     icon->setPalette(p);
     setContentsMargins(0, 0, 0, 0);
+    setToolTip(humanName(token.linkType()));
 }
 
 fn LinkTokenWidget::mouseReleaseEvent(QMouseEvent* event) -> void {
     if (event->button() == Qt::RightButton) {
-        color_store->openColorDialog(c_idx);
+        if (deletable) {
+            emit queryRemovable(event->globalPosition().toPoint(), token);
+        } else {
+            color_store->openColorDialog(c_idx);
+        }
     } else {
         QWidget::mouseReleaseEvent(event);
+    }
+}
+
+fn LinkTokenWidget::removeQueryResult(QPoint pos, bool removable, LinkToken t) -> void {
+    if (token == t) {
+        QMenu contextMenu{};
+        contextMenu.addAction("change color");
+        let removeAction{ new QAction{} };
+        removeAction->setText("remove");
+        removeAction->setEnabled(removable);
+        contextMenu.addAction(removeAction);
+
+
+        if (let action{ contextMenu.exec(pos) }; action) {
+            if (action->text() == "change color") {
+                color_store->openColorDialog(c_idx);
+            } else if (action->text() == "remove") {
+                emit removeToken(this, token);
+            }
+        }
     }
 }
 
@@ -114,7 +157,7 @@ fn LinkTokenWidget::applyColor(ColorIndex cIdx, QColor c) -> void {
 }
 
 fn LinkTokenWidget::clone(QWidget* parent) -> LinkTokenWidget* {
-    return new LinkTokenWidget{c_idx, color_store, token, parent};
+    return new LinkTokenWidget{c_idx, color_store, token, None, false, parent};
 }
 
 fn LinkTokenWidget::mousePressEvent(QMouseEvent* event) -> void {
@@ -151,13 +194,13 @@ fn LinkTokenWidget::tokenType() const -> PropertyLinkType {
 fn ColorStore::requestNew() -> ColorIndex {
     for (auto[i, entry] : color_entries | enumerate | FILTER(it.second.free)) {
         entry.free = false;
-        colors[i] = QColor::fromHslF(static_cast<f32>(QRandomGenerator::global()->bounded(1.0f)), 0.9, 0.6);
+        colors[i] = QColor{0, 0, 0, 0};
         return ColorIndex{ static_cast<u8>(i), entry.generation };
     }
     ColorIndex newCIndex{ static_cast<u8>(color_entries.size()), 0 };
     color_entries.push_back({ newCIndex.generation, false });
     colors.emplace_back();
-    colors.back() = QColor::fromHslF(static_cast<f32>(QRandomGenerator::global()->bounded(1.0f)), 0.9, 0.6);
+    colors.back() = QColor{0, 0, 0, 0};
     return newCIndex;
 }
 

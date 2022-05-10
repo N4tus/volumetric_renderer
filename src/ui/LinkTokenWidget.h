@@ -86,25 +86,31 @@ public:
     /// color changes for all grouped LinkTokenWidgets.
     ///
     /// This constructor creates a not only a new LinkTokenWidget but also a new group.
-    explicit LinkTokenWidget(std::shared_ptr<ColorStore> colorStore, LinkToken token, QWidget* parent = nullptr);
-
-    /// All LinkTokenWidgets that share the same LinkToken crate a group that also shares the color.
-    /// This method creates another element in this group. It will share the LinkToken and also handle
-    /// color changes for all grouped LinkTokenWidgets.
-    fn clone(QWidget* parent = nullptr) -> LinkTokenWidget*;
+    explicit LinkTokenWidget(std::shared_ptr<ColorStore> colorStore, LinkToken token, Option<QColor> = None, bool deletable = false, QWidget* parent = nullptr);
 
     /// All LinkTokenWidgets that share the same LinkToken crate a group that also shares the color.
     ///
     /// This constructor creates a new LinkTokenWidget with the group given by the LinkToken. The ColorIndex has to match
     /// the group.
-    LinkTokenWidget(ColorIndex cIdx, std::shared_ptr<ColorStore> colorStore, LinkToken token, QWidget* parent = nullptr);
+    LinkTokenWidget(ColorIndex cIdx, std::shared_ptr<ColorStore> colorStore, LinkToken token, Option<QColor> = None, bool deletable = false, QWidget* parent = nullptr);
+
+    /// All LinkTokenWidgets that share the same LinkToken crate a group that also shares the color.
+    /// This method creates another element in this group. It will share the LinkToken and also handle
+    /// color changes for all grouped LinkTokenWidgets.
+    /// clones are not deletable (the don't open the context-menu)
+    fn clone(QWidget* parent = nullptr) -> LinkTokenWidget*;
 
     fn serdeRepresentation() -> LinkTokenWidgetSerde;
     fn pixmap() -> QPixmap;
     fn tokenType() const -> PropertyLinkType;
 
+public slots:
+    fn removeQueryResult(QPoint pos, bool removable, LinkToken token) -> void;
+
 signals:
     fn dragStart(LinkTokenWidget* origin) -> void;
+    fn queryRemovable(QPoint pos, LinkToken token) -> void;
+    fn removeToken(LinkTokenWidget* self, LinkToken token) -> void;
 
 private slots:
     fn applyColor(ColorIndex cIdx, QColor c) -> void;
@@ -118,6 +124,7 @@ private:
     std::shared_ptr<ColorStore> color_store;
     ColorIndex c_idx;
     QLabel* icon;
+    bool deletable;
 };
 
 

@@ -15,7 +15,7 @@
 #include "../ui/render_settings_event.h"
 #include "../oxidize.h"
 
-enum class PropertyLinkType {
+enum class PropertyLinkType : u8 {
     CAMERA_POS = 0,
     CAMERA_ZOOM = 1,
     TRANSFER_FUNCTION = 2,
@@ -44,6 +44,23 @@ inline QDebug& operator<<(QDebug& debug, const PropertyLinkType& type) {
             break;
     }
     return debug;
+}
+
+constexpr inline fn humanName(PropertyLinkType type) -> const char* {
+    static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
+    switch (type) {
+        case PropertyLinkType::CAMERA_POS:
+            return "Camera Position";
+        case PropertyLinkType::CAMERA_ZOOM:
+            return "Camera Zoom&Pan";
+        case PropertyLinkType::TRANSFER_FUNCTION:
+            return "Transfer Function";
+        case PropertyLinkType::SLICE_POSITIONS:
+            return "Slice Positions";
+        case PropertyLinkType::LIGHT:
+            return "Light Properties";
+    }
+    return nullptr;
 }
 
 template<typename T>

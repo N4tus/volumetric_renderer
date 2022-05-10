@@ -111,7 +111,7 @@
       <item>
        <widget class="QToolButton" name="add_new_token">
         <property name="enabled">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
