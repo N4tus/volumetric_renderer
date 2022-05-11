@@ -43,8 +43,10 @@ fn SideCard::init() -> void {
     let btnLayout{ new QHBoxLayout{} };
     let layout{ new QVBoxLayout{} };
     transfer_fn_widget = new TransferFnWidget{dispatcher, properties, this};
-    add_segment_btn = { new QPushButton{"new segment"} };
-    let sampleBtn{ new QPushButton{"sample"} };
+    add_segment_btn = { new QPushButton{"New Segment"} };
+    add_segment_btn->setToolTip("Add a new Segment to the Transfer-Function. Press this Button, then click in the Transfer-Function-Area to set the first point.");
+    let sampleBtn{ new QPushButton{"Sample"} };
+    sampleBtn->setToolTip("Applies the Transfer-Function to all connected Renderers.");
     btnLayout->addWidget(add_segment_btn);
     btnLayout->addWidget(sampleBtn);
 

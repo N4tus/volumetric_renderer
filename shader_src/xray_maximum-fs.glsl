@@ -55,7 +55,7 @@ void main() {
     uint c = 0;
 
     do {
-        float rawValue = texture(volumeTexture, clamp(ray_pos / volumeDimensions, 0.0, 1.0)).r;
+        float rawValue = texture(volumeTexture, ray_pos / volumeDimensions).r;
         vec4 v = texture(transferFunction, rawValue);
         if (v.a > 0.001 && v.a > value.a) {
             value = v;

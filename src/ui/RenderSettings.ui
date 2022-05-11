@@ -23,6 +23,9 @@
    </item>
    <item row="0" column="1">
     <widget class="QLineEdit" name="e_volume_name">
+     <property name="toolTip">
+      <string>The Name of the File loaded.</string>
+     </property>
      <property name="readOnly">
       <bool>true</bool>
      </property>
@@ -37,6 +40,9 @@
    </item>
    <item row="1" column="1">
     <widget class="QLineEdit" name="e_dimensions">
+     <property name="toolTip">
+      <string>The Size of the Volume. This does take the Strech-Factor into account.</string>
+     </property>
      <property name="readOnly">
       <bool>true</bool>
      </property>
@@ -70,6 +76,9 @@
      <property name="enabled">
       <bool>false</bool>
      </property>
+     <property name="toolTip">
+      <string>The Quality of the Rendering-Operation. Higher Quality lowers Framerate.</string>
+     </property>
      <property name="minimum">
       <number>0</number>
      </property>
@@ -95,6 +104,9 @@
        <verstretch>0</verstretch>
       </sizepolicy>
      </property>
+     <property name="toolTip">
+      <string>Light-Settings. Use Key 'L' to move the position of the Lightsource.</string>
+     </property>
      <property name="title">
       <string>Light</string>
      </property>
@@ -110,6 +122,9 @@
        <widget class="QCheckBox" name="c_light_enabled">
         <property name="enabled">
          <bool>false</bool>
+        </property>
+        <property name="toolTip">
+         <string>Enables a Lightsource.</string>
         </property>
         <property name="text">
          <string>Enabled</string>
@@ -133,6 +148,9 @@
           <horstretch>0</horstretch>
           <verstretch>0</verstretch>
          </sizepolicy>
+        </property>
+        <property name="toolTip">
+         <string>How strong the Lightsource shines.</string>
         </property>
         <property name="minimum">
          <number>1</number>
@@ -160,6 +178,9 @@
         <property name="enabled">
          <bool>false</bool>
         </property>
+        <property name="toolTip">
+         <string>The ambient intensity of the light. Adjust to your liking.</string>
+        </property>
         <property name="maximum">
          <number>100</number>
         </property>
@@ -182,6 +203,9 @@
        <widget class="QSlider" name="s_light_diffuse">
         <property name="enabled">
          <bool>false</bool>
+        </property>
+        <property name="toolTip">
+         <string>The diffuse intensity of the light. Adjust to your liking.</string>
         </property>
         <property name="maximum">
          <number>100</number>
@@ -206,6 +230,9 @@
         <property name="enabled">
          <bool>false</bool>
         </property>
+        <property name="toolTip">
+         <string>The specular intensity of the light. Adjust to your liking.</string>
+        </property>
         <property name="maximum">
          <number>100</number>
         </property>
@@ -219,6 +246,9 @@
       </item>
       <item row="5" column="0">
        <widget class="QLabel" name="l_light_shininess">
+        <property name="toolTip">
+         <string>The shinineess of the illuminated material. Adjust to your liking.</string>
+        </property>
         <property name="text">
          <string>Shininess:</string>
         </property>
@@ -261,9 +291,12 @@
       <enum>QTabWidget::North</enum>
      </property>
      <property name="currentIndex">
-      <number>0</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="t_xray">
+      <property name="toolTip">
+       <string>XRay-Specific Settings.</string>
+      </property>
       <attribute name="title">
        <string>X-Ray</string>
       </attribute>
@@ -279,6 +312,9 @@
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
+         <property name="toolTip">
+          <string/>
+         </property>
          <property name="text">
           <string>Mode:</string>
          </property>
@@ -290,6 +326,9 @@
           <widget class="QRadioButton" name="r_xray_maximum">
            <property name="enabled">
             <bool>false</bool>
+           </property>
+           <property name="toolTip">
+            <string>Maximum intensity value used for color. This mode cannot be illuminated with a light!</string>
            </property>
            <property name="text">
             <string>Maximum</string>
@@ -304,6 +343,9 @@
            <property name="enabled">
             <bool>false</bool>
            </property>
+           <property name="toolTip">
+            <string>Maximum intensity value used for color.</string>
+           </property>
            <property name="text">
             <string>Average</string>
            </property>
@@ -314,6 +356,9 @@
       </layout>
      </widget>
      <widget class="QWidget" name="t_volume">
+      <property name="toolTip">
+       <string>Volume-Specific Settings.</string>
+      </property>
       <attribute name="title">
        <string>Volume</string>
       </attribute>
@@ -328,6 +373,9 @@
            <horstretch>0</horstretch>
            <verstretch>0</verstretch>
           </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>A higher Color-Density makes the image more opaque.</string>
          </property>
          <property name="text">
           <string>Color Density:</string>
@@ -356,6 +404,9 @@
       </layout>
      </widget>
      <widget class="QWidget" name="t_slice">
+      <property name="toolTip">
+       <string>Slice-Specific Settings. Use Keys 'F', 'R', 'G', and 'T' to perform various operations inside the volume.</string>
+      </property>
       <attribute name="title">
        <string>Slice</string>
       </attribute>
@@ -383,6 +434,9 @@
            <property name="enabled">
             <bool>false</bool>
            </property>
+           <property name="toolTip">
+            <string>Show the X-Plane (red).</string>
+           </property>
            <property name="text">
             <string>X-Plane</string>
            </property>
@@ -396,6 +450,9 @@
            <property name="enabled">
             <bool>false</bool>
            </property>
+           <property name="toolTip">
+            <string>Show the Y-Plane (green).</string>
+           </property>
            <property name="text">
             <string>Y-Plane</string>
            </property>
@@ -408,6 +465,9 @@
           <widget class="QCheckBox" name="c_slice_z_plane">
            <property name="enabled">
             <bool>false</bool>
+           </property>
+           <property name="toolTip">
+            <string>Show the Z-Plane (blue).</string>
            </property>
            <property name="text">
             <string>Z-Plane</string>

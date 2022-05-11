@@ -48,6 +48,9 @@
        <pointsize>12</pointsize>
       </font>
      </property>
+     <property name="toolTip">
+      <string>Open a File</string>
+     </property>
      <property name="whatsThis">
       <string/>
      </property>

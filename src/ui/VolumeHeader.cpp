@@ -17,13 +17,12 @@ VolumeHeader::VolumeHeader(std::shared_ptr<ColorStore> colorStore, QButtonGroup*
     token_layout = new FlowLayout{0, 1, 1};
     token_layout->setContentsMargins(1, 1, 1, 0);
     ui->link_token_stack->setLayout(token_layout);
-    connect(ui->transfer_function, &QCheckBox::toggled, this, &VolumeHeader::transferFunctionToggled);
+    connect(ui->volme_selector, &QCheckBox::toggled, this, &VolumeHeader::transferFunctionToggled);
     connect(ui->remove, &QToolButton::clicked, this, &VolumeHeader::removeVolumeWidget);
     connect(ui->volume, &QRadioButton::clicked, [this](){ emit rendererChanges(VOLUME); });
     connect(ui->slice, &QRadioButton::clicked, [this](){ emit rendererChanges(SLICE); });
     connect(ui->xray, &QRadioButton::clicked, [this](){ emit rendererChanges(XRAY); });
-    connect(ui->contour, &QRadioButton::clicked, [this](){ emit rendererChanges(CONTOUR); });
-    transferFunctionGroup->addButton(ui->transfer_function);
+    transferFunctionGroup->addButton(ui->volme_selector);
     setAcceptDrops(true);
     setAutoFillBackground(true);
     QPalette p{};
@@ -36,7 +35,7 @@ VolumeHeader::~VolumeHeader() {
 }
 
 fn VolumeHeader::hasTransFnSelected() -> bool {
-    return ui->transfer_function->isChecked();
+    return ui->volme_selector->isChecked();
 }
 
 fn VolumeHeader::transferFunctionToggled(bool checked) -> void {

@@ -58,7 +58,7 @@ void main() {
     bool saturated = false;
 
     do {
-        float rawValue = texture(volumeTexture, clamp(ray_pos / volumeDimensions, 0.0, 1.0)).r;
+        float rawValue = texture(volumeTexture, ray_pos / volumeDimensions).r;
         vec4 color = texture(transferFunction, rawValue);
 
         float alpha = color.a;
