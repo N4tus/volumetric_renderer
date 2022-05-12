@@ -9,6 +9,8 @@ The name of any *.ui file has to be exactly the same as the class-name, otherwis
 
 This project uses git-submodules, so cloning should be done with the `git clone https://git.app.uib.no/Janek.Greif/vis_project --recursive` command, or initialize the submodules with `git submodule update --init --recursive`
 
+The project uses [https://git.app.uib.no/Janek.Greif/vis_project](https://git.app.uib.no/Janek.Greif/vis_project) as its host repository.
+
 ### gdb debugger
 This project comes with a pretty-printer extension for gdb to improve debugging of Qt-Classes. There is already a `.gdbinit` and `qt.py`
 to instruct gdb how to pretty-print (`QVariant` is not supported for now, requires python3), but this project has to be allowed to load custom gdb-extensions. Please follow the guide from JetBrains:
