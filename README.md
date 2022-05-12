@@ -1,9 +1,9 @@
 # vis_project
 
 ## setup
-This project uses CMake, C++20, and Qt6.2. You also need to set the environment variable `QT_CMAKE_PREFIX_PATH`
-to the cmake folder of your Qt installation (for example on linux: `QT_CMAKE_PREFIX_PATH=~/Qt/6.2.2/gcc_64/lib/cmake`).  
-If you are using CLion, then set these in the cmake profiles under Settings -> Build, Execution, Deployment -> CMake for each profile.  
+This project uses CMake, C++20, and Qt6.2. You also need to set the environment variable `CMAKE_PREFIX_PATH`
+to the cmake folder of your Qt installation (for example on linux: `CMAKE_PREFIX_PATH=~/Qt/6.2.2/gcc_64/lib/cmake`).  
+If you are using CLion, then set it in the cmake profiles under Settings -> Build, Execution, Deployment -> CMake for each profile.  
 
 The name of any *.ui file has to be exactly the same as the class-name, otherwise case-sensitive operating-systems cannot find them.  
 
