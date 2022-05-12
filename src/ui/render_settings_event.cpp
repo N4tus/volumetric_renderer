@@ -7,3 +7,6 @@
 const Mode Mode::AVERAGE{true};
 const Mode Mode::MAXIMUM{false};
 
+const Projection Projection::PERSPECTIVE{true};
+const Projection Projection::ORTHOGONAL{false};
+

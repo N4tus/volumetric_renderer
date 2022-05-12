@@ -64,7 +64,7 @@
    <item row="3" column="0">
     <widget class="QLabel" name="l_quality">
      <property name="enabled">
-      <bool>false</bool>
+      <bool>true</bool>
      </property>
      <property name="text">
       <string>Quality:</string>
@@ -93,7 +93,7 @@
      </property>
     </widget>
    </item>
-   <item row="5" column="0" colspan="2">
+   <item row="7" column="0" colspan="2">
     <widget class="QGroupBox" name="light_box">
      <property name="enabled">
       <bool>true</bool>
@@ -247,7 +247,7 @@
       <item row="5" column="0">
        <widget class="QLabel" name="l_light_shininess">
         <property name="toolTip">
-         <string>The shinineess of the illuminated material. Adjust to your liking.</string>
+         <string/>
         </property>
         <property name="text">
          <string>Shininess:</string>
@@ -258,6 +258,9 @@
        <widget class="QSlider" name="s_light_shininess">
         <property name="enabled">
          <bool>false</bool>
+        </property>
+        <property name="toolTip">
+         <string>The shinineess of the illuminated material. Adjust to your liking.</string>
         </property>
         <property name="minimum">
          <number>1</number>
@@ -279,7 +282,7 @@
      </layout>
     </widget>
    </item>
-   <item row="4" column="0" colspan="2">
+   <item row="6" column="0" colspan="2">
     <widget class="QTabWidget" name="specific_renderers">
      <property name="sizePolicy">
       <sizepolicy hsizetype="Expanding" vsizetype="Maximum">
@@ -481,6 +484,63 @@
        </item>
       </layout>
      </widget>
+    </widget>
+   </item>
+   <item row="5" column="0">
+    <widget class="QLabel" name="l_projection">
+     <property name="text">
+      <string>Projection:</string>
+     </property>
+    </widget>
+   </item>
+   <item row="5" column="1">
+    <widget class="QWidget" name="widget" native="true">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <layout class="QHBoxLayout" name="horizontalLayout">
+      <property name="spacing">
+       <number>0</number>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QRadioButton" name="r_projection_prespective">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
+        <property name="text">
+         <string>Perspective</string>
+        </property>
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="r_projection_ortho">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
+        <property name="text">
+         <string>Orthonogal</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
     </widget>
    </item>
   </layout>

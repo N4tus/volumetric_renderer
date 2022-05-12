@@ -67,7 +67,7 @@ public:
     fn sampleTransFn(TransFnIndex idx) -> void;
     fn getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> Option<TransFnIndex>;
     fn createSettingsUpdateSignal(RendererIndex rIdx) -> Option<SettingsUpdateSignal>;
-    fn qualityUpdate(RendererIndex rIdx, QualityData data) -> void;
+    fn qualityUpdate(RendererIndex rIdx, GeneralData data) -> void;
     fn xRayUpdate(RendererIndex rIdx, XRayData data) -> void;
     fn volumeUpdate(RendererIndex rIdx, VolumeData data) -> void;
     fn sliceUpdate(RendererIndex rIdx, SliceData data) -> void;

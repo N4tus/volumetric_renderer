@@ -58,7 +58,7 @@ public:
 
     fn getTransferFunctionIndex() -> TransFnIndex;
     fn createSettingsUpdateSignal() -> SettingsUpdateSignal;
-    fn qualityUpdate(QualityData data) -> void;
+    fn qualityUpdate(GeneralData data) -> void;
     fn xRayUpdate(XRayData data) -> void;
     fn volumeUpdate(VolumeData data) -> void;
     fn sliceUpdate(SliceData data) -> void;
@@ -105,6 +105,7 @@ private: // implemented in renderer.cpp
     fn renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight, std::invocable<QOpenGLShaderProgram&> auto fun) -> void;
     fn renderLightWidget() -> void;
     fn modelView() const -> QMatrix4x4;
+    fn projection() const -> const QMatrix4x4&;
 
 #ifdef Q_TEST
     fn initEmpty(const EmptyRenderer& r) -> void;
@@ -133,7 +134,8 @@ private:
 
     std::shared_ptr<GeometryEnvironment> geo_env;
     std::shared_ptr<ShaderEnvironment> shader;
-    QMatrix4x4 projection_matrix;
+    QMatrix4x4 perspective_matrix;
+    QMatrix4x4 orthogonal_matrix;
     f32 current_x, current_y;
     f32 previous_x, previous_y;
     i32 width{}, height{};
@@ -148,7 +150,7 @@ private:
     Slice slice;
     XRayData xray;
     VolumeData volume;
-    QualityData quality;
+    GeneralData general;
 
     CameraPositionProperty camera_position;
     CameraZoomProperty camera_zoom;

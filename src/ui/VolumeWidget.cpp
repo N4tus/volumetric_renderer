@@ -225,7 +225,7 @@ fn VolumeWidget::notifyNewRenderSettings(SettingsUpdateSignal sig) -> void {
     emit updateRenderSettingsIfCurrentlyDisplayed(data_renderer, sig);
 }
 
-fn VolumeWidget::updateQuality(RendererIndex rIdx, QualityData data) -> void {
+fn VolumeWidget::updateQuality(RendererIndex rIdx, GeneralData data) -> void {
     if (rIdx == data_renderer) {
         dispatcher->qualityUpdate(data_renderer, data);
     }

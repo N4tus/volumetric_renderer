@@ -43,7 +43,7 @@ fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLSha
         let useShading{ light->data.status && (volumeShaderLight != nullptr) };
         auto& s{ useShading ? *volumeShaderLight : volumeShader };
 
-        let modelViewProjectionMatrix{ projection_matrix * modelView()};
+        let modelViewProjectionMatrix{ projection() * modelView()};
         let invertedViewProjection{ modelViewProjectionMatrix.inverted() };
 
         s.bind();
@@ -61,7 +61,7 @@ fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLSha
         QVector3D volumeSpacing{volume->spacing_x, volume->spacing_y, volume->spacing_z};
         s.setUniformValue("volumeDimensions", volumeSize);
         s.setUniformValue("volumeSpacing", volumeSpacing);
-        s.setUniformValue("quality", quality.quality);
+        s.setUniformValue("quality", general.quality);
 
         if (useShading) {
             let cameraPos{ camera_position->data.inverted() * QVector4D{0.0, 0.0, 0.0, 1.0}};
@@ -139,7 +139,7 @@ fn DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
 
         QMatrix4x4 globTrans{};
         globTrans.translate(slice_positions->globalCenter);
-        let modelViewProjectionMatrix{projection_matrix * modelView() * globTrans };
+        let modelViewProjectionMatrix{projection() * modelView() * globTrans };
 
         s.bind();
         glActiveTexture(GL_TEXTURE0);
@@ -247,7 +247,7 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
                 let v{modelView() * slice_positions->translateMatrix * slice_positions->globalTranslationMatrix };
                 if (ImGuizmo::Manipulate(
                         v.constData(),
-                        projection_matrix.constData(),
+                        perspective_matrix.constData(),
                         ImGuizmo::ROTATE,
                         ImGuizmo::LOCAL,
                         slice_positions->rotateMatrix.data()
@@ -267,7 +267,7 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
                 let v{modelView() * slice_positions->globalTranslationMatrix};
                 if (ImGuizmo::Manipulate(
                         v.constData(),
-                        projection_matrix.constData(),
+                        perspective_matrix.constData(),
                         ImGuizmo::TRANSLATE,
                         ImGuizmo::LOCAL,
                         slice_positions->translateMatrix.data()
@@ -278,7 +278,7 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
             } else if (slice.showScale) {
                 if (ImGuizmo::Manipulate(
                         modelView().constData(),
-                        projection_matrix.constData(),
+                        perspective_matrix.constData(),
                         ImGuizmo::SCALE,
                         ImGuizmo::LOCAL,
                         slice_positions->scaleMatrix.data()
@@ -289,7 +289,7 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
             } else if (slice.showGlobalTranslate) {
                 if (ImGuizmo::Manipulate(
                         modelView().constData(),
-                        projection_matrix.constData(),
+                        perspective_matrix.constData(),
                         ImGuizmo::TRANSLATE,
                         ImGuizmo::LOCAL,
                         slice_positions->globalTranslationMatrix.data()
@@ -411,7 +411,7 @@ fn DataRenderer::renderWhiteSpaceSkippingMaps() -> void {
     volumeToUnitCoordinates.scale(2.0);
     volumeToUnitCoordinates.scale(1.0f / maxScale, 1.0f / maxScale, 1.0f / maxScale);
 
-    let modelViewProjectionMatrix{projection_matrix * modelView() * volumeToUnitCoordinates};
+    let modelViewProjectionMatrix{projection() * modelView() * volumeToUnitCoordinates};
     QVector3D blockSize{BLOCK_DIM_F * spacingW, BLOCK_DIM_F * spacingH, BLOCK_DIM_F * spacingD};
 
     shader->block.bind();
@@ -462,7 +462,7 @@ fn DataRenderer::renderBoundingBox(QVector3D scale) -> void {
         shader->line_renderer.bind();
         geo_env->cube.bindScaffold();
 
-        auto modelViewProjectionMatrix{ projection_matrix * modelView()};
+        auto modelViewProjectionMatrix{ projection() * modelView()};
         modelViewProjectionMatrix.scale(scale);
         QVector3D volSize{
                 static_cast<f32>(volume->width) * volume->spacing_x,
@@ -488,7 +488,7 @@ fn DataRenderer::renderSlicePolyLines(Option<std::span<const IntersectionPolygon
     if (let& volume{ vol_tex->getVolume() }; volume) {
         shader->line_renderer.bind();
 
-        let modelViewProjectionMatrix{ projection_matrix * modelView()};
+        let modelViewProjectionMatrix{ projection() * modelView()};
         QVector3D volumeSize{
                 static_cast<f32>(volume->width),
                 static_cast<f32>(volume->height),
@@ -603,7 +603,7 @@ fn DataRenderer::renderLightWidget() -> void {
         ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
         if (ImGuizmo::Manipulate(
                 camera_position->data.constData(),
-                projection_matrix.constData(),
+                perspective_matrix.constData(),
                 ImGuizmo::TRANSLATE,
                 ImGuizmo::LOCAL,
                 light->lightPos.data()
@@ -627,6 +627,10 @@ fn DataRenderer::renderGuiOverlay(std::invocable<> auto fun) -> void {
 
 fn DataRenderer::modelView() const -> QMatrix4x4 {
     return camera_zoom->panning * camera_position->data * camera_zoom->zoom;
+}
+
+fn DataRenderer::projection() const -> const QMatrix4x4& {
+    return general.projection ? perspective_matrix : orthogonal_matrix;
 }
 
 #ifdef Q_TEST

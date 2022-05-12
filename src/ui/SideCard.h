@@ -41,7 +41,7 @@ signals:
 
     fn showVolumeInfo(QString name, u32 x, u32 y, u32 z) -> void;
     fn updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -> void;
-    fn updateQuality(RendererIndex idx, QualityData event) -> void;
+    fn updateQuality(RendererIndex idx, GeneralData event) -> void;
     fn updateXray(RendererIndex idx, XRayData event) -> void;
     fn updateVolume(RendererIndex idx, VolumeData event) -> void;
     fn updateSlice(RendererIndex idx, SliceData event) -> void;

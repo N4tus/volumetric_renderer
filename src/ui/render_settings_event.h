@@ -47,12 +47,38 @@ private:
     bool mode;
 };
 
+class Projection {
+public:
+    /// true
+    static const Projection PERSPECTIVE;
+    /// false
+    static const Projection ORTHOGONAL;
+
+private:
+    consteval inline explicit Projection(bool mode) : mode{mode} {};
+
+public:
+    inline constexpr explicit operator bool() const noexcept {
+        return mode;
+    };
+
+    inline constexpr fn toggle() noexcept -> void {
+        mode = !mode;
+    };
+
+    inline constexpr bool operator==(const Projection& other) const noexcept = default;
+    inline constexpr bool operator!=(const Projection& other) const noexcept = default;
+
+private:
+    bool mode;
+};
+
 struct XRayData{
     Mode mode = Mode::MAXIMUM;
 };
 
 struct VolumeData{
-    /// this is the density-factor inversed and divided by in the color_correction in the shader.
+    /// this is the invers density-factor and divided by in the color_correction in the shader.
     /// color_density (ui) -> color_density (shader): cd |-> (20 - cd + 1)/10
     f32 color_density;
 };
@@ -63,13 +89,14 @@ struct SliceData{
     bool show_plane_z;
 };
 
-struct QualityData{
+struct GeneralData{
     /// quality -> step_distance: q |-> e^((50-x)/20)
     f32 quality;
+    Projection projection = Projection::PERSPECTIVE;
 };
 
 struct SettingsUpdateSignal{
-    QualityData quality;
+    GeneralData quality;
     XRayData xray;
     VolumeData volume;
     SliceData slice;

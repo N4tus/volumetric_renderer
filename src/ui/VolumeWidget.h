@@ -57,7 +57,7 @@ public slots:
     fn transferFunctionSelected() -> void;
     fn transferFunctionDeselected() -> void;
 
-    fn updateQuality(RendererIndex idx, QualityData event) -> void;
+    fn updateQuality(RendererIndex idx, GeneralData event) -> void;
     fn updateXray(RendererIndex idx, XRayData event) -> void;
     fn updateVolume(RendererIndex idx, VolumeData event) -> void;
     fn updateSlice(RendererIndex idx, SliceData event) -> void;

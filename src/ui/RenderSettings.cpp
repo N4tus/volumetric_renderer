@@ -13,6 +13,9 @@ RenderSettings::RenderSettings(QWidget* parent) :
 {
     ui->setupUi(this);
     connect(ui->s_quality, &QSlider::valueChanged, this, &RenderSettings::qualityUIUpdate);
+    connect(ui->r_projection_prespective, &QRadioButton::toggled, this, &RenderSettings::qualityUIUpdate);
+    connect(ui->r_projection_ortho, &QRadioButton::toggled, this, &RenderSettings::qualityUIUpdate);
+    connect(ui->s_quality, &QSlider::valueChanged, this, &RenderSettings::qualityUIUpdate);
     connect(ui->r_xray_maximum, &QRadioButton::toggled, this, &RenderSettings::xRayUIUpdate);
     connect(ui->s_volume_color_density, &QSlider::valueChanged, this, &RenderSettings::volumeUIUpdate);
     connect(ui->c_slice_x_plane, &QCheckBox::toggled, this, &RenderSettings::sliceUIUpdate);
@@ -44,6 +47,7 @@ fn RenderSettings::updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -
     r_idx = idx;
     if (idx) {
         ui->s_quality->setValue(static_cast<i32>(std::round(-10.0f * (-5.0f+2.0f*std::log(sig.quality.quality)))));
+        ui->r_projection_prespective->setChecked(static_cast<bool>(sig.quality.projection));
         ui->r_xray_average->setChecked(static_cast<bool>(sig.xray.mode));
         ui->r_xray_maximum->setChecked(!static_cast<bool>(sig.xray.mode));
         ui->s_volume_color_density->setValue(static_cast<i32>(std::round((20.0f - sig.volume.color_density + 1.0f)*10.0f)));
@@ -63,8 +67,9 @@ fn RenderSettings::updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -
 }
 
 fn RenderSettings::qualityUIUpdate() -> void {
-    QualityData event{
+    GeneralData event{
         .quality = std::exp((50.0f-static_cast<f32>(ui->s_quality->value())) / 20.0f),
+        .projection = ui->r_projection_prespective->isChecked() ? Projection::PERSPECTIVE : Projection::ORTHOGONAL,
     };
     emit updateQuality(r_idx, event);
 }
@@ -107,6 +112,9 @@ fn RenderSettings::lightUIUpdate() -> void {
 fn RenderSettings::enableAll(bool enabled) -> void {
     ui->s_quality->setEnabled(enabled);
     ui->l_quality->setEnabled(enabled);
+    ui->l_projection->setEnabled(enabled);
+    ui->r_projection_prespective->setEnabled(enabled);
+    ui->r_projection_ortho->setEnabled(enabled);
     ui->r_xray_maximum->setEnabled(enabled);
     ui->r_xray_average->setEnabled(enabled);
     ui->l_xray_mode->setEnabled(enabled);

@@ -14,7 +14,8 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
         vol_wid{nullptr},
         geo_env{std::move(geoEnv)},
         shader{std::move(shaderEnv)},
-        projection_matrix{},
+        perspective_matrix{},
+        orthogonal_matrix{},
         current_x{0},
         current_y{0},
         previous_x{0},
@@ -49,8 +50,9 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
                 QOpenGLBuffer{QOpenGLBuffer::VertexBuffer}
             },
         },
-        quality{
+        general{
             .quality = 1.0f,
+            .projection = Projection::PERSPECTIVE,
         },
 #ifdef Q_TEST
         renderer{ EMPTY_RENDERER }
@@ -333,8 +335,10 @@ fn DataRenderer::resize(i32 w, i32 h) -> void {
     let farPlane{ 32.0f };
     let fov{ 45.0f };
 
-    projection_matrix.setToIdentity();
-    projection_matrix.perspective(fov, aspectRatio, nearPlane, farPlane);
+    perspective_matrix.setToIdentity();
+    perspective_matrix.perspective(fov, aspectRatio, nearPlane, farPlane);
+    orthogonal_matrix.setToIdentity();
+    orthogonal_matrix.ortho(-1.0, 1.0, -1.0, 1.0, nearPlane, farPlane);
 
     markForRedraw();
     renderer_fbo = Fbo{width, height};
@@ -461,7 +465,7 @@ fn DataRenderer::getTransferFunctionIndex() -> TransFnIndex {
 
 fn DataRenderer::createSettingsUpdateSignal() -> SettingsUpdateSignal {
     return SettingsUpdateSignal{
-        .quality = quality,
+        .quality = general,
         .xray{
             .mode = xray.mode ? Mode::AVERAGE : Mode::MAXIMUM,
         },
@@ -471,8 +475,8 @@ fn DataRenderer::createSettingsUpdateSignal() -> SettingsUpdateSignal {
     };
 }
 
-fn DataRenderer::qualityUpdate(QualityData data) -> void {
-    quality = data;
+fn DataRenderer::qualityUpdate(GeneralData data) -> void {
+    general = data;
     markForRedraw();
     update();
 }

@@ -178,7 +178,7 @@ fn UpdateDispatcher::createSettingsUpdateSignal(RendererIndex rIdx) -> Option<Se
     }
 }
 
-fn UpdateDispatcher::qualityUpdate(RendererIndex rIdx, QualityData data) -> void {
+fn UpdateDispatcher::qualityUpdate(RendererIndex rIdx, GeneralData data) -> void {
     TRY(all_renderers.get(rIdx))->qualityUpdate(data);
 }
 
