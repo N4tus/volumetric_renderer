@@ -94,6 +94,8 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
     let headerLayoutWidget{ new QWidget{} };
     headerLayoutWidget->setLayout(headerLayout);
     setCentralWidget(headerLayoutWidget);
+
+    showMaximized();
 }
 
 MainApp::~MainApp() {
