@@ -13,7 +13,8 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
         ui{new Ui::MainApp},
         file_to_load{std::move(fileToLoad)},
         side_card_ready{false},
-        view_area_ready{false}
+        view_area_ready{false},
+        volume_reading_future{nullptr}
 {
     ui->setupUi(this);
     resize(screen()->availableGeometry().size() * 0.7);

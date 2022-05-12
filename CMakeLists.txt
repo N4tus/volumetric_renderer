@@ -6,8 +6,6 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-set(CMAKE_PREFIX_PATH $ENV{QT_CMAKE_PREFIX_PATH})
-
 function(addprefix prefix list_name out_list)
     set(TMP_LIST)
     foreach(l ${${list_name}})
