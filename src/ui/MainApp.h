@@ -6,10 +6,12 @@
 #define VIS_PROJECT_MAINAPP_H
 
 #include <QMainWindow>
+#include <QFutureWatcher>
 #include "VolumeWidget.h"
 #include "ViewArea.h"
 
 #include "../util/MoveCell.h"
+#include "../volume/dat_reader.h"
 #include "../oxidize.h"
 
 QT_BEGIN_NAMESPACE
@@ -37,6 +39,7 @@ protected:
 private slots:
     fn sideCardReady() -> void;
     fn viewAreaReady() -> void;
+    fn volumeLoaded() -> void;
 
 private:
     fn loadInitialFile() -> void;
@@ -49,6 +52,8 @@ private:
     Option<QString> file_to_load;
     bool side_card_ready;
     bool view_area_ready;
+
+    QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>* volume_reading_future;
 };
 
 

@@ -135,7 +135,7 @@ private:
     std::shared_ptr<GeometryEnvironment> geo_env;
     std::shared_ptr<ShaderEnvironment> shader;
     QMatrix4x4 perspective_matrix;
-    QMatrix4x4 orthogonal_matrix;
+    QMatrix4x4 orthographic_matrix;
     f32 current_x, current_y;
     f32 previous_x, previous_y;
     i32 width{}, height{};

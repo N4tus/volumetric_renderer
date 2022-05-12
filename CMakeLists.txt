@@ -21,6 +21,7 @@ find_package(Qt6 COMPONENTS
         Gui
         Widgets
         OpenGLWidgets
+        Concurrent
         Test
         REQUIRED)
 
@@ -140,6 +141,7 @@ set(LIBS
         Qt::Gui
         Qt::Widgets
         Qt6::OpenGLWidgets
+        Qt6::Concurrent
         qt_imgui_widgets
         )
 

@@ -4,7 +4,7 @@
 #include "ui/MainApp.h"
 
 int main(int argc, char *argv[]) {
-    QApplication a{argc, argv};
+    QApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     auto f{ QSurfaceFormat::defaultFormat() };
     f.setMajorVersion(4);
     f.setMinorVersion(5);
@@ -12,6 +12,7 @@ int main(int argc, char *argv[]) {
     f.setProfile(QSurfaceFormat::CompatibilityProfile);
     f.setOption(QSurfaceFormat::DeprecatedFunctions, true);
     QSurfaceFormat::setDefaultFormat(f);
+    QApplication a{argc, argv};
 
 #ifdef QT_DEBUG
     QDir dir{ PROJECT_DIR };

@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QSettings>
+#include <QtConcurrent/QtConcurrent>
 #include "dat_reader.h"
 
 fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolumeDatError> {
@@ -55,11 +56,18 @@ fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolu
     };
 }
 
-fn read_volume_dat_with_dialog(QWidget* parent) -> Result<Option<Volume>, ReadVolumeDatError> {
+fn read_volume_dat_with_dialog(QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>& watcher, QWidget* parent) -> bool {
     let fileName{ QFileDialog::getOpenFileName(parent, "Open Volume File", "", "*.dat") };
     if (fileName.isEmpty()){
-        return None;
+        return false;
     }
-    auto res{ read_volume_dat(std::filesystem::path{fileName.toStdString()}) };
-    return res.map([](Volume& r){ return std::make_optional(std::move(r)); });
+    auto task{
+        QtConcurrent::task([](QString fName){
+            auto v{ read_volume_dat(std::filesystem::path{fName.toStdString()}) };
+            return v.map([](Volume& r){ return MoveCell{std::move(r)}; });
+        }).withArguments(fileName)
+        .spawn()
+    };
+    watcher.setFuture(task);
+    return true;
 }

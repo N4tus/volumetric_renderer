@@ -630,7 +630,7 @@ fn DataRenderer::modelView() const -> QMatrix4x4 {
 }
 
 fn DataRenderer::projection() const -> const QMatrix4x4& {
-    return general.projection ? perspective_matrix : orthogonal_matrix;
+    return general.projection ? perspective_matrix : orthographic_matrix;
 }
 
 #ifdef Q_TEST

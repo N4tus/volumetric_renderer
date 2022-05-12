@@ -69,7 +69,7 @@ fn RenderSettings::updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -
 fn RenderSettings::qualityUIUpdate() -> void {
     GeneralData event{
         .quality = std::exp((50.0f-static_cast<f32>(ui->s_quality->value())) / 20.0f),
-        .projection = ui->r_projection_prespective->isChecked() ? Projection::PERSPECTIVE : Projection::ORTHOGONAL,
+        .projection = ui->r_projection_prespective->isChecked() ? Projection::PERSPECTIVE : Projection::ORTHOGRAPHIC,
     };
     emit updateQuality(r_idx, event);
 }

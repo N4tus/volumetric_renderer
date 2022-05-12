@@ -6,7 +6,9 @@
 #define VIS_PROJECT_DAT_READER_H
 #include <filesystem>
 
+#include <QFutureWatcher>
 #include "volume.h"
+#include "../util/MoveCell.h"
 #include "../oxidize.h"
 
 enum class ReadVolumeDatError {
@@ -18,6 +20,6 @@ enum class ReadVolumeDatError {
 
 fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolumeDatError>;
 
-fn read_volume_dat_with_dialog(QWidget* parent = nullptr) -> Result<Option<Volume>, ReadVolumeDatError>;
+fn read_volume_dat_with_dialog(QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>& watcher, QWidget* parent = nullptr) -> bool;
 
 #endif //VIS_PROJECT_DAT_READER_H

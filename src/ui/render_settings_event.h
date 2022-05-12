@@ -52,7 +52,7 @@ public:
     /// true
     static const Projection PERSPECTIVE;
     /// false
-    static const Projection ORTHOGONAL;
+    static const Projection ORTHOGRAPHIC;
 
 private:
     consteval inline explicit Projection(bool mode) : mode{mode} {};

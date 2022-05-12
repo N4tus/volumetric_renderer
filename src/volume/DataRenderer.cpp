@@ -15,7 +15,7 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
         geo_env{std::move(geoEnv)},
         shader{std::move(shaderEnv)},
         perspective_matrix{},
-        orthogonal_matrix{},
+        orthographic_matrix{},
         current_x{0},
         current_y{0},
         previous_x{0},
@@ -337,8 +337,8 @@ fn DataRenderer::resize(i32 w, i32 h) -> void {
 
     perspective_matrix.setToIdentity();
     perspective_matrix.perspective(fov, aspectRatio, nearPlane, farPlane);
-    orthogonal_matrix.setToIdentity();
-    orthogonal_matrix.ortho(-1.0, 1.0, -1.0, 1.0, nearPlane, farPlane);
+    orthographic_matrix.setToIdentity();
+    orthographic_matrix.ortho(-1.0, 1.0, -1.0, 1.0, nearPlane, farPlane);
 
     markForRedraw();
     renderer_fbo = Fbo{width, height};

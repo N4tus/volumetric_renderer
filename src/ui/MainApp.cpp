@@ -103,26 +103,38 @@ MainApp::~MainApp() {
 }
 
 fn MainApp::loadDat() -> void {
-    auto vol{ read_volume_dat_with_dialog(this) };
-    if (vol) {
-        if (*vol) {
-            emit datLoaded(MoveCell{std::move(**vol)});
+    if (volume_reading_future) {
+        delete volume_reading_future;
+        volume_reading_future = nullptr;
+    }
+    volume_reading_future = new QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>{};
+    connect(volume_reading_future, &QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>::finished, this, &MainApp::volumeLoaded);
+    read_volume_dat_with_dialog(*volume_reading_future, this);
+}
+
+fn MainApp::volumeLoaded() -> void {
+    if (volume_reading_future) {
+        let vol{ volume_reading_future->result() };
+        if (vol) {
+            emit datLoaded(*vol);
+        } else {
+            switch (vol.error()) {
+                case ReadVolumeDatError::DAT_FILE_NOT_FOUND:
+                    qWarning() << "Dat file not found";
+                    break;
+                case ReadVolumeDatError::INI_FILE_NOT_FOUND:
+                    qWarning() << "Ini file not found";
+                    break;
+                case ReadVolumeDatError::ERROR_READING_FILE:
+                    qWarning() << "error reading file";
+                    break;
+                case ReadVolumeDatError::FILE_TOO_BIG:
+                    qWarning() << "file too big";
+                    break;
+            }
         }
-    } else {
-        switch (vol.error()) {
-            case ReadVolumeDatError::DAT_FILE_NOT_FOUND:
-                qWarning() << "Dat file not found";
-                break;
-            case ReadVolumeDatError::INI_FILE_NOT_FOUND:
-                qWarning() << "Ini file not found";
-                break;
-            case ReadVolumeDatError::ERROR_READING_FILE:
-                qWarning() << "error reading file";
-                break;
-            case ReadVolumeDatError::FILE_TOO_BIG:
-                qWarning() << "file too big";
-                break;
-        }
+        delete volume_reading_future;
+        volume_reading_future = nullptr;
     }
 }
 
