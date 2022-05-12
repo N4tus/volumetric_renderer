@@ -37,7 +37,7 @@ public:
             line_indices_count{L},
             created{false}
     {
-        qDebug() << "vertex count:" << V << "index count:" << I;
+//        qDebug() << "vertex count:" << V << "index count:" << I;
     }
 
     GeometryBuffer(GeometryBuffer&& buffer) = default;

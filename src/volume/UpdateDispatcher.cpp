@@ -30,7 +30,7 @@ fn UpdateDispatcher::updateAll() -> void {
         let later{ std::chrono::system_clock::now() };
         let diff{ std::chrono::duration_cast<std::chrono::milliseconds>(later - now) };
         if (diff.count() >= 200) {
-            qDebug() << "render time:" << diff.count();
+//            qDebug() << "render time:" << diff.count();
             break;
         }
         let renderer{ *it };

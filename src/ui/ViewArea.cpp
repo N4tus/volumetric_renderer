@@ -116,7 +116,7 @@ fn VerticalElement::instantiate() -> void {
 }
 
 VerticalElement::~VerticalElement() {
-    qDebug() << "delete vertical element";
+//    qDebug() << "delete vertical element";
 }
 
 VerticalArea::VerticalArea(

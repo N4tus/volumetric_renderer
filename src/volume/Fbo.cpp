@@ -96,7 +96,7 @@ fn Fbo::bind() -> void {
         glBindTexture(GL_TEXTURE_2D, tex);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
     } else {
-        qDebug() << "bind uninitialized fbo";
+//        qDebug() << "bind uninitialized fbo";
     }
 }
 
@@ -104,7 +104,7 @@ fn Fbo::unbind() -> void {
     if (fbo != 0) {
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
     } else {
-        qDebug() << "unbind uninitialized fbo";
+//        qDebug() << "unbind uninitialized fbo";
     }
 }
 
@@ -112,7 +112,7 @@ fn Fbo::bindTex() -> void {
     if (fbo != 0) {
         glBindTexture(GL_TEXTURE_2D, tex);
     } else {
-        qDebug() << "bind uninitialized fbo-texture";
+//        qDebug() << "bind uninitialized fbo-texture";
     }
 }
 
@@ -120,7 +120,7 @@ fn Fbo::unbindTex() -> void {
     if (fbo != 0) {
         glBindTexture(GL_TEXTURE_2D, 0);
     } else {
-        qDebug() << "unbind uninitialized fbo-texture";
+//        qDebug() << "unbind uninitialized fbo-texture";
     }
 }
 

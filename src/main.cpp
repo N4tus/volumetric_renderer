@@ -4,7 +4,6 @@
 #include "ui/MainApp.h"
 
 int main(int argc, char *argv[]) {
-    QApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     auto f{ QSurfaceFormat::defaultFormat() };
     f.setMajorVersion(4);
     f.setMinorVersion(5);

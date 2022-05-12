@@ -71,9 +71,9 @@ fn TransferFunction::init() -> void {
         initializeOpenGLFunctions();
 #endif
         initialized = true;
-        qDebug() << "transfer fn initialized" << debug_index;
+//        qDebug() << "transfer fn initialized" << debug_index;
     } else {
-        qDebug() << "transfer fn re-initialized" << debug_index;
+//        qDebug() << "transfer fn re-initialized" << debug_index;
     }
 
     trans_fn_tex->create1DImage(TRANS_FN_TEX_SIZE, QOpenGLTexture::RGBA32F);

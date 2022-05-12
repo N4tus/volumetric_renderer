@@ -91,26 +91,22 @@ set(TEST_SOURCE
         test/example_tests.cpp test/example_tests.h test/UpdateDispatcherTest.cpp test/UpdateDispatcherTest.h
         test/TransferFunctionSamplerTest.cpp test/TransferFunctionSamplerTest.h)
 
-add_executable(vis_project src/main.cpp ${SOURCE})
+
+
+if (WIN32)
+    add_executable(vis_project WIN32 src/main.cpp ${SOURCE} appicon.rc)
+    set(CMAKE_SHARED_LIBRARY_PREFIX "")
+else()
+    add_executable(vis_project src/main.cpp ${SOURCE})
+endif ()
 
 add_executable(vis_project_tests
         test/main.cpp
         ${SOURCE}
         ${TEST_SOURCE} )
 
-if (WIN32)
-    set(CMAKE_SHARED_LIBRARY_PREFIX "")
-endif ()
-
 include(CheckIPOSupported)
 check_ipo_supported(RESULT supported OUTPUT error)
-
-if(supported)
-    message(STATUS "IPO / LTO enabled")
-    set_property(TARGET vis_project PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
-else()
-    message(STATUS "IPO / LTO not supported: <${error}>")
-endif()
 
 add_subdirectory(vendor/expected)
 target_include_directories(vis_project PRIVATE vendor/expected/include)

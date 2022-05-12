@@ -141,13 +141,13 @@ fn MainApp::volumeLoaded() -> void {
 
 fn MainApp::sideCardReady() -> void {
     side_card_ready = true;
-    qDebug() << "side card ready";
+//    qDebug() << "side card ready";
     loadInitialFile();
 }
 
 fn MainApp::viewAreaReady() -> void {
     view_area_ready = true;
-    qDebug() << "view area ready";
+//    qDebug() << "view area ready";
     loadInitialFile();
 }
 
@@ -157,7 +157,7 @@ fn MainApp::closeEvent(QCloseEvent* event) -> void {
 
 fn MainApp::loadInitialFile() -> void {
     if (side_card_ready && view_area_ready && file_to_load) {
-        qDebug() << "load init file";
+//        qDebug() << "load init file";
         auto vol{ read_volume_dat(std::filesystem::path{file_to_load->toStdString()}) };
         if (vol) {
             emit datLoaded(MoveCell{std::move(*vol)});

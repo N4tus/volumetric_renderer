@@ -32,11 +32,11 @@ VolumeWidget::VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
     ref{nullptr}
 {
     setMouseTracking(true);
-    qDebug() << "create volume widget";
+//    qDebug() << "create volume widget";
 }
 
 fn VolumeWidget::initializeGL() -> void {
-    qDebug() << "init volume widget";
+//    qDebug() << "init volume widget";
     initializeOpenGLFunctions();
     ref = QtImGui::initialize(this, false);
     if (let idx{ dispatcher->requestRenderer(this) }; idx) {
