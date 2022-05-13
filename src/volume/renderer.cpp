@@ -196,7 +196,7 @@ fn DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
         std::array<bool, 3> shouldDraw{
             slice_positions->data.show_plane_x,
             slice_positions->data.show_plane_y,
-            slice_positions->data.show_plane_z
+            slice_positions->data.show_plane_z,
         };
 
         for (auto[slice_vb, poly, sd] : zip(slice.polygon, polygons, shouldDraw)) {

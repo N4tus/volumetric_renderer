@@ -62,11 +62,17 @@ fn UpdateDispatcher::animationUpdate() -> void {
     }
 }
 
-fn UpdateDispatcher::cloneTransFn(const TransferFunction& transFn) -> TransFnIndex {
+fn UpdateDispatcher::cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex> {
+    if (!all_renderers.getTransFn(tIdx)) {
+        // cannot keep Transfer-Function across requestNewTransFn call, since it modifies the vector behind it, which may relocate.
+        return None;
+    }
     let newIdx{ all_renderers.requestNewTransFn() };
     auto newTransFn{ all_renderers.getTransFn(newIdx) };
     assert(newTransFn);
-    transFn.cloneInto(*newTransFn);
+    let transFn{ all_renderers.getTransFn(tIdx) };
+    assert(transFn);
+    transFn->cloneInto(*newTransFn);
     return newIdx;
 }
 

@@ -30,7 +30,7 @@ DataRendererStore::DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std:
     trans_fns.emplace_back(volTex, geoEnv, shaderEnv, 10, 10);
     trans_fns.emplace_back(volTex, geoEnv, shaderEnv, 10, 10);
     trans_fns.emplace_back(volTex, geoEnv, shaderEnv, 10, 10);
-    trans_fns.emplace_back(std::move(volTex), std::move(geoEnv), std::move(shaderEnv), 10, 10);
+    trans_fns.emplace_back(volTex, geoEnv, shaderEnv, 10, 10);
 
     trans_fn_gens.push_back({0, true});
     trans_fn_gens.push_back({0, true});

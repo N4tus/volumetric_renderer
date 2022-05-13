@@ -127,8 +127,9 @@ add_subdirectory(vendor/range-v3)
 target_include_directories(vis_project PRIVATE vendor/range-v3/include)
 target_include_directories(vis_project_tests PRIVATE vendor/range-v3/include)
 
-target_compile_options(vis_project PUBLIC -fno-exceptions)
-
+if(NOT MSVC)
+    target_compile_options(vis_project PUBLIC -fno-exceptions)
+endif()
 
 set(LIBS
         Qt::Core

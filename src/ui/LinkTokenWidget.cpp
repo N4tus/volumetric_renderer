@@ -74,7 +74,7 @@ LinkTokenWidget::LinkTokenWidget(
 		bool deletable,
 		QWidget* parent
 ) :
-    LinkTokenWidget{colorStore->requestNew(), std::move(colorStore), token, c, deletable, parent}
+    LinkTokenWidget{colorStore->requestNew(), colorStore, token, c, deletable, parent}
 {
 }
 

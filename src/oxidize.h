@@ -34,8 +34,11 @@ using Result = tl::expected<R, E>;
 
 template<typename T>
 using Option = std::optional<T>;
-
+#if _MSC_VER
+inline constexpr std::nullopt_t None { std::nullopt_t::_Tag{} };
+#else
 inline constexpr std::nullopt_t None { std::nullopt_t::_Construct::_Token };
+#endif
 
 template<class... Ts> struct overloaded : Ts... { using Ts::operator()...; };
 template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;

@@ -203,10 +203,7 @@ fn VolumeWidget::transferFunctionDeselected() -> void {
 }
 
 fn VolumeWidget::cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex> {
-    if (let tFn{ dispatcher->getTransFn(tIdx) }; tFn) {
-        return dispatcher->cloneTransFn(*tFn);
-    }
-    return None;
+    return dispatcher->cloneTransFn(tIdx);
 }
 
 fn VolumeWidget::removeTransFn(TransFnIndex tIdx) -> void {

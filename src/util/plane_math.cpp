@@ -94,19 +94,11 @@ IntersectionPolygon::IntersectionPolygon(QVector3D normal, QVector3D center) {
 }
 
 fn IntersectionPolygon::as_span() -> std::span<QVector3D> {
-    if (point_count == 6) {
-        return {points.begin(), points.end()};
-    } else {
-        return {points.begin(), &points[point_count]};
-    }
+    return {points.begin(), points.begin() + point_count};
 }
 
 fn IntersectionPolygon::as_span() const -> std::span<const QVector3D> {
-    if (point_count == 6) {
-        return {points.begin(), points.end()};
-    } else {
-        return {points.begin(), &points[point_count]};
-    }
+    return {points.begin(), points.begin() + point_count};
 }
 
 fn IntersectionPolygon::data() -> void* {

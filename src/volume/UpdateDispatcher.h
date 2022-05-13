@@ -37,7 +37,7 @@ public:
 
     fn requestRenderer(VolumeWidget* volWidget) -> Option<RendererIndex>;
     fn removeRender(RendererIndex rIdx) -> bool;
-    fn cloneTransFn(const TransferFunction& transFn) -> TransFnIndex;
+    fn cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex>;
     fn globalUpdate(RendererIndex idx) -> void;
     fn updateAll() -> void;
     fn link(RendererIndex idx, LinkProperty property, bool firstLink) -> void;
