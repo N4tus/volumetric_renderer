@@ -612,7 +612,7 @@ fn DataRenderer::renderLightWidget() -> void {
     if (light->focus == render_index) {
         ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
         if (ImGuizmo::Manipulate(
-                camera_position->data.constData(),
+                modelView().constData(),
                 perspective_matrix.constData(),
                 ImGuizmo::TRANSLATE,
                 ImGuizmo::LOCAL,

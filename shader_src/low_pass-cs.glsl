@@ -230,15 +230,6 @@ void main() {
     }
 
 
-//    for (int z = 0; z < 3; ++z) {
-//        for (int y = 0; y < 3; ++y) {
-//            for (int x = 0; x < 3; ++x) {
-//                int idx = 9 * z + 3 * y + x;
-//                values[idx] = blur(coord + (ivec3(x, y, z) - 1));
-//            }
-//        }
-//    }
-
     vec4 v = vec4(0.0);
     for (int i = 0; i < 27; ++i) {
         if (values[i].a > v.a) {
@@ -246,7 +237,7 @@ void main() {
         }
     }
     if (v.a < 0.01) {
-        imageStore(outputVolumeImage, target, vec4(0.0));
+        imageStore(outputVolumeImage, target, vec4(0.0, 0.0, 0.0, v.a));
     } else {
         imageStore(outputVolumeImage, target, v);
     }

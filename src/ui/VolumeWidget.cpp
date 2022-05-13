@@ -32,7 +32,6 @@ VolumeWidget::VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
     ref{nullptr}
 {
     setMouseTracking(true);
-    setCursor(Qt::CursorShape::CrossCursor);
 //    qDebug() << "create volume widget";
 }
 

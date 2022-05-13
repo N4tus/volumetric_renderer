@@ -64,7 +64,7 @@ void main() {
         ray_pos += step_direction;
         c++;
     } while(nonWhitespacedistance > distance(whitespaceStartVolCoord, ray_pos) && c < 3000 / quality);
-    if (value == 0.0) {
+    if (value == vec4(0.0)) {
         discard;
     }
     fragmentColor = vec4(value.rgb * value.a, 1.0);
