@@ -3,7 +3,6 @@ layout(local_size_x=4, local_size_y=4, local_size_z=4) in;
 
 layout(r32f, binding = 0) uniform image3D inputVolumeImage;
 layout(rgba32f, binding = 1) uniform image3D outputVolumeImage;
-layout(r32ui, binding = 2) uniform uimage1D outputHistogramImage;
 
 ivec3 offset(ivec3 p, ivec3 o) {
     return clamp(p+o,ivec3(0,0,0),imageSize(inputVolumeImage)-1);
@@ -28,9 +27,6 @@ void main(void)
 
     vec3 gradient = vec3(left-right,bottom-top,front-back);
     float magnitude = length(gradient);
-
-    int pos = int(value*float(imageSize(outputHistogramImage)-1));
-    imageAtomicAdd(outputHistogramImage,pos,1u);
 
     imageStore(outputVolumeImage,coord,vec4(gradient, min(1.0, magnitude)));
 }

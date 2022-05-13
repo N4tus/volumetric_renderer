@@ -173,6 +173,7 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
         slice.showTranslate = false;
         slice.showScale = false;
         slice.showGlobalTranslate = false;
+        light->focus = 255;
         slice_positions->focus = render_index;
         update2(PropertyLinkType::SLICE_POSITIONS);
     } else if (event->key() == Qt::Key_T) {
@@ -184,6 +185,7 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
         slice.showRotate = false;
         slice.showScale = false;
         slice.showGlobalTranslate = false;
+        light->focus = 255;
         slice_positions->focus = render_index;
         update2(PropertyLinkType::SLICE_POSITIONS);
     } else if (event->key() == Qt::Key_F || event->key() == Qt::Key_Z) {
@@ -195,6 +197,7 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
         slice.showRotate = false;
         slice.showTranslate = false;
         slice.showGlobalTranslate = false;
+        light->focus = 255;
         slice_positions->focus = render_index;
         update2(PropertyLinkType::SLICE_POSITIONS);
     } else if (event->key() == Qt::Key_G) {
@@ -206,6 +209,7 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
         slice.showRotate = false;
         slice.showTranslate = false;
         slice.showScale = false;
+        light->focus = 255;
         slice_positions->focus = render_index;
         update2(PropertyLinkType::SLICE_POSITIONS);
     }
@@ -216,6 +220,10 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
         } else {
             light->focus = render_index;
         }
+        slice.showRotate = false;
+        slice.showTranslate = false;
+        slice.showScale = false;
+        slice.showGlobalTranslate = false;
         update2(PropertyLinkType::LIGHT);
     }
     update();

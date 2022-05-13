@@ -63,8 +63,7 @@ fn ShaderEnvironment::createShaders() -> void {
     createCompute(low_pass, "texture low pass", "low_pass");
 
     createShader(histogram, "histogram", "matrix_quad", "histogram_quad");
-    createCompute(histogram_gradient, "histogram gradient", "histogram_gradient");
-    createCompute(histogram_postprocess, "histogram postprocess", "histogram_postprocess");
+    createCompute(gradient, "gradient", "gradient");
 
     createShader(depth_texture, "depth_texture", "depth_texture_quad", "depth_texture_quad");
     createShader(line_renderer, "line renderer", "line_renderer", "line_renderer");
@@ -95,10 +94,8 @@ fn ShaderEnvironment::reload() -> void {
 
     histogram.removeAllShaders();
     histogram.release();
-    histogram_gradient.removeAllShaders();
-    histogram_gradient.release();
-    histogram_postprocess.removeAllShaders();
-    histogram_postprocess.release();
+    gradient.removeAllShaders();
+    gradient.release();
 
     depth_texture.removeAllShaders();
     depth_texture.release();

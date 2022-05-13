@@ -12,6 +12,8 @@
 
 #include <QObject>
 #include <QOpenGLExtraFunctions>
+#include <QFutureWatcher>
+
 #include "volume.h"
 #include "ShaderEnvironment.h"
 #include "GLTex.h"
@@ -40,21 +42,29 @@ public:
 signals:
     fn newVolumeTransFnUpdate() -> void;
     fn newVolumeDataRendererUpdate() -> void;
+    fn setCursor(Qt::CursorShape cursor) -> void;
 
 public slots:
     fn overrideVolume(MoveCell<Volume> vol) -> void;
     fn deleteTexture() -> void;
 
+private slots:
+    fn doComputeShader() -> void;
+
 private:
     fn init() -> void;
 
 private:
+    using HistogramFuture = Option<MoveCell<std::pair<std::vector<f32>, Volume>>>;
+
     std::shared_ptr<ShaderEnvironment> shader_env;
     Option<Volume> volume;
     GLTex tex;
     GLTex gradient;
     GLTex histogram;
     bool initialized;
+
+    QFutureWatcher<HistogramFuture>* histogram_future;
 };
 
 

@@ -226,6 +226,9 @@ fn DataRenderer::renderContour(const ContourRenderer& cr) -> void {
 
 fn DataRenderer::renderImGuiVolume(const VolumeRenderer& r) -> void {
     renderGuiOverlay([this, r](){
+        if (let& vol{ vol_tex->getVolume() }; vol && slice_positions->focus == render_index && slice_positions->shared) {
+            renderSliceGuiInteractions(*vol);
+        }
         renderLightWidget();
         renderViewManipulation();
     });
@@ -233,6 +236,9 @@ fn DataRenderer::renderImGuiVolume(const VolumeRenderer& r) -> void {
 
 fn DataRenderer::renderImGuiXRay(const XRayRenderer& r) -> void {
     renderGuiOverlay([this, r](){
+        if (let& vol{ vol_tex->getVolume() }; vol && slice_positions->focus == render_index && slice_positions->shared) {
+            renderSliceGuiInteractions(*vol);
+        }
         renderLightWidget();
         renderViewManipulation();
     });
@@ -241,63 +247,8 @@ fn DataRenderer::renderImGuiXRay(const XRayRenderer& r) -> void {
 fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
     renderGuiOverlay([this, r](){
         renderLightWidget();
-        if (let& volume{ vol_tex->getVolume() }; volume && slice_positions->focus == render_index) {
-            ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
-            if (slice.showRotate) {
-                let v{modelView() * slice_positions->translateMatrix * slice_positions->globalTranslationMatrix };
-                if (ImGuizmo::Manipulate(
-                        v.constData(),
-                        perspective_matrix.constData(),
-                        ImGuizmo::ROTATE,
-                        ImGuizmo::LOCAL,
-                        slice_positions->rotateMatrix.data()
-                )) {
-                    slice_positions->normal1 = slice_positions->rotateMatrix.mapVector(QVector3D{1.0, 0.0, 0.0});
-                    slice_positions->normal2 = slice_positions->rotateMatrix.mapVector(QVector3D{0.0, 1.0, 0.0});
-                    slice_positions->normal3 = slice_positions->rotateMatrix.mapVector(QVector3D{0.0, 0.0, 1.0});
-                    update2(PropertyLinkType::SLICE_POSITIONS);
-                }
-            } else if (slice.showTranslate) {
-                QVector3D volSize{
-                        static_cast<f32>(volume->width) * volume->spacing_x,
-                        static_cast<f32>(volume->height) * volume->spacing_y,
-                        static_cast<f32>(volume->depth) * volume->spacing_z,
-                };
-                let m{ std::max({volSize.x(), volSize.y(), volSize.z()}) };
-                let v{modelView() * slice_positions->globalTranslationMatrix};
-                if (ImGuizmo::Manipulate(
-                        v.constData(),
-                        perspective_matrix.constData(),
-                        ImGuizmo::TRANSLATE,
-                        ImGuizmo::LOCAL,
-                        slice_positions->translateMatrix.data()
-                )) {
-                    slice_positions->center = (slice_positions->translateMatrix * QVector4D{0.0, 0.0, 0.0, -1.0}).toVector3D() / (volSize / m);
-                    update2(PropertyLinkType::SLICE_POSITIONS);
-                }
-            } else if (slice.showScale) {
-                if (ImGuizmo::Manipulate(
-                        modelView().constData(),
-                        perspective_matrix.constData(),
-                        ImGuizmo::SCALE,
-                        ImGuizmo::LOCAL,
-                        slice_positions->scaleMatrix.data()
-                )) {
-                    slice_positions->scale = slice_positions->scaleMatrix.mapVector(QVector3D{1.0, 1.0, 1.0});
-                    update2(PropertyLinkType::SLICE_POSITIONS);
-                }
-            } else if (slice.showGlobalTranslate) {
-                if (ImGuizmo::Manipulate(
-                        modelView().constData(),
-                        perspective_matrix.constData(),
-                        ImGuizmo::TRANSLATE,
-                        ImGuizmo::LOCAL,
-                        slice_positions->globalTranslationMatrix.data()
-                )) {
-                    slice_positions->globalCenter = (slice_positions->globalTranslationMatrix * QVector4D{0.0, 0.0, 0.0, 1.0}).toVector3D();
-                    update2(PropertyLinkType::SLICE_POSITIONS);
-                }
-            }
+        if (let& vol{ vol_tex->getVolume() }; vol && slice_positions->focus == render_index) {
+            renderSliceGuiInteractions(*vol);
         }
         renderViewManipulation();
     });
@@ -596,6 +547,65 @@ fn DataRenderer::basicMouseInteraction(QMouseEvent* event) -> Option<PropertyLin
     }
 
     return None;
+}
+
+fn DataRenderer::renderSliceGuiInteractions(const Volume& vol) -> void {
+    ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
+    if (slice.showRotate) {
+        let v{modelView() * slice_positions->translateMatrix * slice_positions->globalTranslationMatrix };
+        if (ImGuizmo::Manipulate(
+                v.constData(),
+                perspective_matrix.constData(),
+                ImGuizmo::ROTATE,
+                ImGuizmo::LOCAL,
+                slice_positions->rotateMatrix.data()
+        )) {
+            slice_positions->normal1 = slice_positions->rotateMatrix.mapVector(QVector3D{1.0, 0.0, 0.0});
+            slice_positions->normal2 = slice_positions->rotateMatrix.mapVector(QVector3D{0.0, 1.0, 0.0});
+            slice_positions->normal3 = slice_positions->rotateMatrix.mapVector(QVector3D{0.0, 0.0, 1.0});
+            update2(PropertyLinkType::SLICE_POSITIONS);
+        }
+    } else if (slice.showTranslate) {
+        QVector3D volSize{
+                static_cast<f32>(vol.width) * vol.spacing_x,
+                static_cast<f32>(vol.height) * vol.spacing_y,
+                static_cast<f32>(vol.depth) * vol.spacing_z,
+        };
+        let m{ std::max({volSize.x(), volSize.y(), volSize.z()}) };
+        let v{modelView() * slice_positions->globalTranslationMatrix};
+        if (ImGuizmo::Manipulate(
+                v.constData(),
+                perspective_matrix.constData(),
+                ImGuizmo::TRANSLATE,
+                ImGuizmo::LOCAL,
+                slice_positions->translateMatrix.data()
+        )) {
+            slice_positions->center = (slice_positions->translateMatrix * QVector4D{0.0, 0.0, 0.0, -1.0}).toVector3D() / (volSize / m);
+            update2(PropertyLinkType::SLICE_POSITIONS);
+        }
+    } else if (slice.showScale) {
+        if (ImGuizmo::Manipulate(
+                modelView().constData(),
+                perspective_matrix.constData(),
+                ImGuizmo::SCALE,
+                ImGuizmo::LOCAL,
+                slice_positions->scaleMatrix.data()
+        )) {
+            slice_positions->scale = slice_positions->scaleMatrix.mapVector(QVector3D{1.0, 1.0, 1.0});
+            update2(PropertyLinkType::SLICE_POSITIONS);
+        }
+    } else if (slice.showGlobalTranslate) {
+        if (ImGuizmo::Manipulate(
+                modelView().constData(),
+                perspective_matrix.constData(),
+                ImGuizmo::TRANSLATE,
+                ImGuizmo::LOCAL,
+                slice_positions->globalTranslationMatrix.data()
+        )) {
+            slice_positions->globalCenter = (slice_positions->globalTranslationMatrix * QVector4D{0.0, 0.0, 0.0, 1.0}).toVector3D();
+            update2(PropertyLinkType::SLICE_POSITIONS);
+        }
+    }
 }
 
 fn DataRenderer::renderLightWidget() -> void {

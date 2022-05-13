@@ -64,6 +64,9 @@ MainApp::MainApp(Option<QString> fileToLoad, QWidget *parent) :
             );
         }
     });
+    connect(&*volTex, &VolumeTexture::setCursor, [this](Qt::CursorShape cursor){
+        setCursor(cursor);
+    });
 
     let headerLayout{ new QVBoxLayout{} };
     headerLayout->setContentsMargins(0, 0, 0, 0);
@@ -110,10 +113,13 @@ fn MainApp::loadDat() -> void {
     }
     volume_reading_future = new QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>{};
     connect(volume_reading_future, &QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>::finished, this, &MainApp::volumeLoaded);
-    read_volume_dat_with_dialog(*volume_reading_future, this);
+    if (read_volume_dat_with_dialog(*volume_reading_future, this)) {
+        setCursor(Qt::CursorShape::WaitCursor);
+    }
 }
 
 fn MainApp::volumeLoaded() -> void {
+    setCursor(Qt::CursorShape::ArrowCursor);
     if (volume_reading_future) {
         let vol{ volume_reading_future->result() };
         if (vol) {

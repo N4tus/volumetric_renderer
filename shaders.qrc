@@ -6,8 +6,7 @@
         <file>shader_src/cube-fs.glsl</file>
         <file>shader_src/depth_texture_quad-vs.glsl</file>
         <file>shader_src/depth_texture_quad-fs.glsl</file>
-        <file>shader_src/histogram_gradient-cs.glsl</file>
-        <file>shader_src/histogram_postprocess-cs.glsl</file>
+        <file>shader_src/gradient-cs.glsl</file>
         <file>shader_src/histogram_quad-fs.glsl</file>
         <file>shader_src/line_renderer-vs.glsl</file>
         <file>shader_src/line_renderer-fs.glsl</file>

@@ -136,6 +136,7 @@ VerticalArea::VerticalArea(
 {
     setContentsMargins(0, 0, 0, 0);
     setHandleWidth(10);
+    setCursor(Qt::CursorShape::CrossCursor);
 }
 
 

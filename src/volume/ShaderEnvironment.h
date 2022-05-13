@@ -39,8 +39,7 @@ public:
     QOpenGLShaderProgram low_pass;
 
     QOpenGLShaderProgram histogram;
-    QOpenGLShaderProgram histogram_gradient;
-    QOpenGLShaderProgram histogram_postprocess;
+    QOpenGLShaderProgram gradient;
 
     QOpenGLShaderProgram depth_texture;
     QOpenGLShaderProgram line_renderer;

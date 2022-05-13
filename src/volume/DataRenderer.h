@@ -100,6 +100,7 @@ private: // implemented in renderer.cpp
     fn renderGuiOverlay(std::invocable<> auto fun) -> void;
     fn renderViewManipulation() -> void;
     fn basicMouseInteraction(QMouseEvent* event) -> Option<PropertyLinkType>;
+    fn renderSliceGuiInteractions(const Volume& vol) -> void;
     /// the second parameter is a pointer, because c++ does not support putting a reference in an Option.
     /// That means nullptr is used as the None variant.
     fn renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight, std::invocable<QOpenGLShaderProgram&> auto fun) -> void;
