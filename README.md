@@ -1,5 +1,8 @@
 # vis_project
 
+## Example
+![Screenshot](Example.png)
+
 ## setup
 This project uses CMake, C++20, and Qt6.2. You also need to set the environment variable `CMAKE_PREFIX_PATH`
 to the cmake folder of your Qt installation (for example on linux: `CMAKE_PREFIX_PATH=~/Qt/6.2.2/gcc_64/lib/cmake`).  
