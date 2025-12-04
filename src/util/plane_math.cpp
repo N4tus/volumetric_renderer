@@ -17,7 +17,7 @@ struct CartesianPlane {
     f32 d;
 };
 
-fn rayToPlane(
+auto rayToPlane(
         QVector3D rayOrig,
         QVector3D rayDir,
         CartesianPlane plane
@@ -93,22 +93,22 @@ IntersectionPolygon::IntersectionPolygon(QVector3D normal, QVector3D center) {
     });
 }
 
-fn IntersectionPolygon::as_span() -> std::span<QVector3D> {
+auto IntersectionPolygon::as_span() -> std::span<QVector3D> {
     return {points.begin(), points.begin() + point_count};
 }
 
-fn IntersectionPolygon::as_span() const -> std::span<const QVector3D> {
+auto IntersectionPolygon::as_span() const -> std::span<const QVector3D> {
     return {points.begin(), points.begin() + point_count};
 }
 
-fn IntersectionPolygon::data() -> void* {
+auto IntersectionPolygon::data() -> void* {
     return points.data();
 }
 
-fn IntersectionPolygon::data() const -> const void* {
+auto IntersectionPolygon::data() const -> const void* {
     return points.data();
 }
 
-fn IntersectionPolygon::count() const -> i32 {
+auto IntersectionPolygon::count() const -> i32 {
     return static_cast<i32>(point_count);
 }

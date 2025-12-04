@@ -24,28 +24,28 @@ class SideCard : public QWidget {
 public:
     SideCard(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv, std::shared_ptr<VolumeTexture> volume, QWidget* parent = nullptr);
 
-    fn renderSettings() -> RenderSettings*;
+    auto renderSettings() -> RenderSettings*;
 
 public slots:
-    fn addedSegment() -> void;
-    fn addSegment() -> void;
+    auto addedSegment() -> void;
+    auto addSegment() -> void;
 
 private slots:
-    fn init() -> void;
+    auto init() -> void;
 
 
 signals:
-    fn renderTransFn() -> void;
-    fn ready() -> void;
-    fn setTransferFunction(TransFnIndex transFn, Option<LinkToken> tFnLinkToken) -> void;
+    auto renderTransFn() -> void;
+    auto ready() -> void;
+    auto setTransferFunction(TransFnIndex transFn, Option<LinkToken> tFnLinkToken) -> void;
 
-    fn showVolumeInfo(QString name, u32 x, u32 y, u32 z) -> void;
-    fn updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -> void;
-    fn updateQuality(RendererIndex idx, GeneralData event) -> void;
-    fn updateXray(RendererIndex idx, XRayData event) -> void;
-    fn updateVolume(RendererIndex idx, VolumeData event) -> void;
-    fn updateSlice(RendererIndex idx, SliceData event) -> void;
-    fn updateLight(RendererIndex idx, LightData event) -> void;
+    auto showVolumeInfo(QString name, u32 x, u32 y, u32 z) -> void;
+    auto updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -> void;
+    auto updateQuality(RendererIndex idx, GeneralData event) -> void;
+    auto updateXray(RendererIndex idx, XRayData event) -> void;
+    auto updateVolume(RendererIndex idx, VolumeData event) -> void;
+    auto updateSlice(RendererIndex idx, SliceData event) -> void;
+    auto updateLight(RendererIndex idx, LightData event) -> void;
 
 private:
     std::shared_ptr<VolumeTexture> volume_tex;
@@ -59,6 +59,7 @@ private:
 
     QPushButton* add_segment_btn;
 };
+
 
 
 #endif //VIS_PROJECT_SIDECARD_H

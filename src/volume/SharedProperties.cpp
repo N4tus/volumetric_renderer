@@ -8,7 +8,7 @@ SharedProperties::SharedProperties() : camera_position_properties{}
 { }
 
 template<Property P>
-fn SharedProperties::getCheckedElement(
+auto SharedProperties::getCheckedElement(
         std::vector<PropertyElement<P>>& properties,
         LinkToken token
 ) -> SharedProperties::PropertyElement<P>* {
@@ -34,7 +34,7 @@ auto SharedProperties::requestLinkToken(std::vector<PropertyElement<P>>& propert
 }
 
 template<Property P>
-fn SharedProperties::removeLinkToken(std::vector<PropertyElement<P>>& properties, LinkToken token) -> bool {
+auto SharedProperties::removeLinkToken(std::vector<PropertyElement<P>>& properties, LinkToken token) -> bool {
     if (let element{ getCheckedElement(properties, token)}; element) {
         if (element->linked_renderers->empty()) {
             element->data = std::make_shared<P>();
@@ -46,7 +46,7 @@ fn SharedProperties::removeLinkToken(std::vector<PropertyElement<P>>& properties
 }
 
 template<Property P>
-fn SharedProperties::addLink(
+auto SharedProperties::addLink(
         std::vector<PropertyElement<P>>& properties,
         LinkToken token,
         RendererIndex rIdx
@@ -62,7 +62,7 @@ fn SharedProperties::addLink(
 }
 
 template<Property P>
-fn SharedProperties::removeLink(std::vector<PropertyElement<P>>& properties, LinkToken token, RendererIndex rIdx) -> bool {
+auto SharedProperties::removeLink(std::vector<PropertyElement<P>>& properties, LinkToken token, RendererIndex rIdx) -> bool {
     if (let element{ getCheckedElement(properties, token)}; element) {
         let it{ std::remove(element->linked_renderers->begin(), element->linked_renderers->end(), rIdx) };
         element->linked_renderers->erase(it, element->linked_renderers->end());
@@ -72,7 +72,7 @@ fn SharedProperties::removeLink(std::vector<PropertyElement<P>>& properties, Lin
 }
 
 template<Property P>
-fn SharedProperties::isLinked(std::vector<PropertyElement<P>>& properties, RendererIndex rIdx) -> bool {
+auto SharedProperties::isLinked(std::vector<PropertyElement<P>>& properties, RendererIndex rIdx) -> bool {
     return std::ranges::any_of(properties, [rIdx](const PropertyElement<P>& element){
         let end{ element.linked_renderers->end() };
         return std::find(element.linked_renderers->begin(), end, rIdx) != end;
@@ -80,14 +80,14 @@ fn SharedProperties::isLinked(std::vector<PropertyElement<P>>& properties, Rende
 }
 
 template<Property P>
-fn SharedProperties::removeAllLinks(std::vector<PropertyElement<P>>& properties, RendererIndex rIdx) -> void {
+auto SharedProperties::removeAllLinks(std::vector<PropertyElement<P>>& properties, RendererIndex rIdx) -> void {
     for (let& element : properties) {
         let end{ std::remove(element.linked_renderers->begin(), element.linked_renderers->end(), rIdx) };
         element.linked_renderers->erase(end, element.linked_renderers->end());
     }
 }
 
-fn SharedProperties::getProperty(LinkToken token) -> Option<LinkProperty> {
+auto SharedProperties::getProperty(LinkToken token) -> Option<LinkProperty> {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch (token.type) {
         case PropertyLinkType::CAMERA_POS:
@@ -119,7 +119,7 @@ fn SharedProperties::getProperty(LinkToken token) -> Option<LinkProperty> {
     return None;
 }
 
-fn SharedProperties::getLinkedRenderers(LinkToken token) -> Option<std::shared_ptr<std::vector<RendererIndex>>> {
+auto SharedProperties::getLinkedRenderers(LinkToken token) -> Option<std::shared_ptr<std::vector<RendererIndex>>> {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch (token.type) {
         case PropertyLinkType::CAMERA_POS:
@@ -151,7 +151,7 @@ fn SharedProperties::getLinkedRenderers(LinkToken token) -> Option<std::shared_p
     return None;
 }
 
-fn SharedProperties::requestToken(PropertyLinkType linkType) -> LinkToken {
+auto SharedProperties::requestToken(PropertyLinkType linkType) -> LinkToken {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch (linkType) {
         case PropertyLinkType::CAMERA_POS:
@@ -168,7 +168,7 @@ fn SharedProperties::requestToken(PropertyLinkType linkType) -> LinkToken {
     qFatal("switch-case is missing other cases");
 }
 
-fn SharedProperties::removeToken(LinkToken token) -> bool {
+auto SharedProperties::removeToken(LinkToken token) -> bool {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch(token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
@@ -185,7 +185,7 @@ fn SharedProperties::removeToken(LinkToken token) -> bool {
     qFatal("switch-case is missing other cases");
 }
 
-fn SharedProperties::tokenInUse(LinkToken token) -> bool {
+auto SharedProperties::tokenInUse(LinkToken token) -> bool {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch(token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
@@ -219,7 +219,7 @@ fn SharedProperties::tokenInUse(LinkToken token) -> bool {
 
 
 
-fn SharedProperties::addLink(LinkToken token, RendererIndex index) -> Option<std::pair<LinkProperty, bool>> {
+auto SharedProperties::addLink(LinkToken token, RendererIndex index) -> Option<std::pair<LinkProperty, bool>> {
     if (isLinked(token.type, index)) {
         return None;
     }
@@ -239,7 +239,7 @@ fn SharedProperties::addLink(LinkToken token, RendererIndex index) -> Option<std
     qFatal("switch-case is missing other cases");
 }
 
-fn SharedProperties::removeLink(LinkToken token, RendererIndex index) -> bool {
+auto SharedProperties::removeLink(LinkToken token, RendererIndex index) -> bool {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch(token.type) {
         case PropertyLinkType::CAMERA_POS:
@@ -256,7 +256,7 @@ fn SharedProperties::removeLink(LinkToken token, RendererIndex index) -> bool {
     qFatal("switch-case is missing other cases");
 }
 
-fn SharedProperties::isLinked(PropertyLinkType linkType, RendererIndex index) -> bool {
+auto SharedProperties::isLinked(PropertyLinkType linkType, RendererIndex index) -> bool {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS:
@@ -273,7 +273,7 @@ fn SharedProperties::isLinked(PropertyLinkType linkType, RendererIndex index) ->
     qFatal("switch-case is missing other cases");
 }
 
-fn SharedProperties::removeAllLinks(RendererIndex idx) -> void {
+auto SharedProperties::removeAllLinks(RendererIndex idx) -> void {
     static_assert(PROPERTY_LINK_COUNT == 5, "consider all cases");
     removeAllLinks(camera_position_properties, idx);
     removeAllLinks(camera_zoom_properties, idx);

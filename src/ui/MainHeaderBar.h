@@ -33,21 +33,21 @@ public:
     ~MainHeaderBar() override;
 
 public slots:
-    fn dragStart(LinkTokenWidget* origin) -> void;
-    fn removeToken(LinkTokenWidget* origin, LinkToken token) -> void;
-    fn computeRemovable(QPoint pos, LinkToken token) -> void;
-    fn createNewToken() -> void;
+    auto dragStart(LinkTokenWidget* origin) -> void;
+    auto removeToken(LinkTokenWidget* origin, LinkToken token) -> void;
+    auto computeRemovable(QPoint pos, LinkToken token) -> void;
+    auto createNewToken() -> void;
 
 signals:
-    fn loadData() -> void;
-    fn answerRemovable(QPoint pos, bool removable, LinkToken token) -> void;
+    auto loadData() -> void;
+    auto answerRemovable(QPoint pos, bool removable, LinkToken token) -> void;
 
 #ifdef QT_DEBUG
-    fn reloadShader() -> void;
+    auto reloadShader() -> void;
 #endif
 
 private:
-    fn colorForType(PropertyLinkType type) -> QColor;
+    auto colorForType(PropertyLinkType type) -> QColor;
 
 private:
     Ui::MainHeaderBar *ui;
@@ -55,6 +55,7 @@ private:
     std::shared_ptr<SharedProperties> properties;
     std::shared_ptr<ColorStore> color_store;
 };
+
 
 
 #endif //VIS_PROJECT_MAINHEADERBAR_H

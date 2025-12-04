@@ -41,7 +41,7 @@ DataRendererStore::DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std:
 }
 
 
-fn DataRendererStore::requestNew(VolumeWidget* volWidget) -> Option<RendererIndex> {
+auto DataRendererStore::requestNew(VolumeWidget* volWidget) -> Option<RendererIndex> {
     if (let freeIdx{ findFree() }; freeIdx){
         RendererIndex newIdx { *freeIdx, getGenerationByIdx(*freeIdx) };
         assert(trans_fn_gens[*freeIdx].free);
@@ -58,7 +58,7 @@ fn DataRendererStore::requestNew(VolumeWidget* volWidget) -> Option<RendererInde
     }
 }
 
-fn DataRendererStore::requestNewTransFn() -> TransFnIndex {
+auto DataRendererStore::requestNewTransFn() -> TransFnIndex {
     for (auto[i, gen, freeTFn] : trans_fn_gens
                      | enumerate
                      | drop(6)
@@ -78,49 +78,49 @@ fn DataRendererStore::requestNewTransFn() -> TransFnIndex {
     return TransFnIndex{ i, 0 };
 }
 
-fn DataRendererStore::get(RendererIndex idx) -> DataRenderer* {
+auto DataRendererStore::get(RendererIndex idx) -> DataRenderer* {
     if (getGenerationByIdx(idx.index) == idx.generation){
         return getRendererByIdx(idx.index);
     }
     return nullptr;
 }
 
-fn DataRendererStore::get(RendererIndex idx) const -> const DataRenderer* {
+auto DataRendererStore::get(RendererIndex idx) const -> const DataRenderer* {
     if (getGenerationByIdx(idx.index) == idx.generation){
         return getRendererByIdx(idx.index);
     }
     return nullptr;
 }
 
-fn DataRendererStore::getTransFn(TransFnIndex idx) -> TransferFunction* {
+auto DataRendererStore::getTransFn(TransFnIndex idx) -> TransferFunction* {
     if (idx.index < trans_fn_gens.size() && !trans_fn_gens[idx.index].free && trans_fn_gens[idx.index].generation == idx.generation){
         return &trans_fns[idx.index];
     }
     return nullptr;
 }
 
-fn DataRendererStore::getTransFn(TransFnIndex idx) const -> const TransferFunction* {
+auto DataRendererStore::getTransFn(TransFnIndex idx) const -> const TransferFunction* {
     if (idx.index < trans_fn_gens.size() && !trans_fn_gens[idx.index].free && trans_fn_gens[idx.index].generation == idx.generation){
         return &trans_fns[idx.index];
     }
     return nullptr;
 }
 
-fn DataRendererStore::operator[](RendererIndex idx) -> DataRenderer* {
+auto DataRendererStore::operator[](RendererIndex idx) -> DataRenderer* {
     if (getGenerationByIdx(idx.index) == idx.generation){
         return getRendererByIdx(idx.index);
     }
     return nullptr;
 }
 
-fn DataRendererStore::operator[](RendererIndex idx) const -> const DataRenderer* {
+auto DataRendererStore::operator[](RendererIndex idx) const -> const DataRenderer* {
     if (getGenerationByIdx(idx.index) == idx.generation){
         return getRendererByIdx(idx.index);
     }
     return nullptr;
 }
 
-fn DataRendererStore::findFree() const -> Option<u8> {
+auto DataRendererStore::findFree() const -> Option<u8> {
     if (free & F0) {
         return 0;
     }
@@ -142,7 +142,7 @@ fn DataRendererStore::findFree() const -> Option<u8> {
     return None;
 }
 
-fn DataRendererStore::getRendererByIdx(u8 idx) -> DataRenderer* {
+auto DataRendererStore::getRendererByIdx(u8 idx) -> DataRenderer* {
     switch(idx) {
         case 0:
             return &r0;
@@ -161,7 +161,7 @@ fn DataRendererStore::getRendererByIdx(u8 idx) -> DataRenderer* {
     }
 }
 
-fn DataRendererStore::getRendererByIdx(u8 idx) const -> const DataRenderer* {
+auto DataRendererStore::getRendererByIdx(u8 idx) const -> const DataRenderer* {
     switch(idx) {
         case 0:
             return &r0;
@@ -180,7 +180,7 @@ fn DataRendererStore::getRendererByIdx(u8 idx) const -> const DataRenderer* {
     }
 }
 
-fn DataRendererStore::getGenerationByIdx(u8 idx) const -> u8 {
+auto DataRendererStore::getGenerationByIdx(u8 idx) const -> u8 {
     switch(idx) {
         case 0:
             return g0;
@@ -199,7 +199,7 @@ fn DataRendererStore::getGenerationByIdx(u8 idx) const -> u8 {
     }
 }
 
-fn DataRendererStore::getFreeByIdx(u8 idx) const -> u8 {
+auto DataRendererStore::getFreeByIdx(u8 idx) const -> u8 {
     switch(idx) {
         case 0:
             return F0;
@@ -218,7 +218,7 @@ fn DataRendererStore::getFreeByIdx(u8 idx) const -> u8 {
     }
 }
 
-fn DataRendererStore::remove(TransFnIndex tIdx) -> bool {
+auto DataRendererStore::remove(TransFnIndex tIdx) -> bool {
     if (tIdx.index < 6) {
         // cannot remove transfer function of a Data Renderer without remove the DataRenderer itself
         return false;
@@ -233,7 +233,7 @@ fn DataRendererStore::remove(TransFnIndex tIdx) -> bool {
     return false;
 }
 
-fn DataRendererStore::removeRenderer(RendererIndex rIdx) -> bool {
+auto DataRendererStore::removeRenderer(RendererIndex rIdx) -> bool {
     // there is always a transfer-function for a renderer, since it cannot be removed.
     trans_fn_gens[rIdx.index].generation++;
     trans_fn_gens[rIdx.index].free = true;
@@ -287,15 +287,15 @@ fn DataRendererStore::removeRenderer(RendererIndex rIdx) -> bool {
     return false;
 }
 
-fn DataRendererStore::begin() -> DataRendererStore::DataRendererStoreIter {
+auto DataRendererStore::begin() -> DataRendererStore::DataRendererStoreIter {
     return DataRendererStore::DataRendererStoreIter(this, 0);
 }
 
-fn DataRendererStore::end() -> DataRendererStore::DataRendererStoreIter {
+auto DataRendererStore::end() -> DataRendererStore::DataRendererStoreIter {
     return DataRendererStore::DataRendererStoreIter(this, 6);
 }
 
-fn DataRendererStore::deleteTextures() -> void {
+auto DataRendererStore::deleteTextures() -> void {
     for (auto& tFn : trans_fns) {
         tFn.deleteTexture();
     }

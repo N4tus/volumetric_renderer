@@ -34,13 +34,13 @@ public:
     );
 
 public slots:
-    fn putHeaderInPlace() -> void;
+    auto putHeaderInPlace() -> void;
 
 signals:
-    fn reloadShader() -> void;
+    auto reloadShader() -> void;
 
 protected:
-    fn instantiate() -> void override;
+    auto instantiate() -> void override;
 
 private:
     std::shared_ptr<UpdateDispatcher> dispatcher;
@@ -64,7 +64,7 @@ public:
     );
 
 protected:
-    fn newElement() -> InstanceElement* override;
+    auto newElement() -> InstanceElement* override;
 
 private:
     std::shared_ptr<UpdateDispatcher> dispatcher;
@@ -87,7 +87,7 @@ public:
     ~VerticalElement() override;
 
 protected:
-    fn instantiate() -> void override;
+    auto instantiate() -> void override;
 
 private:
     std::shared_ptr<UpdateDispatcher> dispatcher;
@@ -108,23 +108,23 @@ public:
 			QWidget *parent = nullptr
     );
 
-    fn setInitialWidget(VolumeWidget* widget) -> void;
-    fn initialWidget() -> VolumeWidget*;
-    fn takeNeedInitialWidget() -> bool;
-    fn saveVolumeWidget(VolumeWidget* volWid) -> void;
-    fn setSaveLayout(QVBoxLayout* saveLayout) -> void;
-    fn transferFunctionGroup() -> QButtonGroup*;
+    auto setInitialWidget(VolumeWidget* widget) -> void;
+    auto initialWidget() -> VolumeWidget*;
+    auto takeNeedInitialWidget() -> bool;
+    auto saveVolumeWidget(VolumeWidget* volWid) -> void;
+    auto setSaveLayout(QVBoxLayout* saveLayout) -> void;
+    auto transferFunctionGroup() -> QButtonGroup*;
 
 signals:
-    fn ready() -> void;
-    fn selectTransferFunction(TransFnIndex tIdx, Option<LinkToken> tFnLinkToken) -> void;
+    auto ready() -> void;
+    auto selectTransferFunction(TransFnIndex tIdx, Option<LinkToken> tFnLinkToken) -> void;
 
 public slots:
-    fn addSingleElement() -> void;
-    fn volumeWidgetReady() -> void;
+    auto addSingleElement() -> void;
+    auto volumeWidgetReady() -> void;
 
 protected:
-    fn newElement() -> InstanceElement* override;
+    auto newElement() -> InstanceElement* override;
 
 private:
     std::shared_ptr<UpdateDispatcher> dispatcher;
@@ -136,6 +136,7 @@ private:
     QVBoxLayout* save_layout;
     QButtonGroup* transfer_function_group;
 };
+
 
 
 #endif //VIS_PROJECT_VIEWAREA_H

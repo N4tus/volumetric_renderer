@@ -29,30 +29,30 @@ public:
 
     VolumeTexture(std::shared_ptr<ShaderEnvironment> shaderEnv);
 
-    fn bind() -> void;
-    fn unbind() -> void;
-    fn bindGradient() -> void;
-    fn unbindGradient() -> void;
-    fn bindHistogram() -> void;
-    fn unbindHistogram() -> void;
-    fn getVolume() -> Option<Volume>&;
-    fn getVolume() const -> const Option<Volume>&;
+    auto bind() -> void;
+    auto unbind() -> void;
+    auto bindGradient() -> void;
+    auto unbindGradient() -> void;
+    auto bindHistogram() -> void;
+    auto unbindHistogram() -> void;
+    auto getVolume() -> Option<Volume>&;
+    auto getVolume() const -> const Option<Volume>&;
 
 
 signals:
-    fn newVolumeTransFnUpdate() -> void;
-    fn newVolumeDataRendererUpdate() -> void;
-    fn setCursor(Qt::CursorShape cursor) -> void;
+    auto newVolumeTransFnUpdate() -> void;
+    auto newVolumeDataRendererUpdate() -> void;
+    auto setCursor(Qt::CursorShape cursor) -> void;
 
 public slots:
-    fn overrideVolume(MoveCell<Volume> vol) -> void;
-    fn deleteTexture() -> void;
+    auto overrideVolume(MoveCell<Volume> vol) -> void;
+    auto deleteTexture() -> void;
 
 private slots:
-    fn doComputeShader() -> void;
+    auto doComputeShader() -> void;
 
 private:
-    fn init() -> void;
+    auto init() -> void;
 
 private:
     using HistogramFuture = Option<MoveCell<std::pair<std::vector<f32>, Volume>>>;

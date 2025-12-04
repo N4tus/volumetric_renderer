@@ -72,7 +72,7 @@ DataRenderer::DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_pt
     });
 }
 
-fn DataRenderer::init(VolumeWidget* volWid, TransFnIndex tIdx) -> void {
+auto DataRenderer::init(VolumeWidget* volWid, TransFnIndex tIdx) -> void {
     if (!initialized && volWid != nullptr) {
         // don't initialize, if there is no VolumeWidget given
         initializeOpenGLFunctions();
@@ -94,11 +94,11 @@ fn DataRenderer::init(VolumeWidget* volWid, TransFnIndex tIdx) -> void {
     initRenderer();
 }
 
-fn DataRenderer::detachFromRenderer() -> void {
+auto DataRenderer::detachFromRenderer() -> void {
 //    vol_wid = nullptr;
 }
 
-fn DataRenderer::update(u32 count) -> void {
+auto DataRenderer::update(u32 count) -> void {
     update_count = count;
 #ifdef Q_TEST
     render();
@@ -107,11 +107,11 @@ fn DataRenderer::update(u32 count) -> void {
 #endif
 }
 
-fn DataRenderer::update2(PropertyLinkType type) -> void {
+auto DataRenderer::update2(PropertyLinkType type) -> void {
     vol_wid->update2(type);
 }
 
-fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
+auto DataRenderer::mouseMove(QMouseEvent* event) -> void {
     if (!ImGuizmo::IsOver() && !ImGuizmo::IsUsing() && mouse_pressed) {
         let pos{ event->position() };
         current_x = static_cast<f32>(pos.x());
@@ -140,7 +140,7 @@ fn DataRenderer::mouseMove(QMouseEvent* event) -> void {
     }
 }
 
-fn DataRenderer::mousePress(QMouseEvent* event) -> void {
+auto DataRenderer::mousePress(QMouseEvent* event) -> void {
     mouse_pressed = true;
     let pos{ event->position() };
     current_x = static_cast<f32>(pos.x());
@@ -152,12 +152,12 @@ fn DataRenderer::mousePress(QMouseEvent* event) -> void {
     update(2);
 }
 
-fn DataRenderer::mouseRelease(QMouseEvent* event) -> void {
+auto DataRenderer::mouseRelease(QMouseEvent* event) -> void {
     mouse_pressed = false;
     update(2);
 }
 
-fn DataRenderer::keyPress(QKeyEvent* event) -> void {
+auto DataRenderer::keyPress(QKeyEvent* event) -> void {
     // R: rotate
     // T: translate
     // G: global translate
@@ -229,10 +229,10 @@ fn DataRenderer::keyPress(QKeyEvent* event) -> void {
     update();
 }
 
-fn DataRenderer::keyRelease(QKeyEvent* event) -> void {
+auto DataRenderer::keyRelease(QKeyEvent* event) -> void {
 }
 
-fn DataRenderer::mouseScroll(QWheelEvent* event) -> void{
+auto DataRenderer::mouseScroll(QWheelEvent* event) -> void{
     if (!ImGuizmo::IsOver() && !ImGuizmo::IsUsing()) {
         if(mouseZoom(event)){
             update2(PropertyLinkType::CAMERA_ZOOM);
@@ -243,7 +243,7 @@ fn DataRenderer::mouseScroll(QWheelEvent* event) -> void{
 
 }
 
-fn DataRenderer::render() -> void {
+auto DataRenderer::render() -> void {
     if (needs_redraw) {
         TRY(renderer_fbo).bind();
 
@@ -303,7 +303,7 @@ fn DataRenderer::render() -> void {
     }
 }
 
-fn DataRenderer::reinit(const Renderer& rend) -> void {
+auto DataRenderer::reinit(const Renderer& rend) -> void {
     std::visit(overloaded{
         [this](const VolumeRenderer& r){reinitVolume(r);},
         [this](const XRayRenderer& r){reinitXRay(r);},
@@ -315,7 +315,7 @@ fn DataRenderer::reinit(const Renderer& rend) -> void {
     }, rend);
 }
 
-fn DataRenderer::initRenderer() -> void {
+auto DataRenderer::initRenderer() -> void {
     std::visit(overloaded{
         [this](const VolumeRenderer& r){initVolume(r);},
         [this](const XRayRenderer& r){initXRay(r);},
@@ -327,14 +327,14 @@ fn DataRenderer::initRenderer() -> void {
     }, renderer);
 }
 
-fn DataRenderer::renderChange(Renderer r) -> void {
+auto DataRenderer::renderChange(Renderer r) -> void {
     reinit(r);
     renderer = r;
     markForRedraw();
     update();
 }
 
-fn DataRenderer::resize(i32 w, i32 h) -> void {
+auto DataRenderer::resize(i32 w, i32 h) -> void {
     width = w;
     height = h;
     let aspectRatio{ static_cast<f32>(w) / static_cast<f32>(h) };
@@ -354,15 +354,15 @@ fn DataRenderer::resize(i32 w, i32 h) -> void {
     white_space_skip_end = Fbo{width, height};
 }
 
-fn DataRenderer::markForRedraw() -> void {
+auto DataRenderer::markForRedraw() -> void {
     needs_redraw = true;
 }
 
-fn DataRenderer::needsRedraw() -> bool {
+auto DataRenderer::needsRedraw() -> bool {
     return needs_redraw;
 }
 
-fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
+auto DataRenderer::link(LinkProperty property, bool firstLink) -> void {
     std::visit(overloaded{
         [this, firstLink](CameraPositionProperty& cameraPosition) {
             if (firstLink) {
@@ -423,7 +423,7 @@ fn DataRenderer::link(LinkProperty property, bool firstLink) -> void {
     }, property);
 }
 
-fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
+auto DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS: {
@@ -467,11 +467,11 @@ fn DataRenderer::unlink(PropertyLinkType linkType, bool lastLink) -> void {
 }
 
 
-fn DataRenderer::getTransferFunctionIndex() -> TransFnIndex {
+auto DataRenderer::getTransferFunctionIndex() -> TransFnIndex {
     return trans_fn->transfer_fn_idx;
 }
 
-fn DataRenderer::createSettingsUpdateSignal() -> SettingsUpdateSignal {
+auto DataRenderer::createSettingsUpdateSignal() -> SettingsUpdateSignal {
     return SettingsUpdateSignal{
         .quality = general,
         .xray{
@@ -483,30 +483,30 @@ fn DataRenderer::createSettingsUpdateSignal() -> SettingsUpdateSignal {
     };
 }
 
-fn DataRenderer::qualityUpdate(GeneralData data) -> void {
+auto DataRenderer::qualityUpdate(GeneralData data) -> void {
     general = data;
     markForRedraw();
     update();
 }
 
-fn DataRenderer::xRayUpdate(XRayData data) -> void {
+auto DataRenderer::xRayUpdate(XRayData data) -> void {
     xray = data;
     markForRedraw();
     update();
 }
 
-fn DataRenderer::volumeUpdate(VolumeData data) -> void {
+auto DataRenderer::volumeUpdate(VolumeData data) -> void {
     volume = data;
     markForRedraw();
     update();
 }
 
-fn DataRenderer::sliceUpdate(SliceData data) -> void {
+auto DataRenderer::sliceUpdate(SliceData data) -> void {
     slice_positions->data = data;
     update2(PropertyLinkType::SLICE_POSITIONS);
 }
 
-fn DataRenderer::lightUpdate(LightData data) -> void {
+auto DataRenderer::lightUpdate(LightData data) -> void {
     light->data = data;
     update2(PropertyLinkType::LIGHT);
 }

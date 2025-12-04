@@ -36,7 +36,7 @@ public:
         return mode;
     };
 
-    inline constexpr fn toggle() noexcept -> void {
+    inline constexpr auto toggle() noexcept -> void {
         mode = !mode;
     };
 
@@ -62,7 +62,7 @@ public:
         return mode;
     };
 
-    inline constexpr fn toggle() noexcept -> void {
+    inline constexpr auto toggle() noexcept -> void {
         mode = !mode;
     };
 
@@ -102,5 +102,6 @@ struct SettingsUpdateSignal{
     SliceData slice;
     LightData light;
 };
+
 
 #endif //VIS_PROJECT_RENDER_SETTINGS_EVENT_H

@@ -35,49 +35,49 @@ class UpdateDispatcher : public QObject{
 public:
     UpdateDispatcher(std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<ShaderEnvironment> shaderEnv, QObject* parent = nullptr);
 
-    fn requestRenderer(VolumeWidget* volWidget) -> Option<RendererIndex>;
-    fn removeRender(RendererIndex rIdx) -> bool;
-    fn cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex>;
-    fn globalUpdate(RendererIndex idx) -> void;
-    fn updateAll() -> void;
-    fn link(RendererIndex idx, LinkProperty property, bool firstLink) -> void;
-    fn unlink(RendererIndex idx, PropertyLinkType linkType, bool lastLink) -> void;
-    fn setRenderer(RendererIndex rIdx, Renderer renderer) -> void;
+    auto requestRenderer(VolumeWidget* volWidget) -> Option<RendererIndex>;
+    auto removeRender(RendererIndex rIdx) -> bool;
+    auto cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex>;
+    auto globalUpdate(RendererIndex idx) -> void;
+    auto updateAll() -> void;
+    auto link(RendererIndex idx, LinkProperty property, bool firstLink) -> void;
+    auto unlink(RendererIndex idx, PropertyLinkType linkType, bool lastLink) -> void;
+    auto setRenderer(RendererIndex rIdx, Renderer renderer) -> void;
 
-    fn resize(RendererIndex idx, i32 w, i32 h) -> void;
-    fn render(RendererIndex idx) -> void;
-    fn mouseRelease(RendererIndex idx, QMouseEvent* event) -> void;
-    fn mousePress(RendererIndex idx, QMouseEvent* event) -> void;
-    fn mouseMove(RendererIndex idx, QMouseEvent* event) -> void;
-    fn mouseScroll(RendererIndex idx, QWheelEvent* event) -> void;
-    fn keyPress(RendererIndex idx, QKeyEvent* event) -> void;
-    fn keyRelease(RendererIndex idx, QKeyEvent* event) -> void;
+    auto resize(RendererIndex idx, i32 w, i32 h) -> void;
+    auto render(RendererIndex idx) -> void;
+    auto mouseRelease(RendererIndex idx, QMouseEvent* event) -> void;
+    auto mousePress(RendererIndex idx, QMouseEvent* event) -> void;
+    auto mouseMove(RendererIndex idx, QMouseEvent* event) -> void;
+    auto mouseScroll(RendererIndex idx, QWheelEvent* event) -> void;
+    auto keyPress(RendererIndex idx, QKeyEvent* event) -> void;
+    auto keyRelease(RendererIndex idx, QKeyEvent* event) -> void;
 
-    fn markForRedraw(std::span<const RendererIndex> other_renderers) -> void;
-    fn detachFromRenderer(RendererIndex idx) -> void;
+    auto markForRedraw(std::span<const RendererIndex> other_renderers) -> void;
+    auto detachFromRenderer(RendererIndex idx) -> void;
 
-//    fn getTransFn(RendererIndex idx) ->
-    fn getTransFn(TransFnIndex idx) -> TransferFunction*;
-    fn getTransFn(TransFnIndex idx) const -> const TransferFunction*;
-    fn removeTransFn(TransFnIndex idx) -> void;
+//    auto getTransFn(RendererIndex idx) ->
+    auto getTransFn(TransFnIndex idx) -> TransferFunction*;
+    auto getTransFn(TransFnIndex idx) const -> const TransferFunction*;
+    auto removeTransFn(TransFnIndex idx) -> void;
 
-    fn startAnimation(RendererIndex idx, PropertyLinkType linkType) -> void;
-    fn stopAnimation(RendererIndex idx, PropertyLinkType linkType) -> void;
+    auto startAnimation(RendererIndex idx, PropertyLinkType linkType) -> void;
+    auto stopAnimation(RendererIndex idx, PropertyLinkType linkType) -> void;
 
-    fn sampleTransFn(TransFnIndex idx) -> void;
-    fn getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> Option<TransFnIndex>;
-    fn createSettingsUpdateSignal(RendererIndex rIdx) -> Option<SettingsUpdateSignal>;
-    fn qualityUpdate(RendererIndex rIdx, GeneralData data) -> void;
-    fn xRayUpdate(RendererIndex rIdx, XRayData data) -> void;
-    fn volumeUpdate(RendererIndex rIdx, VolumeData data) -> void;
-    fn sliceUpdate(RendererIndex rIdx, SliceData data) -> void;
-    fn lightUpdate(RendererIndex rIdx, LightData data) -> void;
+    auto sampleTransFn(TransFnIndex idx) -> void;
+    auto getTransferFunctionIndexForRenderer(RendererIndex rIdx) -> Option<TransFnIndex>;
+    auto createSettingsUpdateSignal(RendererIndex rIdx) -> Option<SettingsUpdateSignal>;
+    auto qualityUpdate(RendererIndex rIdx, GeneralData data) -> void;
+    auto xRayUpdate(RendererIndex rIdx, XRayData data) -> void;
+    auto volumeUpdate(RendererIndex rIdx, VolumeData data) -> void;
+    auto sliceUpdate(RendererIndex rIdx, SliceData data) -> void;
+    auto lightUpdate(RendererIndex rIdx, LightData data) -> void;
 
 public slots:
-    fn deleteTextures() -> void;
+    auto deleteTextures() -> void;
 
 private slots:
-    fn animationUpdate() -> void;
+    auto animationUpdate() -> void;
 
 private:
     DataRendererStore all_renderers;

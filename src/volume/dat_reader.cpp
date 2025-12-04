@@ -7,7 +7,7 @@
 #include <QtConcurrent/QtConcurrent>
 #include "dat_reader.h"
 
-fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolumeDatError> {
+auto read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolumeDatError> {
     QFile file{name};
     if (!file.open(QIODevice::ReadOnly)){
         return tl::make_unexpected(ReadVolumeDatError::DAT_FILE_NOT_FOUND);
@@ -56,7 +56,7 @@ fn read_volume_dat(const std::filesystem::path& name) -> Result<Volume, ReadVolu
     };
 }
 
-fn read_volume_dat_with_dialog(QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>& watcher, QWidget* parent) -> bool {
+auto read_volume_dat_with_dialog(QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>& watcher, QWidget* parent) -> bool {
     let fileName{ QFileDialog::getOpenFileName(parent, "Open Volume File", "", "*.dat") };
     if (fileName.isEmpty()){
         return false;

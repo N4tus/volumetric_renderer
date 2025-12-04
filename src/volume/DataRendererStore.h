@@ -44,31 +44,31 @@ public:
 public:
     DataRendererStore(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> geoEnv, std::shared_ptr<ShaderEnvironment> shaderEnv);
 
-    fn removeRenderer(RendererIndex rIdx) -> bool;
-    fn remove(TransFnIndex tIdx) -> bool;
-    fn requestNew(VolumeWidget* volWidget) -> Option<RendererIndex>;
-    fn requestNewTransFn() -> TransFnIndex;
-    fn get(RendererIndex idx) -> DataRenderer*;
-    fn get(RendererIndex idx) const -> const DataRenderer*;
+    auto removeRenderer(RendererIndex rIdx) -> bool;
+    auto remove(TransFnIndex tIdx) -> bool;
+    auto requestNew(VolumeWidget* volWidget) -> Option<RendererIndex>;
+    auto requestNewTransFn() -> TransFnIndex;
+    auto get(RendererIndex idx) -> DataRenderer*;
+    auto get(RendererIndex idx) const -> const DataRenderer*;
 
-    fn getTransFn(TransFnIndex idx) -> TransferFunction*;
+    auto getTransFn(TransFnIndex idx) -> TransferFunction*;
 
-    fn getTransFn(TransFnIndex idx) const -> const TransferFunction*;
+    auto getTransFn(TransFnIndex idx) const -> const TransferFunction*;
 
-    fn begin() -> DataRendererStoreIter;
-    fn end() -> DataRendererStoreIter;
+    auto begin() -> DataRendererStoreIter;
+    auto end() -> DataRendererStoreIter;
 
-    fn deleteTextures() -> void;
+    auto deleteTextures() -> void;
 
-    fn operator[](RendererIndex idx) -> DataRenderer*;
-    fn operator[](RendererIndex idx) const -> const DataRenderer*;
+    auto operator[](RendererIndex idx) -> DataRenderer*;
+    auto operator[](RendererIndex idx) const -> const DataRenderer*;
 
 private:
-    fn findFree() const -> Option<u8>;
-    fn getRendererByIdx(u8) -> DataRenderer*;
-    fn getRendererByIdx(u8) const -> const DataRenderer*;
-    fn getGenerationByIdx(u8) const -> u8;
-    fn getFreeByIdx(u8) const -> u8;
+    auto findFree() const -> Option<u8>;
+    auto getRendererByIdx(u8) -> DataRenderer*;
+    auto getRendererByIdx(u8) const -> const DataRenderer*;
+    auto getGenerationByIdx(u8) const -> u8;
+    auto getFreeByIdx(u8) const -> u8;
 
 private:
     struct TransFnGenEntry {

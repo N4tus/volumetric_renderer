@@ -128,7 +128,7 @@ target_include_directories(vis_project PRIVATE vendor/range-v3/include)
 target_include_directories(vis_project_tests PRIVATE vendor/range-v3/include)
 
 if(NOT MSVC)
-    target_compile_options(vis_project PUBLIC -fno-exceptions)
+    target_compile_options(vis_project PUBLIC -fno-exceptions -Wno-changes-meaning)
 endif()
 
 set(LIBS

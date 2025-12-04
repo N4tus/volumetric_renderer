@@ -42,7 +42,7 @@ struct TransFnIndex {
     /// For all basic (non shared) transfer-functions, the TransFnIndex and the RendererIndex have the same internal value
     /// and thus a converted to each other. Since they are potentially more transfer-functions than renderers,
     /// this method returns None in such a case.
-    fn convertToCorrespondingRendererIndex() -> Option<RendererIndex>;
+    auto convertToCorrespondingRendererIndex() -> Option<RendererIndex>;
 
 private:
     TransFnIndex(u8 index, u8 generation);

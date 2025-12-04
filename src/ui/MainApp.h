@@ -27,22 +27,22 @@ public:
     ~MainApp() override;
 
 public slots:
-    fn loadDat() -> void;
+    auto loadDat() -> void;
 
 signals:
-    fn datLoaded(MoveCell<Volume> volume) -> void;
-    fn closeRequest() -> void;
+    auto datLoaded(MoveCell<Volume> volume) -> void;
+    auto closeRequest() -> void;
 
 protected:
-    fn closeEvent(QCloseEvent* event) -> void override ;
+    auto closeEvent(QCloseEvent* event) -> void override ;
 
 private slots:
-    fn sideCardReady() -> void;
-    fn viewAreaReady() -> void;
-    fn volumeLoaded() -> void;
+    auto sideCardReady() -> void;
+    auto viewAreaReady() -> void;
+    auto volumeLoaded() -> void;
 
 private:
-    fn loadInitialFile() -> void;
+    auto loadInitialFile() -> void;
 
 private:
     ViewArea* view_area;
@@ -55,6 +55,7 @@ private:
 
     QFutureWatcher<Result<MoveCell<Volume>, ReadVolumeDatError>>* volume_reading_future;
 };
+
 
 
 #endif //VIS_PROJECT_MAINAPP_H

@@ -32,7 +32,7 @@ public:
         cell{ std::make_shared<MutexPair<T>>(std::move(t)) }
     {}
 
-    fn take() -> Option<T> {
+    auto take() -> Option<T> {
         std::lock_guard<std::mutex> guard(cell->m);
         Option<T> i{ std::nullopt };
         cell->t.swap(i);

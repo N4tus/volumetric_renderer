@@ -27,7 +27,7 @@ public:
 
     friend std::ostream & operator<<(std::ostream &out, const LinkToken& token);
 
-    inline fn linkType() const -> PropertyLinkType {
+    inline auto linkType() const -> PropertyLinkType {
         return type;
     };
 

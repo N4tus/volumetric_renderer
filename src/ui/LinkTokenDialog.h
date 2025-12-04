@@ -13,17 +13,18 @@
 #include "../volume/property_link.h"
 #include "../oxidize.h"
 
+#define auto auto
 class SelectColorButton : public QPushButton {
     Q_OBJECT
 public:
     SelectColorButton(QWidget* parent);
 
-    fn getColor() const -> const QColor&;
+    auto getColor() const -> const QColor&;
 
 public slots:
-    fn setColor(QColor c) -> void;
-    fn updateColor() -> void;
-    fn changeColor() -> void;
+    auto setColor(QColor c) -> void;
+    auto updateColor() -> void;
+    auto changeColor() -> void;
 
 private:
     QColor color;
@@ -34,12 +35,13 @@ class LinkTokenDialog : public QDialog{
 public:
     explicit LinkTokenDialog(QColor startColor, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
 
-    fn getData() -> Option<std::pair<PropertyLinkType, QColor>>;
+    auto getData() -> Option<std::pair<PropertyLinkType, QColor>>;
 
 private:
     SelectColorButton* color_btn;
     QComboBox* property_box;
 };
+
 
 
 #endif //VIS_PROJECT_LINKTOKENDIALOG_H

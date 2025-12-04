@@ -16,14 +16,14 @@ public:
     NO_COPY(ShaderEnvironment);
     ShaderEnvironment();
 
-    fn init() -> void;
+    auto init() -> void;
 
 private:
-    fn createShaders() -> void;
+    auto createShaders() -> void;
 
 #ifdef QT_DEBUG
 public slots:
-    fn reload() -> void;
+    auto reload() -> void;
 #endif
 
 public:

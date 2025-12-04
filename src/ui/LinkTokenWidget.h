@@ -36,23 +36,23 @@ Q_OBJECT
 public:
     ColorStore();
 
-    fn isValid(ColorIndex cIdx) -> bool;
-    fn getColor(ColorIndex cIdx) -> Option<QColor>;
+    auto isValid(ColorIndex cIdx) -> bool;
+    auto getColor(ColorIndex cIdx) -> Option<QColor>;
 
 private:
-    fn requestNew() -> ColorIndex;
-    fn setColor(ColorIndex cIdx, QColor c) -> void;
+    auto requestNew() -> ColorIndex;
+    auto setColor(ColorIndex cIdx, QColor c) -> void;
 
-    fn openColorDialog(ColorIndex cIdx) -> void;
+    auto openColorDialog(ColorIndex cIdx) -> void;
 
-    fn getColorFromIdx(ColorIndex cIdx) -> QColor*;
+    auto getColorFromIdx(ColorIndex cIdx) -> QColor*;
 
-    fn colorSelected(ColorIndex cIdx, QColor newColor) -> void;
-    fn colorPreviewSelected(ColorIndex cIdx, QColor previewColor) -> void;
-    fn colorRestore(ColorIndex cIdx) -> void;
+    auto colorSelected(ColorIndex cIdx, QColor newColor) -> void;
+    auto colorPreviewSelected(ColorIndex cIdx, QColor previewColor) -> void;
+    auto colorRestore(ColorIndex cIdx) -> void;
 
 signals:
-    fn colorChanged(ColorIndex cIdx, QColor c) -> void;
+    auto colorChanged(ColorIndex cIdx, QColor c) -> void;
 
 private:
 
@@ -98,26 +98,26 @@ public:
     /// This method creates another element in this group. It will share the LinkToken and also handle
     /// color changes for all grouped LinkTokenWidgets.
     /// clones are not deletable (the don't open the context-menu)
-    fn clone(QWidget* parent = nullptr) -> LinkTokenWidget*;
+    auto clone(QWidget* parent = nullptr) -> LinkTokenWidget*;
 
-    fn serdeRepresentation() -> LinkTokenWidgetSerde;
-    fn pixmap() -> QPixmap;
-    fn tokenType() const -> PropertyLinkType;
+    auto serdeRepresentation() -> LinkTokenWidgetSerde;
+    auto pixmap() -> QPixmap;
+    auto tokenType() const -> PropertyLinkType;
 
 public slots:
-    fn removeQueryResult(QPoint pos, bool removable, LinkToken token) -> void;
+    auto removeQueryResult(QPoint pos, bool removable, LinkToken token) -> void;
 
 signals:
-    fn dragStart(LinkTokenWidget* origin) -> void;
-    fn queryRemovable(QPoint pos, LinkToken token) -> void;
-    fn removeToken(LinkTokenWidget* self, LinkToken token) -> void;
+    auto dragStart(LinkTokenWidget* origin) -> void;
+    auto queryRemovable(QPoint pos, LinkToken token) -> void;
+    auto removeToken(LinkTokenWidget* self, LinkToken token) -> void;
 
 private slots:
-    fn applyColor(ColorIndex cIdx, QColor c) -> void;
+    auto applyColor(ColorIndex cIdx, QColor c) -> void;
 
 protected:
-    fn mouseReleaseEvent(QMouseEvent* event) -> void override;
-    fn mousePressEvent(QMouseEvent *event) -> void override;
+    auto mouseReleaseEvent(QMouseEvent* event) -> void override;
+    auto mousePressEvent(QMouseEvent *event) -> void override;
 
 private:
     LinkToken token;
@@ -126,6 +126,7 @@ private:
     QLabel* icon;
     bool deletable;
 };
+
 
 
 #endif //VIS_PROJECT_LINKTOKENWIDGET_H

@@ -10,7 +10,7 @@ GeometryEnvironment::GeometryEnvironment() :
 {
 }
 
-fn GeometryEnvironment::create() -> void {
+auto GeometryEnvironment::create() -> void {
     cube.create();
     quad.create();
 }

@@ -25,7 +25,7 @@ f32 Volume::operator[](VolumeIdx idx) const {
     return static_cast<f32>(data[index]) / std::numeric_limits<u16>::max();
 }
 
-fn Volume::buildTree() -> void {
+auto Volume::buildTree() -> void {
     blocks.clear();
     x_block_count = static_cast<i32>(std::ceil(static_cast<f32>(width) / static_cast<f32>(BLOCK_DIM)));
     y_block_count = static_cast<i32>(std::ceil(static_cast<f32>(height) / static_cast<f32>(BLOCK_DIM)));

@@ -106,7 +106,7 @@ MainApp::~MainApp() {
     delete ui;
 }
 
-fn MainApp::loadDat() -> void {
+auto MainApp::loadDat() -> void {
     if (volume_reading_future) {
         delete volume_reading_future;
         volume_reading_future = nullptr;
@@ -118,7 +118,7 @@ fn MainApp::loadDat() -> void {
     }
 }
 
-fn MainApp::volumeLoaded() -> void {
+auto MainApp::volumeLoaded() -> void {
     setCursor(Qt::CursorShape::ArrowCursor);
     if (volume_reading_future) {
         let vol{ volume_reading_future->result() };
@@ -145,23 +145,23 @@ fn MainApp::volumeLoaded() -> void {
     }
 }
 
-fn MainApp::sideCardReady() -> void {
+auto MainApp::sideCardReady() -> void {
     side_card_ready = true;
 //    qDebug() << "side card ready";
     loadInitialFile();
 }
 
-fn MainApp::viewAreaReady() -> void {
+auto MainApp::viewAreaReady() -> void {
     view_area_ready = true;
 //    qDebug() << "view area ready";
     loadInitialFile();
 }
 
-fn MainApp::closeEvent(QCloseEvent* event) -> void {
+auto MainApp::closeEvent(QCloseEvent* event) -> void {
     emit closeRequest();
 }
 
-fn MainApp::loadInitialFile() -> void {
+auto MainApp::loadInitialFile() -> void {
     if (side_card_ready && view_area_ready && file_to_load) {
 //        qDebug() << "load init file";
         auto vol{ read_volume_dat(std::filesystem::path{file_to_load->toStdString()}) };

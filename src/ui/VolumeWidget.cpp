@@ -35,7 +35,7 @@ VolumeWidget::VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::sh
 //    qDebug() << "create volume widget";
 }
 
-fn VolumeWidget::initializeGL() -> void {
+auto VolumeWidget::initializeGL() -> void {
 //    qDebug() << "init volume widget";
     initializeOpenGLFunctions();
     ref = QtImGui::initialize(this, false);
@@ -46,40 +46,40 @@ fn VolumeWidget::initializeGL() -> void {
     emit ready();
 }
 
-fn VolumeWidget::resizeGL(i32 w, i32 h) -> void {
+auto VolumeWidget::resizeGL(i32 w, i32 h) -> void {
     dispatcher->resize(data_renderer, w, h);
 }
 
-fn VolumeWidget::paintGL() -> void {
+auto VolumeWidget::paintGL() -> void {
     dispatcher->render(data_renderer);
 }
 
-fn VolumeWidget::mouseReleaseEvent(QMouseEvent* event) -> void {
+auto VolumeWidget::mouseReleaseEvent(QMouseEvent* event) -> void {
     dispatcher->mouseRelease(data_renderer, event);
 }
 
-fn VolumeWidget::mousePressEvent(QMouseEvent* event) -> void {
+auto VolumeWidget::mousePressEvent(QMouseEvent* event) -> void {
     dispatcher->mousePress(data_renderer, event);
 }
 
-fn VolumeWidget::mouseMoveEvent(QMouseEvent* event) -> void {
+auto VolumeWidget::mouseMoveEvent(QMouseEvent* event) -> void {
     setFocus();
     dispatcher->mouseMove(data_renderer, event);
 }
 
-fn VolumeWidget::wheelEvent(QWheelEvent* event) -> void {
+auto VolumeWidget::wheelEvent(QWheelEvent* event) -> void {
     dispatcher->mouseScroll(data_renderer, event);
 }
 
-fn VolumeWidget::keyPressEvent(QKeyEvent* event) -> void {
+auto VolumeWidget::keyPressEvent(QKeyEvent* event) -> void {
     dispatcher->keyPress(data_renderer, event);
 }
 
-fn VolumeWidget::keyReleaseEvent(QKeyEvent* event) -> void {
+auto VolumeWidget::keyReleaseEvent(QKeyEvent* event) -> void {
     dispatcher->keyRelease(data_renderer, event);
 }
 
-fn VolumeWidget::update2(PropertyLinkType link) -> void {
+auto VolumeWidget::update2(PropertyLinkType link) -> void {
     if (let linkedRenderers{ properties->getLinkedRenderers(getTokenByType(link)) }; linkedRenderers.has_value() && !(*linkedRenderers)->empty()) {
         dispatcher->markForRedraw(**linkedRenderers);
     } else {
@@ -89,7 +89,7 @@ fn VolumeWidget::update2(PropertyLinkType link) -> void {
     dispatcher->globalUpdate(data_renderer);
 }
 
-fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
+auto VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing cases");
     switch(linkType) {
         case PropertyLinkType::CAMERA_POS:
@@ -107,7 +107,7 @@ fn VolumeWidget::getTokenByType(PropertyLinkType linkType) -> LinkToken {
     }
 }
 
-fn VolumeWidget::link(LinkToken token) -> void {
+auto VolumeWidget::link(LinkToken token) -> void {
     if (let res{ properties->addLink(token, data_renderer) }; res){
         auto[property, firstLink]{ *res };
         static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing cases");
@@ -134,7 +134,7 @@ fn VolumeWidget::link(LinkToken token) -> void {
     }
 }
 
-fn VolumeWidget::unlink(LinkToken token) -> void {
+auto VolumeWidget::unlink(LinkToken token) -> void {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing cases");
     switch(token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
@@ -159,38 +159,38 @@ fn VolumeWidget::unlink(LinkToken token) -> void {
     dispatcher->unlink(data_renderer, token.linkType(), lastLink);
 }
 
-fn VolumeWidget::detachFromRenderer() -> void {
+auto VolumeWidget::detachFromRenderer() -> void {
     dispatcher->detachFromRenderer(data_renderer);
     properties->removeAllLinks(data_renderer);
 }
 
-fn VolumeWidget::dataRenderer() -> RendererIndex {
+auto VolumeWidget::dataRenderer() -> RendererIndex {
     return data_renderer;
 }
 
-fn VolumeWidget::transferFunction() -> TransFnIndex {
+auto VolumeWidget::transferFunction() -> TransFnIndex {
     let transFnOpt{ dispatcher->getTransferFunctionIndexForRenderer(data_renderer) };
     assert(transFnOpt);
     return *transFnOpt;
 }
 
-fn VolumeWidget::transferFunctionByIdx(TransFnIndex tIdx) -> TransferFunction* {
+auto VolumeWidget::transferFunctionByIdx(TransFnIndex tIdx) -> TransferFunction* {
     return dispatcher->getTransFn(tIdx);
 }
 
-fn VolumeWidget::startAnimation(PropertyLinkType linkType) -> void {
+auto VolumeWidget::startAnimation(PropertyLinkType linkType) -> void {
     dispatcher->startAnimation(data_renderer, linkType);
 }
 
-fn VolumeWidget::stopAnimation(PropertyLinkType linkType) -> void {
+auto VolumeWidget::stopAnimation(PropertyLinkType linkType) -> void {
     dispatcher->stopAnimation(data_renderer, linkType);
 }
 
-fn VolumeWidget::setRenderer(Renderer renderer) -> void {
+auto VolumeWidget::setRenderer(Renderer renderer) -> void {
     dispatcher->setRenderer(data_renderer, renderer);
 }
 
-fn VolumeWidget::transferFunctionSelected() -> void {
+auto VolumeWidget::transferFunctionSelected() -> void {
     let transFnLinkToken{ getTokenByType(PropertyLinkType::TRANSFER_FUNCTION) };
     emit showTransferFunction(transferFunction(), transFnLinkToken ? Option<LinkToken>{transFnLinkToken} : None);
     let sig{ dispatcher->createSettingsUpdateSignal(data_renderer) };
@@ -198,55 +198,55 @@ fn VolumeWidget::transferFunctionSelected() -> void {
     emit showRenderSettings(data_renderer, *sig);
 }
 
-fn VolumeWidget::transferFunctionDeselected() -> void {
+auto VolumeWidget::transferFunctionDeselected() -> void {
     emit showTransferFunction(TransFnIndex{}, None);
 }
 
-fn VolumeWidget::cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex> {
+auto VolumeWidget::cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex> {
     return dispatcher->cloneTransFn(tIdx);
 }
 
-fn VolumeWidget::removeTransFn(TransFnIndex tIdx) -> void {
+auto VolumeWidget::removeTransFn(TransFnIndex tIdx) -> void {
     dispatcher->removeTransFn(tIdx);
 }
 
-fn VolumeWidget::sampleTransferFunction() -> void {
+auto VolumeWidget::sampleTransferFunction() -> void {
     dispatcher->sampleTransFn(transferFunction());
 }
 
-fn VolumeWidget::notifyNewTransferFunction(TransFnIndex tIdx) -> void {
+auto VolumeWidget::notifyNewTransferFunction(TransFnIndex tIdx) -> void {
     emit updateTransFnWidgetIfCurrentlyDisplayed(tIdx, trans_fn_token ? Option<LinkToken>{trans_fn_token} : None);
 }
 
-fn VolumeWidget::notifyNewRenderSettings(SettingsUpdateSignal sig) -> void {
+auto VolumeWidget::notifyNewRenderSettings(SettingsUpdateSignal sig) -> void {
     emit updateRenderSettingsIfCurrentlyDisplayed(data_renderer, sig);
 }
 
-fn VolumeWidget::updateQuality(RendererIndex rIdx, GeneralData data) -> void {
+auto VolumeWidget::updateQuality(RendererIndex rIdx, GeneralData data) -> void {
     if (rIdx == data_renderer) {
         dispatcher->qualityUpdate(data_renderer, data);
     }
 }
 
-fn VolumeWidget::updateXray(RendererIndex rIdx, XRayData data) -> void {
+auto VolumeWidget::updateXray(RendererIndex rIdx, XRayData data) -> void {
     if (rIdx == data_renderer) {
         dispatcher->xRayUpdate(data_renderer, data);
     }
 }
 
-fn VolumeWidget::updateVolume(RendererIndex rIdx, VolumeData data) -> void {
+auto VolumeWidget::updateVolume(RendererIndex rIdx, VolumeData data) -> void {
     if (rIdx == data_renderer) {
         dispatcher->volumeUpdate(data_renderer, data);
     }
 }
 
-fn VolumeWidget::updateSlice(RendererIndex rIdx, SliceData data) -> void {
+auto VolumeWidget::updateSlice(RendererIndex rIdx, SliceData data) -> void {
     if (rIdx == data_renderer) {
         dispatcher->sliceUpdate(data_renderer, data);
     }
 }
 
-fn VolumeWidget::updateLight(RendererIndex rIdx, LightData data) -> void {
+auto VolumeWidget::updateLight(RendererIndex rIdx, LightData data) -> void {
     if (rIdx == data_renderer) {
         dispatcher->lightUpdate(data_renderer, data);
     }

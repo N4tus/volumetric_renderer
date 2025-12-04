@@ -36,7 +36,7 @@ struct Volume {
     Volume& operator=(Volume&& volume) = default;
 
     f32 operator[](VolumeIdx idx) const;
-    fn buildTree() -> void;
+    auto buildTree() -> void;
 
     u16 width{0}, height{0}, depth{0};
     f32 spacing_x{1.0}, spacing_y{1.0}, spacing_z{1.0};

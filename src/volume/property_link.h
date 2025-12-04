@@ -46,7 +46,7 @@ inline QDebug& operator<<(QDebug& debug, const PropertyLinkType& type) {
     return debug;
 }
 
-constexpr inline fn humanName(PropertyLinkType type) -> const char* {
+constexpr inline auto humanName(PropertyLinkType type) -> const char* {
     static_assert(PROPERTY_LINK_COUNT == 5, "switch-case is missing other cases");
     switch (type) {
         case PropertyLinkType::CAMERA_POS:
@@ -121,7 +121,7 @@ struct SlicePositions {
         shared{false}
     {}
 
-    inline fn getNormal(usize i) -> QVector3D& {
+    inline auto getNormal(usize i) -> QVector3D& {
         switch(i) {
             case 0:
                 return normal1;
@@ -133,7 +133,7 @@ struct SlicePositions {
         qFatal("normal out of range");
     }
 
-    inline fn getNormal(usize i) const -> const QVector3D& {
+    inline auto getNormal(usize i) const -> const QVector3D& {
         switch(i) {
             case 0:
                 return normal1;

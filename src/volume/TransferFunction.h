@@ -73,32 +73,32 @@ public:
         friend class TransferFunctionSamplerTest;
     };
 
-    fn renderHistogram() -> void;
-    fn init() -> void;
-    fn deinit() -> void;
-    fn renderCurves(QPainter& p) -> void;
-    fn mouseMove(QMouseEvent* event) -> bool;
-    fn mousePress(QMouseEvent* event) -> MousePressAction;
-    fn mouseRelease(QMouseEvent* event) -> bool;
-    fn mouseEnter(QEnterEvent* event) -> bool;
-    fn mouseLeave(QEvent* event) -> bool;
-    fn resize(i32 w, i32 h) -> void;
-    fn colorSelected(const QColor& color) -> bool;
-    fn addSegment() -> void;
-    fn segmentToAdd() -> bool;
-    fn bind() -> void;
-    fn bindVBPT(u32 unit) -> void;
+    auto renderHistogram() -> void;
+    auto init() -> void;
+    auto deinit() -> void;
+    auto renderCurves(QPainter& p) -> void;
+    auto mouseMove(QMouseEvent* event) -> bool;
+    auto mousePress(QMouseEvent* event) -> MousePressAction;
+    auto mouseRelease(QMouseEvent* event) -> bool;
+    auto mouseEnter(QEnterEvent* event) -> bool;
+    auto mouseLeave(QEvent* event) -> bool;
+    auto resize(i32 w, i32 h) -> void;
+    auto colorSelected(const QColor& color) -> bool;
+    auto addSegment() -> void;
+    auto segmentToAdd() -> bool;
+    auto bind() -> void;
+    auto bindVBPT(u32 unit) -> void;
 
-    fn unbind() -> void;
-    fn unbindVBPT(u32 unit) -> void;
+    auto unbind() -> void;
+    auto unbindVBPT(u32 unit) -> void;
 
-    fn cloneInto(TransferFunction& transFn) const -> void;
-    fn deleteTexture() -> void;
+    auto cloneInto(TransferFunction& transFn) const -> void;
+    auto deleteTexture() -> void;
 
-    fn sample() -> void;
+    auto sample() -> void;
 
-    fn visibleBlockPositions() -> std::span<QVector3D>;
-    fn visibleBlockPositions() const -> const std::span<const QVector3D>;
+    auto visibleBlockPositions() -> std::span<QVector3D>;
+    auto visibleBlockPositions() const -> const std::span<const QVector3D>;
 
 private:
     struct PointIdx {
@@ -106,15 +106,15 @@ private:
         u8 point;
     };
 
-    fn checkPointCollision(QVector2D mp) -> Option<PointIdx>;
-    fn sortAndCorrect() -> void;
-    fn removeSegment(PointIdx pIdx) -> bool;
+    auto checkPointCollision(QVector2D mp) -> Option<PointIdx>;
+    auto sortAndCorrect() -> void;
+    auto removeSegment(PointIdx pIdx) -> bool;
 
-    fn classifyTree(std::span<f32> sumAreaTable) -> void;
-    fn writeToTex(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
-    fn sample(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
+    auto classifyTree(std::span<f32> sumAreaTable) -> void;
+    auto writeToTex(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
+    auto sample(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void;
 
-    static fn buildSumAreaTable(std::span<std::array<f32, 4>> transferFn) -> std::vector<f32>;
+    static auto buildSumAreaTable(std::span<std::array<f32, 4>> transferFn) -> std::vector<f32>;
 
 private:
     std::vector<Segment> segments;

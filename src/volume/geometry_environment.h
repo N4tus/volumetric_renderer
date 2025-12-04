@@ -12,7 +12,7 @@ struct GeometryEnvironment {
     NO_COPY(GeometryEnvironment);
     GeometryEnvironment();
 
-    fn create() -> void;
+    auto create() -> void;
 
     GeometryBuffer cube;
     GeometryBuffer quad;

@@ -76,7 +76,7 @@ Fbo::~Fbo() {
     destroy();
 }
 
-fn Fbo::destroy() -> void {
+auto Fbo::destroy() -> void {
     if (fbo != 0) {
         glDeleteTextures(1, &tex);
         if (use_depth) {
@@ -86,7 +86,7 @@ fn Fbo::destroy() -> void {
     }
 }
 
-fn Fbo::bind() -> void {
+auto Fbo::bind() -> void {
     if (fbo != 0) {
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         if (use_depth) {
@@ -100,7 +100,7 @@ fn Fbo::bind() -> void {
     }
 }
 
-fn Fbo::unbind() -> void {
+auto Fbo::unbind() -> void {
     if (fbo != 0) {
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
     } else {
@@ -108,7 +108,7 @@ fn Fbo::unbind() -> void {
     }
 }
 
-fn Fbo::bindTex() -> void {
+auto Fbo::bindTex() -> void {
     if (fbo != 0) {
         glBindTexture(GL_TEXTURE_2D, tex);
     } else {
@@ -116,7 +116,7 @@ fn Fbo::bindTex() -> void {
     }
 }
 
-fn Fbo::unbindTex() -> void {
+auto Fbo::unbindTex() -> void {
     if (fbo != 0) {
         glBindTexture(GL_TEXTURE_2D, 0);
     } else {
@@ -124,19 +124,19 @@ fn Fbo::unbindTex() -> void {
     }
 }
 
-fn Fbo::bindDepth() -> void {
+auto Fbo::bindDepth() -> void {
     if (fbo != 0 && use_depth) {
         glBindTexture(GL_TEXTURE_2D, depth);
     }
 }
 
-fn Fbo::unbindDepth() -> void {
+auto Fbo::unbindDepth() -> void {
     if (fbo != 0 && use_depth) {
         glBindTexture(GL_TEXTURE_2D, 0);
     }
 }
 
-fn Fbo::takeDepth() -> u32 {
+auto Fbo::takeDepth() -> u32 {
     if (fbo != 0 && use_depth) {
         use_depth = false;
         let oldDepth{ depth };
@@ -145,7 +145,7 @@ fn Fbo::takeDepth() -> u32 {
     }
     return 0;
 }
-fn Fbo::takeDepth(u32 depthId) -> u32 {
+auto Fbo::takeDepth(u32 depthId) -> u32 {
     if (fbo != 0 && use_depth) {
         let oldDepth{ depth };
         depth = depthId;
@@ -153,7 +153,7 @@ fn Fbo::takeDepth(u32 depthId) -> u32 {
     }
     return 0;
 }
-fn Fbo::takeDepth(i32 newWidth, i32 newHeight) -> u32 {
+auto Fbo::takeDepth(i32 newWidth, i32 newHeight) -> u32 {
     if (fbo != 0 && use_depth) {
         let oldDepth{ depth };
 
@@ -169,7 +169,7 @@ fn Fbo::takeDepth(i32 newWidth, i32 newHeight) -> u32 {
     }
     return 0;
 }
-fn Fbo::useDepth(u32 depthId) -> void {
+auto Fbo::useDepth(u32 depthId) -> void {
     if (fbo != 0) {
         if (use_depth) {
             glDeleteTextures(1, &depth);
@@ -179,7 +179,7 @@ fn Fbo::useDepth(u32 depthId) -> void {
     }
 }
 
-fn Fbo::useDepth(i32 width, i32 height) -> void {
+auto Fbo::useDepth(i32 width, i32 height) -> void {
     if (fbo != 0) {
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         if (use_depth) {

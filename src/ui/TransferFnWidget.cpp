@@ -18,7 +18,7 @@ TransferFnWidget::TransferFnWidget(std::shared_ptr<UpdateDispatcher> dispatcher,
     setMouseTracking(true);
 }
 
-fn TransferFnWidget::setTransferFunction(TransFnIndex transFn, Option<LinkToken> tFnLinkToken) -> void {
+auto TransferFnWidget::setTransferFunction(TransFnIndex transFn, Option<LinkToken> tFnLinkToken) -> void {
     trans_fn = dispatcher->getTransFn(transFn);
     trans_fn_index = transFn;
     trans_fn_link_token = tFnLinkToken;
@@ -34,15 +34,15 @@ fn TransferFnWidget::setTransferFunction(TransFnIndex transFn, Option<LinkToken>
     update2();
 }
 
-fn TransferFnWidget::initializeGL() -> void {
+auto TransferFnWidget::initializeGL() -> void {
     initializeOpenGLFunctions();
 }
 
-fn TransferFnWidget::resizeGL(i32 w, i32 h) -> void {
+auto TransferFnWidget::resizeGL(i32 w, i32 h) -> void {
     TRY(trans_fn)->resize(w, h);
 }
 
-fn TransferFnWidget::paintGL() -> void {
+auto TransferFnWidget::paintGL() -> void {
     if (trans_fn) {
         QPainter p{this};
         p.setRenderHint(QPainter::Antialiasing);
@@ -54,11 +54,11 @@ fn TransferFnWidget::paintGL() -> void {
     }
 }
 
-fn TransferFnWidget::update2() -> void{
+auto TransferFnWidget::update2() -> void{
     update();
 }
 
-fn TransferFnWidget::mousePressEvent(QMouseEvent* event) -> void {
+auto TransferFnWidget::mousePressEvent(QMouseEvent* event) -> void {
     if (trans_fn) {
         let action { trans_fn->mousePress(event) };
         if (action == MousePressAction::Redraw) {
@@ -78,30 +78,30 @@ fn TransferFnWidget::mousePressEvent(QMouseEvent* event) -> void {
     }
 }
 
-fn TransferFnWidget::colorSelected(const QColor& color) -> void {
+auto TransferFnWidget::colorSelected(const QColor& color) -> void {
     if (trans_fn && trans_fn->colorSelected(color)) {
         update2();
     }
 }
 
-fn TransferFnWidget::mouseReleaseEvent(QMouseEvent* event) -> void {
+auto TransferFnWidget::mouseReleaseEvent(QMouseEvent* event) -> void {
     if (trans_fn && trans_fn->mouseRelease(event)) {
         update2();
     }
 }
 
-fn TransferFnWidget::mouseMoveEvent(QMouseEvent* event) -> void {
+auto TransferFnWidget::mouseMoveEvent(QMouseEvent* event) -> void {
     if (trans_fn && trans_fn->mouseMove(event)) {
         update2();
     }
 }
 
-fn TransferFnWidget::addSegment() -> void {
+auto TransferFnWidget::addSegment() -> void {
     TRY(trans_fn)->addSegment();
     else emit addedSegment();
 }
 
-fn TransferFnWidget::sampleTransFn() -> void {
+auto TransferFnWidget::sampleTransFn() -> void {
     if (trans_fn) {
         dispatcher->sampleTransFn(trans_fn_index);
 
@@ -121,13 +121,13 @@ fn TransferFnWidget::sampleTransFn() -> void {
     }
 }
 
-fn TransferFnWidget::enterEvent(QEnterEvent* event) -> void {
+auto TransferFnWidget::enterEvent(QEnterEvent* event) -> void {
     if (trans_fn && trans_fn->mouseEnter(event)) {
         update2();
     }
 }
 
-fn TransferFnWidget::leaveEvent(QEvent* event) -> void {
+auto TransferFnWidget::leaveEvent(QEvent* event) -> void {
     if (trans_fn && trans_fn->mouseLeave(event)) {
         update2();
     }

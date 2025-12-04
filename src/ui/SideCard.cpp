@@ -26,19 +26,19 @@ SideCard::SideCard(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr
     render_settings = new RenderSettings{};
 }
 
-fn SideCard::renderSettings() -> RenderSettings* {
+auto SideCard::renderSettings() -> RenderSettings* {
     return render_settings;
 }
 
-fn SideCard::addedSegment() -> void {
+auto SideCard::addedSegment() -> void {
     add_segment_btn->setDisabled(false);
 }
 
-fn SideCard::addSegment() -> void {
+auto SideCard::addSegment() -> void {
     add_segment_btn->setDisabled(true);
 }
 
-fn SideCard::init() -> void {
+auto SideCard::init() -> void {
     let mainLayout{ new QVBoxLayout{} };
     let btnLayout{ new QHBoxLayout{} };
     let layout{ new QVBoxLayout{} };

@@ -78,49 +78,49 @@ constinit u16 CUBE_LINE_INDEX_DATA[24] {
         3, 7,
 };
 
-fn GeometryBuffer::bind() -> void {
+auto GeometryBuffer::bind() -> void {
     vertex_buffer->bind();
     index_buffer->bind();
 }
 
-fn GeometryBuffer::unbind() -> void {
+auto GeometryBuffer::unbind() -> void {
     vertex_buffer->release();
     index_buffer->release();
 }
 
-fn GeometryBuffer::bindScaffold() -> void {
+auto GeometryBuffer::bindScaffold() -> void {
     vertex_buffer->bind();
     line_index_buffer->bind();
 }
 
-fn GeometryBuffer::unbindScaffold() -> void {
+auto GeometryBuffer::unbindScaffold() -> void {
     vertex_buffer->release();
     line_index_buffer->release();
 }
 
-fn GeometryBuffer::draw() -> void {
+auto GeometryBuffer::draw() -> void {
     glDrawElements(GL_TRIANGLES, static_cast<i32>(indices_count), GL_UNSIGNED_SHORT, nullptr);
 }
 
-fn GeometryBuffer::draw(u32 count) -> void {
+auto GeometryBuffer::draw(u32 count) -> void {
     if (count == 0) {
         return;
     }
     glDrawElementsInstanced(GL_TRIANGLES, static_cast<i32>(indices_count), GL_UNSIGNED_SHORT, nullptr, static_cast<i32>(count));
 }
 
-fn GeometryBuffer::drawScaffold() -> void {
+auto GeometryBuffer::drawScaffold() -> void {
     glDrawElements(GL_LINES, static_cast<i32>(line_indices_count), GL_UNSIGNED_SHORT, nullptr);
 }
 
-fn GeometryBuffer::drawScaffold(u32 count) -> void {
+auto GeometryBuffer::drawScaffold(u32 count) -> void {
     if (count == 0) {
         return;
     }
     glDrawElementsInstanced(GL_LINES, static_cast<i32>(line_indices_count), GL_UNSIGNED_SHORT, nullptr, static_cast<i32>(count));
 }
 
-fn GeometryBuffer::create() -> void {
+auto GeometryBuffer::create() -> void {
     if (!created) {
         initializeOpenGLFunctions();
         index_buffer->create();

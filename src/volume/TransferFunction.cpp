@@ -35,7 +35,7 @@ TransferFunction::TransferFunction(std::shared_ptr<VolumeTexture> volTex, std::s
     debug_index = debugIndex++;
 }
 
-fn TransferFunction::renderHistogram() -> void {
+auto TransferFunction::renderHistogram() -> void {
     glClearColor(1.0f,1.0f,1.0f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     shader->histogram.bind();
@@ -65,15 +65,15 @@ fn TransferFunction::renderHistogram() -> void {
     shader->histogram.release();
 }
 
-fn TransferFunction::init() -> void {
+auto TransferFunction::init() -> void {
     if (!initialized) {
 #ifndef Q_TEST
         initializeOpenGLFunctions();
 #endif
         initialized = true;
-//        qDebug() << "transfer fn initialized" << debug_index;
+//        qDebug() << "transfer auto initialized" << debug_index;
     } else {
-//        qDebug() << "transfer fn re-initialized" << debug_index;
+//        qDebug() << "transfer auto re-initialized" << debug_index;
     }
 
     trans_fn_tex->create1DImage(TRANS_FN_TEX_SIZE, QOpenGLTexture::RGBA32F);
@@ -98,7 +98,7 @@ fn TransferFunction::init() -> void {
     });
 }
 
-fn TransferFunction::deinit() -> void {
+auto TransferFunction::deinit() -> void {
     TRY(trans_fn_tex)->destroy();
     QObject::disconnect(volume_update_connection);
     segments.clear();
@@ -106,7 +106,7 @@ fn TransferFunction::deinit() -> void {
     blocks_visible.clear();
 }
 
-fn TransferFunction::renderCurves(QPainter& p) -> void {
+auto TransferFunction::renderCurves(QPainter& p) -> void {
     p.setPen(QColor{120, 120, 120});
     p.drawRect(RADIUS, RADIUS, static_cast<i32>(width) - 2*RADIUS, static_cast<i32>(height) - 2*RADIUS);
     for (let& seg : segments) {
@@ -129,7 +129,7 @@ fn TransferFunction::renderCurves(QPainter& p) -> void {
     }
 }
 
-fn TransferFunction::mouseMove(QMouseEvent* event) -> bool {
+auto TransferFunction::mouseMove(QMouseEvent* event) -> bool {
     let p{ event->pos() };
     DEFER(last_mouse_pos = p);
     if ((event->modifiers() & Qt::ControlModifier) && mouse_primary_down) {
@@ -148,7 +148,7 @@ fn TransferFunction::mouseMove(QMouseEvent* event) -> bool {
     return true;
 }
 
-fn TransferFunction::mousePress(QMouseEvent* event) -> MousePressAction {
+auto TransferFunction::mousePress(QMouseEvent* event) -> MousePressAction {
     let p{ event->pos() };
     last_mouse_pos = p;
     auto x{ static_cast<f32>(p.x() - RADIUS) / (width - 2*RADIUS) };
@@ -227,23 +227,23 @@ fn TransferFunction::mousePress(QMouseEvent* event) -> MousePressAction {
     }
 }
 
-fn TransferFunction::mouseRelease(QMouseEvent* event) -> bool {
+auto TransferFunction::mouseRelease(QMouseEvent* event) -> bool {
     selected_point = None;
     mouse_primary_down = false;
     return false;
 }
 
-fn TransferFunction::mouseEnter(QEnterEvent* event) -> bool {
+auto TransferFunction::mouseEnter(QEnterEvent* event) -> bool {
     mouse_hover = true;
     return false;
 }
 
-fn TransferFunction::mouseLeave(QEvent* event) -> bool {
+auto TransferFunction::mouseLeave(QEvent* event) -> bool {
     mouse_hover = false;
     return true;
 }
 
-fn TransferFunction::checkPointCollision(QVector2D mp) -> Option<PointIdx> {
+auto TransferFunction::checkPointCollision(QVector2D mp) -> Option<PointIdx> {
     u8 segmentIdx{ 0 };
     for (let& seg : segments) {
         u8 pointIdx{ 0 };
@@ -260,7 +260,7 @@ fn TransferFunction::checkPointCollision(QVector2D mp) -> Option<PointIdx> {
     return None;
 }
 
-fn TransferFunction::colorSelected(const QColor& color) -> bool {
+auto TransferFunction::colorSelected(const QColor& color) -> bool {
     if (selected_point_for_color) {
         segments[selected_point_for_color->segment].color = color;
         return true;
@@ -269,15 +269,15 @@ fn TransferFunction::colorSelected(const QColor& color) -> bool {
     }
 }
 
-fn TransferFunction::addSegment() -> void {
+auto TransferFunction::addSegment() -> void {
     segment_to_add = true;
 }
 
-fn TransferFunction::segmentToAdd() -> bool {
+auto TransferFunction::segmentToAdd() -> bool {
     return segment_to_add;
 }
 
-fn TransferFunction::sortAndCorrect() -> void {
+auto TransferFunction::sortAndCorrect() -> void {
     if (selected_point) {
         auto& seg{ segments[selected_point->segment] };
         for (auto[i, p] : seg.points | enumerate) {
@@ -293,7 +293,7 @@ fn TransferFunction::sortAndCorrect() -> void {
     }
 }
 
-fn TransferFunction::removeSegment(PointIdx pIdx) -> bool {
+auto TransferFunction::removeSegment(PointIdx pIdx) -> bool {
     segments.erase(segments.begin() + pIdx.segment);
     selected_point = None;
     selected_point_for_color = None;
@@ -306,32 +306,32 @@ fn TransferFunction::removeSegment(PointIdx pIdx) -> bool {
     }
 }
 
-fn TransferFunction::resize(i32 w, i32 h) -> void {
+auto TransferFunction::resize(i32 w, i32 h) -> void {
     width = static_cast<f32>(w);
     height = static_cast<f32>(h);
 }
 
-fn TransferFunction::writeToTex(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void {
+auto TransferFunction::writeToTex(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void {
     trans_fn_tex->setData(QOpenGLTexture::RGBA, QOpenGLTexture::Float32, buffer.data());
 }
 
-fn TransferFunction::bind() -> void {
+auto TransferFunction::bind() -> void {
     trans_fn_tex->bind();
 }
 
-fn TransferFunction::bindVBPT(u32 unit) -> void {
+auto TransferFunction::bindVBPT(u32 unit) -> void {
     glBindImageTexture(unit, visible_block_position_tex->textureId(), 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA32F);
 }
 
-fn TransferFunction::unbindVBPT(u32 unit) -> void {
+auto TransferFunction::unbindVBPT(u32 unit) -> void {
     glBindImageTexture(unit, 0, 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA32F);
 }
 
-fn TransferFunction::unbind() -> void {
+auto TransferFunction::unbind() -> void {
     trans_fn_tex->release();
 }
 
-fn TransferFunction::sample(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void {
+auto TransferFunction::sample(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buffer) -> void {
     std::vector<std::array<f32, TRANS_FN_TEX_SIZE>> segmentAlphaPoints{};
     segmentAlphaPoints.resize(segments.size());
 
@@ -380,7 +380,7 @@ fn TransferFunction::sample(std::span<std::array<f32, 4>, TRANS_FN_TEX_SIZE> buf
     }
 }
 
-fn TransferFunction::cloneInto(TransferFunction& transFn) const -> void {
+auto TransferFunction::cloneInto(TransferFunction& transFn) const -> void {
     // this is a deep copy
     transFn.segments = segments;
     transFn.width = width;
@@ -401,11 +401,11 @@ fn TransferFunction::cloneInto(TransferFunction& transFn) const -> void {
     transFn.visible_block_position_tex->setData(QOpenGLTexture::RGB, QOpenGLTexture::Float32, visible_block_positions.data());
 }
 
-fn TransferFunction::deleteTexture() -> void {
+auto TransferFunction::deleteTexture() -> void {
     TRY(*visible_block_position_tex).destroy();
 }
 
-fn TransferFunction::sample() -> void {
+auto TransferFunction::sample() -> void {
     if (auto& volume{ vol_tex->getVolume() }; volume) {
         std::array<std::array<f32, 4>, TRANS_FN_TEX_SIZE> transFnBuffer{};
         sample(std::span{ transFnBuffer });
@@ -416,7 +416,7 @@ fn TransferFunction::sample() -> void {
 }
 
 
-fn TransferFunction::classifyTree(const std::span<f32> sumAreaTable) -> void {
+auto TransferFunction::classifyTree(const std::span<f32> sumAreaTable) -> void {
     auto& volumeOpt{ vol_tex->getVolume() };
     assert(volumeOpt);
     auto& volume{ *volumeOpt };
@@ -470,7 +470,7 @@ fn TransferFunction::classifyTree(const std::span<f32> sumAreaTable) -> void {
     }
 }
 
-fn TransferFunction::buildSumAreaTable(std::span<std::array<f32, 4>> transferFn) -> std::vector<f32> {
+auto TransferFunction::buildSumAreaTable(std::span<std::array<f32, 4>> transferFn) -> std::vector<f32> {
     std::vector<f32> sumAreaTable(static_cast<isize>(transferFn.size()), 0.0f);
     let transferFnOpacity{ transferFn | MAP(it[3]) };
     std::exclusive_scan(
@@ -481,10 +481,10 @@ fn TransferFunction::buildSumAreaTable(std::span<std::array<f32, 4>> transferFn)
     return sumAreaTable;
 }
 
-fn TransferFunction::visibleBlockPositions() -> std::span<QVector3D> {
+auto TransferFunction::visibleBlockPositions() -> std::span<QVector3D> {
     return std::span{ visible_block_positions };
 }
 
-fn TransferFunction::visibleBlockPositions() const -> const std::span<const QVector3D> {
+auto TransferFunction::visibleBlockPositions() const -> const std::span<const QVector3D> {
     return std::span{ visible_block_positions };
 }

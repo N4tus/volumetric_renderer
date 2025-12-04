@@ -43,15 +43,15 @@ public:
     GeometryBuffer(GeometryBuffer&& buffer) = default;
     GeometryBuffer& operator=(GeometryBuffer&& buffer) = default;
 
-    fn bind() -> void;
-    fn unbind() -> void;
-    fn bindScaffold() -> void;
-    fn unbindScaffold() -> void;
-    fn draw() -> void;
-    fn draw(u32 count) -> void;
-    fn drawScaffold() -> void;
-    fn drawScaffold(u32 count) -> void;
-    fn create() -> void;
+    auto bind() -> void;
+    auto unbind() -> void;
+    auto bindScaffold() -> void;
+    auto unbindScaffold() -> void;
+    auto draw() -> void;
+    auto draw(u32 count) -> void;
+    auto drawScaffold() -> void;
+    auto drawScaffold(u32 count) -> void;
+    auto create() -> void;
 
 private:
     // static

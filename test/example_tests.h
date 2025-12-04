@@ -15,7 +15,7 @@ public:
     ParameterTest(bool upper);
 
 private slots:
-    fn doSomething() -> void;
+    auto doSomething() -> void;
 
 private:
     bool upper;
@@ -25,7 +25,7 @@ class SimpleTest : public QObject {
     Q_OBJECT
 
 private slots:
-    fn add() -> void;
+    auto add() -> void;
 };
 
 #endif //VIS_PROJECT_EXAMPLE_TESTS_H

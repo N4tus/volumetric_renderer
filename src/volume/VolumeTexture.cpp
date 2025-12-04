@@ -37,34 +37,34 @@ VolumeTexture::VolumeTexture(std::shared_ptr<ShaderEnvironment> shaderEnv) :
 {
 }
 
-fn VolumeTexture::bind() -> void {
+auto VolumeTexture::bind() -> void {
     init();
     TRY(tex).bind();
 }
 
-fn VolumeTexture::unbind() -> void {
+auto VolumeTexture::unbind() -> void {
     TRY(tex).release();
 }
 
-fn VolumeTexture::bindGradient() -> void {
+auto VolumeTexture::bindGradient() -> void {
     init();
     TRY(gradient).bind();
 }
 
-fn VolumeTexture::unbindGradient() -> void {
+auto VolumeTexture::unbindGradient() -> void {
     TRY(gradient).release();
 }
 
-fn VolumeTexture::bindHistogram() -> void {
+auto VolumeTexture::bindHistogram() -> void {
     init();
     TRY(histogram).bind();
 }
 
-fn VolumeTexture::unbindHistogram() -> void {
+auto VolumeTexture::unbindHistogram() -> void {
     TRY(histogram).release();
 }
 
-fn VolumeTexture::overrideVolume(MoveCell<Volume> pVol) -> void {
+auto VolumeTexture::overrideVolume(MoveCell<Volume> pVol) -> void {
     if (histogram_future) {
         delete histogram_future;
         histogram_future = nullptr;
@@ -153,7 +153,7 @@ fn VolumeTexture::overrideVolume(MoveCell<Volume> pVol) -> void {
 //    }
 }
 
-fn VolumeTexture::doComputeShader() -> void {
+auto VolumeTexture::doComputeShader() -> void {
     if (histogram_future) {
         if (auto volAndHisOpt{ histogram_future->result() }; volAndHisOpt) {
             if (auto volAndHis{ volAndHisOpt->take() }; volAndHis) {
@@ -221,21 +221,21 @@ fn VolumeTexture::doComputeShader() -> void {
     emit setCursor(Qt::CursorShape::ArrowCursor);
 }
 
-fn VolumeTexture::deleteTexture() -> void {
+auto VolumeTexture::deleteTexture() -> void {
     TRY(tex).destroy();
     TRY(gradient).destroy();
     TRY(histogram).destroy();
 }
 
-fn VolumeTexture::getVolume() -> Option<Volume>& {
+auto VolumeTexture::getVolume() -> Option<Volume>& {
     return volume;
 }
 
-fn VolumeTexture::getVolume() const -> const Option<Volume>& {
+auto VolumeTexture::getVolume() const -> const Option<Volume>& {
     return volume;
 }
 
-fn VolumeTexture::init() -> void {
+auto VolumeTexture::init() -> void {
     if (!initialized) {
         initializeOpenGLFunctions();
         histogram.create1DImage(4096);

@@ -12,7 +12,7 @@ RendererIndex::RendererIndex(): index{7}, generation{255} {
 
 }
 
-fn TransFnIndex::convertToCorrespondingRendererIndex() -> Option<RendererIndex> {
+auto TransFnIndex::convertToCorrespondingRendererIndex() -> Option<RendererIndex> {
     if (index < 6) {
         return RendererIndex{ index, generation };
     } else {

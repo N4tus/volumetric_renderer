@@ -38,12 +38,12 @@ RenderSettings::~RenderSettings() {
     delete ui;
 }
 
-fn RenderSettings::showVolumeInfo(QString name, u32 x, u32 y, u32 z) -> void {
+auto RenderSettings::showVolumeInfo(QString name, u32 x, u32 y, u32 z) -> void {
     ui->e_volume_name->setText(name);
     ui->e_dimensions->setText(QString{"%1×%2×%3"}.arg(x).arg(y).arg(z));
 }
 
-fn RenderSettings::updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -> void {
+auto RenderSettings::updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -> void {
     r_idx = idx;
     if (idx) {
         ui->s_quality->setValue(static_cast<i32>(std::round(-10.0f * (-5.0f+2.0f*std::log(sig.quality.quality)))));
@@ -66,7 +66,7 @@ fn RenderSettings::updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -
     }
 }
 
-fn RenderSettings::qualityUIUpdate() -> void {
+auto RenderSettings::qualityUIUpdate() -> void {
     GeneralData event{
         .quality = std::exp((50.0f-static_cast<f32>(ui->s_quality->value())) / 20.0f),
         .projection = ui->r_projection_prespective->isChecked() ? Projection::PERSPECTIVE : Projection::ORTHOGRAPHIC,
@@ -74,21 +74,21 @@ fn RenderSettings::qualityUIUpdate() -> void {
     emit updateQuality(r_idx, event);
 }
 
-fn RenderSettings::xRayUIUpdate() -> void {
+auto RenderSettings::xRayUIUpdate() -> void {
     XRayData event {
         .mode = ui->r_xray_maximum->isChecked() ? Mode::MAXIMUM : Mode::AVERAGE,
     };
     emit updateXray(r_idx, event);
 }
 
-fn RenderSettings::volumeUIUpdate() -> void {
+auto RenderSettings::volumeUIUpdate() -> void {
     VolumeData event {
         .color_density = 20.0f - static_cast<f32>(ui->s_volume_color_density->value()) / 10.0f + 1.0f,
     };
     emit updateVolume(r_idx, event);
 }
 
-fn RenderSettings::sliceUIUpdate() -> void {
+auto RenderSettings::sliceUIUpdate() -> void {
     SliceData event {
         .show_plane_x = ui->c_slice_x_plane->isChecked(),
         .show_plane_y = ui->c_slice_y_plane->isChecked(),
@@ -97,7 +97,7 @@ fn RenderSettings::sliceUIUpdate() -> void {
     emit updateSlice(r_idx, event);
 }
 
-fn RenderSettings::lightUIUpdate() -> void {
+auto RenderSettings::lightUIUpdate() -> void {
     LightData event {
         .status = ui->c_light_enabled->isChecked(),
         .power = static_cast<f32>(ui->s_light_power->value()),
@@ -109,7 +109,7 @@ fn RenderSettings::lightUIUpdate() -> void {
     emit updateLight(r_idx, event);
 }
 
-fn RenderSettings::enableAll(bool enabled) -> void {
+auto RenderSettings::enableAll(bool enabled) -> void {
     ui->s_quality->setEnabled(enabled);
     ui->l_quality->setEnabled(enabled);
     ui->l_projection->setEnabled(enabled);

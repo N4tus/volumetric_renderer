@@ -18,7 +18,7 @@ InstanceSplitter::InstanceSplitter(Param param) :
     QMetaObject::invokeMethod(this, &InstanceSplitter::init, Qt::QueuedConnection);
 }
 
-fn InstanceSplitter::handleSplitterMoved(i32 pos, i32 index) -> void {
+auto InstanceSplitter::handleSplitterMoved(i32 pos, i32 index) -> void {
     bool addedElement{ false };
     if (creators) {
         if (index == 1) {
@@ -49,7 +49,7 @@ fn InstanceSplitter::handleSplitterMoved(i32 pos, i32 index) -> void {
     }
 }
 
-fn InstanceSplitter::init() -> void {
+auto InstanceSplitter::init() -> void {
     creators = Creators {
         .left = newElementInit(),
         .right = newElementInit(),
@@ -61,7 +61,7 @@ fn InstanceSplitter::init() -> void {
     instantiateElement(center_element);
 }
 
-fn InstanceSplitter::removeWidget(InstanceElement* widget) -> void {
+auto InstanceSplitter::removeWidget(InstanceElement* widget) -> void {
     if (indexOf(widget) >= 0) {
         instantiated_elements--;
         delete widget;
@@ -85,19 +85,19 @@ fn InstanceSplitter::removeWidget(InstanceElement* widget) -> void {
     }
 }
 
-fn InstanceSplitter::instantiateElement(InstanceElement* element) -> void {
+auto InstanceSplitter::instantiateElement(InstanceElement* element) -> void {
     element->instantiateView(this);
     element->instantiated = true;
     instantiated_elements++;
 }
 
-fn InstanceSplitter::newElementInit() -> InstanceElement* {
+auto InstanceSplitter::newElementInit() -> InstanceElement* {
     let newElem{ newElement() };
     newElem->init(orientation());
     return newElem;
 }
 
-fn InstanceSplitter::updateElementIndices() -> void {
+auto InstanceSplitter::updateElementIndices() -> void {
     for (let[idx, ch] : ints(0, count()) | MAP(qobject_cast<InstanceElement*>(widget(it))) | FILTER(it != nullptr && it->instantiated) | enumerate ) {
         ch->index_in_splitter = idx;
     }
@@ -111,7 +111,7 @@ InstanceElement::InstanceElement(QWidget* parent) :
 {
 }
 
-fn InstanceElement::init(Qt::Orientation orientation) -> void {
+auto InstanceElement::init(Qt::Orientation orientation) -> void {
     this->orientation = orientation;
     switch (orientation) {
         case Qt::Horizontal:
@@ -125,7 +125,7 @@ fn InstanceElement::init(Qt::Orientation orientation) -> void {
     }
 }
 
-fn InstanceElement::instantiateView(InstanceSplitter* mvs) -> void {
+auto InstanceElement::instantiateView(InstanceSplitter* mvs) -> void {
     switch (orientation) {
         case Qt::Horizontal:
             setMaximumWidth(16777215);
@@ -138,10 +138,10 @@ fn InstanceElement::instantiateView(InstanceSplitter* mvs) -> void {
     instantiate();
 }
 
-fn InstanceElement::remove() -> void {
+auto InstanceElement::remove() -> void {
     emit removeWidget(this);
 }
 
-fn InstanceElement::indexInSplitter() -> u32 {
+auto InstanceElement::indexInSplitter() -> u32 {
     return index_in_splitter;
 }

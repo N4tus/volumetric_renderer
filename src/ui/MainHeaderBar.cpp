@@ -63,7 +63,7 @@ MainHeaderBar::~MainHeaderBar() {
     delete ui;
 }
 
-fn MainHeaderBar::dragStart(LinkTokenWidget* origin) -> void {
+auto MainHeaderBar::dragStart(LinkTokenWidget* origin) -> void {
     QByteArray linkTokenWidgetData{};
     QDataStream dataStream{&linkTokenWidgetData, QIODevice::WriteOnly};
     dataStream << origin->serdeRepresentation();
@@ -78,16 +78,16 @@ fn MainHeaderBar::dragStart(LinkTokenWidget* origin) -> void {
     drag->exec(Qt::CopyAction, Qt::CopyAction);
 }
 
-fn MainHeaderBar::removeToken(LinkTokenWidget* origin, LinkToken token) -> void {
+auto MainHeaderBar::removeToken(LinkTokenWidget* origin, LinkToken token) -> void {
     properties->removeToken(token);
     origin->deleteLater();
 }
 
-fn MainHeaderBar::computeRemovable(QPoint pos, LinkToken token) -> void {
+auto MainHeaderBar::computeRemovable(QPoint pos, LinkToken token) -> void {
     emit answerRemovable(pos, !properties->tokenInUse(token), token);
 }
 
-fn MainHeaderBar::createNewToken() -> void {
+auto MainHeaderBar::createNewToken() -> void {
     let startColor{ QColor::fromHslF(static_cast<f32>(QRandomGenerator::global()->bounded(1.0f)), 0.9, 0.7) };
     LinkTokenDialog dialog{startColor};
     if (let res{ dialog.exec() }; res == QDialog::Accepted){
@@ -106,7 +106,7 @@ fn MainHeaderBar::createNewToken() -> void {
     }
 }
 
-fn MainHeaderBar::colorForType(PropertyLinkType type) -> QColor {
+auto MainHeaderBar::colorForType(PropertyLinkType type) -> QColor {
     static_assert(PROPERTY_LINK_COUNT == 5, "missing switch case branches.");
     switch(type) {
         case PropertyLinkType::CAMERA_POS:

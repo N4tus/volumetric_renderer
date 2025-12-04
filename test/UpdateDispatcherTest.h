@@ -13,10 +13,10 @@ class UpdateDispatcherTest : public QObject{
     Q_OBJECT
 private slots:
 
-    fn new_redraw_no_links() -> void;
-    fn new_redraw_1_links() -> void;
-    fn add_token_redraw_remove_token_redraw() -> void;
-    fn multiple_tokens() -> void;
+    auto new_redraw_no_links() -> void;
+    auto new_redraw_1_links() -> void;
+    auto add_token_redraw_remove_token_redraw() -> void;
+    auto multiple_tokens() -> void;
 
 };
 

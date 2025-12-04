@@ -17,18 +17,18 @@ public:
     explicit InstanceElement(QWidget* parent = nullptr);
 
 signals:
-    fn removeWidget(InstanceElement* self) -> void;
+    auto removeWidget(InstanceElement* self) -> void;
 
 public slots:
-    fn remove() -> void;
+    auto remove() -> void;
 
 protected:
-    virtual fn instantiate() -> void = 0;
-    fn indexInSplitter() -> u32;
+    virtual auto instantiate() -> void = 0;
+    auto indexInSplitter() -> u32;
 
 private:
-    fn instantiateView(InstanceSplitter* mvs) -> void;
-    fn init(Qt::Orientation orientation) -> void;
+    auto instantiateView(InstanceSplitter* mvs) -> void;
+    auto init(Qt::Orientation orientation) -> void;
 
 private:
     Qt::Orientation orientation;
@@ -45,7 +45,7 @@ struct Creators {
     InstanceElement* left;
     InstanceElement* right;
 
-    inline fn deleteLater() const -> void {
+    inline auto deleteLater() const -> void {
         left->deleteLater();
         right->deleteLater();
     }
@@ -61,24 +61,24 @@ public:
     explicit InstanceSplitter(Param param);
 
 signals:
-    fn contentEmpty() -> void;
-    fn contentFull() -> void;
-    fn contentPartial() -> void;
+    auto contentEmpty() -> void;
+    auto contentFull() -> void;
+    auto contentPartial() -> void;
 
 public slots:
-    fn removeWidget(InstanceElement* widget) -> void;
+    auto removeWidget(InstanceElement* widget) -> void;
 
 protected:
-    virtual fn newElement() -> InstanceElement* = 0;
-    fn instantiateElement(InstanceElement* element) -> void;
+    virtual auto newElement() -> InstanceElement* = 0;
+    auto instantiateElement(InstanceElement* element) -> void;
 
 private slots:
-    fn handleSplitterMoved(i32 pos, i32 index) -> void;
-    fn init() -> void;
+    auto handleSplitterMoved(i32 pos, i32 index) -> void;
+    auto init() -> void;
 
 private:
-    fn newElementInit() -> InstanceElement*;
-    fn updateElementIndices() -> void;
+    auto newElementInit() -> InstanceElement*;
+    auto updateElementIndices() -> void;
 
 private:
     usize maximum;
@@ -88,5 +88,6 @@ private:
 
     friend class InstanceElement;
 };
+
 
 #endif //VIS_PROJECT_INSTANCESPLITTER_H

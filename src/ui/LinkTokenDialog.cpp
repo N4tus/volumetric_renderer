@@ -11,20 +11,20 @@ SelectColorButton::SelectColorButton(QWidget* parent) : QPushButton{parent} {
     setAutoFillBackground(true);
 };
 
-fn SelectColorButton::setColor(QColor c) -> void {
+auto SelectColorButton::setColor(QColor c) -> void {
     color = c;
     updateColor();
 };
 
-fn SelectColorButton::getColor() const -> const QColor& {
+auto SelectColorButton::getColor() const -> const QColor& {
     return color;
 };
 
-fn SelectColorButton::updateColor() -> void {
+auto SelectColorButton::updateColor() -> void {
     setStyleSheet("background-color: " + color.name() + "; border: 1px solid black;");
 };
 
-fn SelectColorButton::changeColor() -> void {
+auto SelectColorButton::changeColor() -> void {
     let colorDialog{ new QColorDialog{color, parentWidget()} };
     connect(colorDialog, &QColorDialog::colorSelected, this, &SelectColorButton::setColor);
     colorDialog->open();
@@ -60,7 +60,7 @@ LinkTokenDialog::LinkTokenDialog(QColor startColor, QWidget* parent, Qt::WindowF
     connect(btns, &QDialogButtonBox::rejected, this, &QDialog::reject);
 }
 
-fn LinkTokenDialog::getData() -> Option<std::pair<PropertyLinkType, QColor>> {
+auto LinkTokenDialog::getData() -> Option<std::pair<PropertyLinkType, QColor>> {
     let comboIdx{ property_box->currentIndex() };
     if (comboIdx >= 0) {
         let linkTypeVariant{ property_box->itemData(comboIdx) };

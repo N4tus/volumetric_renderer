@@ -25,28 +25,28 @@ public:
 
     ~VolumeHeader() override;
 
-    fn hasTransFnSelected() -> bool;
+    auto hasTransFnSelected() -> bool;
 
 signals:
-    fn transferFunctionSelected() -> void;
-    fn transferFunctionDeselected() -> void;
-    fn removeVolumeWidget() -> void;
-    fn linkTokenAdded(LinkToken token) -> void;
-    fn linkTokenRemoved(LinkToken token) -> void;
-    fn rendererChanges(Renderer renderer) -> void;
+    auto transferFunctionSelected() -> void;
+    auto transferFunctionDeselected() -> void;
+    auto removeVolumeWidget() -> void;
+    auto linkTokenAdded(LinkToken token) -> void;
+    auto linkTokenRemoved(LinkToken token) -> void;
+    auto rendererChanges(Renderer renderer) -> void;
 
 protected:
-    fn dragEnterEvent(QDragEnterEvent* event) -> void override;
-    fn dragMoveEvent(QDragMoveEvent* event) -> void override;
-    fn dragLeaveEvent(QDragLeaveEvent* event) -> void override;
-    fn dropEvent(QDropEvent* event) -> void override;
+    auto dragEnterEvent(QDragEnterEvent* event) -> void override;
+    auto dragMoveEvent(QDragMoveEvent* event) -> void override;
+    auto dragLeaveEvent(QDragLeaveEvent* event) -> void override;
+    auto dropEvent(QDropEvent* event) -> void override;
 
 private slots:
-    fn transferFunctionToggled(bool checked) -> void;
-    fn dragStart(LinkTokenWidget* origin) -> void;
+    auto transferFunctionToggled(bool checked) -> void;
+    auto dragStart(LinkTokenWidget* origin) -> void;
 
 private:
-    fn checkDropEvent(QDropEvent* event) -> Option<QColor>;
+    auto checkDropEvent(QDropEvent* event) -> Option<QColor>;
 
 private:
     Ui::VolumeHeader *ui;
@@ -55,6 +55,7 @@ private:
 
     std::shared_ptr<ColorStore> color_store;
 };
+
 
 
 #endif //VIS_PROJECT_VOLUMEHEADER_H

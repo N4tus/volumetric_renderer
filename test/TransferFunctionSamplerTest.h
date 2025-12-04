@@ -11,16 +11,16 @@
 class TransferFunctionSamplerTest : public QObject{
     Q_OBJECT
 private slots:
-    fn sample_empty() -> void;
-    fn sample_one_element() -> void;
-    fn sample_two_element() -> void;
-    fn sample_multiple_element() -> void;
+    auto sample_empty() -> void;
+    auto sample_one_element() -> void;
+    auto sample_two_element() -> void;
+    auto sample_multiple_element() -> void;
 
-    fn sample_empty_multi_seg() -> void;
-    fn sample_one_element_multi_seg() -> void;
-    fn sample_two_element_multi_seg() -> void;
+    auto sample_empty_multi_seg() -> void;
+    auto sample_one_element_multi_seg() -> void;
+    auto sample_two_element_multi_seg() -> void;
 
-    fn sample_multiple_element_multi_seg_overlapping() -> void;
+    auto sample_multiple_element_multi_seg_overlapping() -> void;
 };
 
 

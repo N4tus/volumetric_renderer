@@ -34,11 +34,11 @@ VolumeHeader::~VolumeHeader() {
     delete ui;
 }
 
-fn VolumeHeader::hasTransFnSelected() -> bool {
+auto VolumeHeader::hasTransFnSelected() -> bool {
     return ui->volme_selector->isChecked();
 }
 
-fn VolumeHeader::transferFunctionToggled(bool checked) -> void {
+auto VolumeHeader::transferFunctionToggled(bool checked) -> void {
     if (checked) {
         emit transferFunctionSelected();
     } else {
@@ -46,7 +46,7 @@ fn VolumeHeader::transferFunctionToggled(bool checked) -> void {
     }
 }
 
-fn VolumeHeader::checkDropEvent(QDropEvent* event) -> Option<QColor> {
+auto VolumeHeader::checkDropEvent(QDropEvent* event) -> Option<QColor> {
     let mime{ event->mimeData() };
     if (mime->hasFormat("application/x-linkTokenWidgetData")) {
         auto data{ mime->data("application/x-linkTokenWidgetData") };
@@ -69,7 +69,7 @@ fn VolumeHeader::checkDropEvent(QDropEvent* event) -> Option<QColor> {
     return None;
 }
 
-fn VolumeHeader::dragEnterEvent(QDragEnterEvent* event) -> void {
+auto VolumeHeader::dragEnterEvent(QDragEnterEvent* event) -> void {
     QPalette p{};
     if (let c{ checkDropEvent(event) }; c) {
         p.setColor(QPalette::Window, *c);
@@ -82,7 +82,7 @@ fn VolumeHeader::dragEnterEvent(QDragEnterEvent* event) -> void {
     }
 }
 
-fn VolumeHeader::dragMoveEvent(QDragMoveEvent* event) -> void {
+auto VolumeHeader::dragMoveEvent(QDragMoveEvent* event) -> void {
     QPalette p{};
     if (let c{ checkDropEvent(event) }; c) {
         p.setColor(QPalette::Window, *c);
@@ -95,14 +95,14 @@ fn VolumeHeader::dragMoveEvent(QDragMoveEvent* event) -> void {
     }
 }
 
-fn VolumeHeader::dragLeaveEvent(QDragLeaveEvent* event) -> void {
+auto VolumeHeader::dragLeaveEvent(QDragLeaveEvent* event) -> void {
     QPalette p{};
     p.setColor(QPalette::Window, QColor{241, 241, 241});
     ui->link_token_stack->setPalette(p);
     event->accept();
 }
 
-fn VolumeHeader::dropEvent(QDropEvent* event) -> void {
+auto VolumeHeader::dropEvent(QDropEvent* event) -> void {
     QPalette p{};
     p.setColor(QPalette::Window, QColor{241, 241, 241});
     ui->link_token_stack->setPalette(p);
@@ -144,7 +144,7 @@ fn VolumeHeader::dropEvent(QDropEvent* event) -> void {
     event->ignore();
 }
 
-fn VolumeHeader::dragStart(LinkTokenWidget* origin) -> void {
+auto VolumeHeader::dragStart(LinkTokenWidget* origin) -> void {
     QByteArray linkTokenWidgetData{};
     QDataStream dataStream{&linkTokenWidgetData, QIODevice::WriteOnly};
     let serde{ origin->serdeRepresentation() };

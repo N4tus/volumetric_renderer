@@ -25,54 +25,54 @@ class VolumeWidget : public QOpenGLWidget, protected QOpenGLExtraFunctions {
 public:
     VolumeWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
 
-    inline fn getImGuiRef() -> QtImGui::RenderRef {
+    inline auto getImGuiRef() -> QtImGui::RenderRef {
         return ref;
     };
-    fn dataRenderer() -> RendererIndex;
-    fn transferFunction() -> TransFnIndex;
-    fn transferFunctionByIdx(TransFnIndex tIdx) -> TransferFunction*;
-    fn cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex>;
-    fn removeTransFn(TransFnIndex tIdx) -> void;
-    fn sampleTransferFunction() -> void;
-    fn getTokenByType(PropertyLinkType linkType) -> LinkToken;
-    fn notifyNewTransferFunction(TransFnIndex tIdx) -> void;
-    fn notifyNewRenderSettings(SettingsUpdateSignal sig) -> void;
+    auto dataRenderer() -> RendererIndex;
+    auto transferFunction() -> TransFnIndex;
+    auto transferFunctionByIdx(TransFnIndex tIdx) -> TransferFunction*;
+    auto cloneTransFn(TransFnIndex tIdx) -> Option<TransFnIndex>;
+    auto removeTransFn(TransFnIndex tIdx) -> void;
+    auto sampleTransferFunction() -> void;
+    auto getTokenByType(PropertyLinkType linkType) -> LinkToken;
+    auto notifyNewTransferFunction(TransFnIndex tIdx) -> void;
+    auto notifyNewRenderSettings(SettingsUpdateSignal sig) -> void;
 
 signals:
-    fn ready() -> void;
-    fn updateTransFnWidgetIfCurrentlyDisplayed(TransFnIndex tIdx, Option<LinkToken> tFnLinkToken) -> void;
-    fn updateRenderSettingsIfCurrentlyDisplayed(RendererIndex rIdx, SettingsUpdateSignal sig) -> void;
-    fn showTransferFunction(TransFnIndex tIdx, Option<LinkToken> tFnLinkToken) -> void;
-    fn showRenderSettings(RendererIndex rIdx, SettingsUpdateSignal sig) -> void;
+    auto ready() -> void;
+    auto updateTransFnWidgetIfCurrentlyDisplayed(TransFnIndex tIdx, Option<LinkToken> tFnLinkToken) -> void;
+    auto updateRenderSettingsIfCurrentlyDisplayed(RendererIndex rIdx, SettingsUpdateSignal sig) -> void;
+    auto showTransferFunction(TransFnIndex tIdx, Option<LinkToken> tFnLinkToken) -> void;
+    auto showRenderSettings(RendererIndex rIdx, SettingsUpdateSignal sig) -> void;
 
 public slots:
-    fn update2(PropertyLinkType link) -> void;
+    auto update2(PropertyLinkType link) -> void;
 
-    fn link(LinkToken token) -> void;
-    fn unlink(LinkToken token) -> void;
-    fn detachFromRenderer() -> void;
-    fn startAnimation(PropertyLinkType linkType) -> void;
-    fn stopAnimation(PropertyLinkType linkType) -> void;
-    fn setRenderer(Renderer renderer) -> void;
-    fn transferFunctionSelected() -> void;
-    fn transferFunctionDeselected() -> void;
+    auto link(LinkToken token) -> void;
+    auto unlink(LinkToken token) -> void;
+    auto detachFromRenderer() -> void;
+    auto startAnimation(PropertyLinkType linkType) -> void;
+    auto stopAnimation(PropertyLinkType linkType) -> void;
+    auto setRenderer(Renderer renderer) -> void;
+    auto transferFunctionSelected() -> void;
+    auto transferFunctionDeselected() -> void;
 
-    fn updateQuality(RendererIndex idx, GeneralData event) -> void;
-    fn updateXray(RendererIndex idx, XRayData event) -> void;
-    fn updateVolume(RendererIndex idx, VolumeData event) -> void;
-    fn updateSlice(RendererIndex idx, SliceData event) -> void;
-    fn updateLight(RendererIndex idx, LightData event) -> void;
+    auto updateQuality(RendererIndex idx, GeneralData event) -> void;
+    auto updateXray(RendererIndex idx, XRayData event) -> void;
+    auto updateVolume(RendererIndex idx, VolumeData event) -> void;
+    auto updateSlice(RendererIndex idx, SliceData event) -> void;
+    auto updateLight(RendererIndex idx, LightData event) -> void;
 
 protected:
-    fn initializeGL() -> void override;
-    fn resizeGL(int w, int h) -> void override;
-    fn paintGL() -> void override;
-    fn mousePressEvent(QMouseEvent* event) -> void override;
-    fn mouseReleaseEvent(QMouseEvent* event) -> void override;
-    fn mouseMoveEvent(QMouseEvent* event) -> void override;
-    fn wheelEvent(QWheelEvent* event) -> void override;
-    fn keyPressEvent(QKeyEvent* event) -> void override;
-    fn keyReleaseEvent(QKeyEvent* event) -> void override;
+    auto initializeGL() -> void override;
+    auto resizeGL(int w, int h) -> void override;
+    auto paintGL() -> void override;
+    auto mousePressEvent(QMouseEvent* event) -> void override;
+    auto mouseReleaseEvent(QMouseEvent* event) -> void override;
+    auto mouseMoveEvent(QMouseEvent* event) -> void override;
+    auto wheelEvent(QWheelEvent* event) -> void override;
+    auto keyPressEvent(QKeyEvent* event) -> void override;
+    auto keyReleaseEvent(QKeyEvent* event) -> void override;
 
 private:
 
@@ -95,5 +95,6 @@ public:
     explicit VolumeWidgetWrapper(VolumeWidget* volWid, QWidget* parent = nullptr);
 
 };
+
 
 #endif //VIS_PROJECT_VOLUMEWIDGET_H

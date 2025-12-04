@@ -30,90 +30,90 @@ class DataRenderer : protected QOpenGLExtraFunctions {
 public:
     DataRenderer(std::shared_ptr<VolumeTexture> volTex, std::shared_ptr<GeometryEnvironment> genEnv, std::shared_ptr<ShaderEnvironment> shaderEnv);
 
-    fn init(VolumeWidget* volWid, TransFnIndex tIdx) -> void;
-    fn detachFromRenderer() -> void;
-    fn update(u32 count = 1) -> void;
-    fn update2(PropertyLinkType type) -> void;
+    auto init(VolumeWidget* volWid, TransFnIndex tIdx) -> void;
+    auto detachFromRenderer() -> void;
+    auto update(u32 count = 1) -> void;
+    auto update2(PropertyLinkType type) -> void;
 
-    fn render() -> void;
-    fn reinit(const Renderer& rend) -> void;
-    fn initRenderer() -> void;
+    auto render() -> void;
+    auto reinit(const Renderer& rend) -> void;
+    auto initRenderer() -> void;
 
-    fn mouseMove(QMouseEvent* event) -> void;
-    fn mouseScroll(QWheelEvent* event) -> void;
-    fn mousePress(QMouseEvent* event) -> void;
-    fn mouseRelease(QMouseEvent* event) -> void;
-    fn keyPress(QKeyEvent* event) -> void;
-    fn keyRelease(QKeyEvent* event) -> void;
+    auto mouseMove(QMouseEvent* event) -> void;
+    auto mouseScroll(QWheelEvent* event) -> void;
+    auto mousePress(QMouseEvent* event) -> void;
+    auto mouseRelease(QMouseEvent* event) -> void;
+    auto keyPress(QKeyEvent* event) -> void;
+    auto keyRelease(QKeyEvent* event) -> void;
 
-    fn resize(i32 w, i32 h) -> void;
+    auto resize(i32 w, i32 h) -> void;
 
-    fn renderChange(Renderer r) -> void;
+    auto renderChange(Renderer r) -> void;
 
-    fn markForRedraw() -> void;
+    auto markForRedraw() -> void;
 
-    fn needsRedraw() -> bool;
-    fn link(LinkProperty property, bool firstLink) -> void;
-    fn unlink(PropertyLinkType linkType, bool lastLink) -> void;
+    auto needsRedraw() -> bool;
+    auto link(LinkProperty property, bool firstLink) -> void;
+    auto unlink(PropertyLinkType linkType, bool lastLink) -> void;
 
-    fn getTransferFunctionIndex() -> TransFnIndex;
-    fn createSettingsUpdateSignal() -> SettingsUpdateSignal;
-    fn qualityUpdate(GeneralData data) -> void;
-    fn xRayUpdate(XRayData data) -> void;
-    fn volumeUpdate(VolumeData data) -> void;
-    fn sliceUpdate(SliceData data) -> void;
-    fn lightUpdate(LightData data) -> void;
+    auto getTransferFunctionIndex() -> TransFnIndex;
+    auto createSettingsUpdateSignal() -> SettingsUpdateSignal;
+    auto qualityUpdate(GeneralData data) -> void;
+    auto xRayUpdate(XRayData data) -> void;
+    auto volumeUpdate(VolumeData data) -> void;
+    auto sliceUpdate(SliceData data) -> void;
+    auto lightUpdate(LightData data) -> void;
 
 private: // implemented in renderer.cpp
 
-    [[nodiscard]] fn arcballVector(f32 x, f32 y) const -> QVector3D;
+    [[nodiscard]] auto arcballVector(f32 x, f32 y) const -> QVector3D;
 
-    fn initVolume(const VolumeRenderer& r) -> void;
-    fn initXRay(const XRayRenderer& r) -> void;
-    fn initSlice(const SliceRenderer& r) -> void;
-    fn initContour(const ContourRenderer& r) -> void;
+    auto initVolume(const VolumeRenderer& r) -> void;
+    auto initXRay(const XRayRenderer& r) -> void;
+    auto initSlice(const SliceRenderer& r) -> void;
+    auto initContour(const ContourRenderer& r) -> void;
 
-    fn renderVolume(const VolumeRenderer& r) -> void;
-    fn renderXRay(const XRayRenderer& r) -> void;
-    fn renderSlice(const SliceRenderer& r) -> void;
-    fn renderContour(const ContourRenderer& r) -> void;
+    auto renderVolume(const VolumeRenderer& r) -> void;
+    auto renderXRay(const XRayRenderer& r) -> void;
+    auto renderSlice(const SliceRenderer& r) -> void;
+    auto renderContour(const ContourRenderer& r) -> void;
 
-    fn renderImGuiVolume(const VolumeRenderer& r) -> void;
-    fn renderImGuiXRay(const XRayRenderer& r) -> void;
-    fn renderImGuiSlice(const SliceRenderer& r) -> void;
-    fn renderImGuiContour(const ContourRenderer& r) -> void;
+    auto renderImGuiVolume(const VolumeRenderer& r) -> void;
+    auto renderImGuiXRay(const XRayRenderer& r) -> void;
+    auto renderImGuiSlice(const SliceRenderer& r) -> void;
+    auto renderImGuiContour(const ContourRenderer& r) -> void;
 
-    fn reinitVolume(const VolumeRenderer& r) -> void;
-    fn reinitXRay(const XRayRenderer& r) -> void;
-    fn reinitSlice(const SliceRenderer& r) -> void;
-    fn reinitContour(const ContourRenderer& r) -> void;
+    auto reinitVolume(const VolumeRenderer& r) -> void;
+    auto reinitXRay(const XRayRenderer& r) -> void;
+    auto reinitSlice(const SliceRenderer& r) -> void;
+    auto reinitContour(const ContourRenderer& r) -> void;
 
-    fn mouseVolume(QMouseEvent*, const VolumeRenderer& r) -> Option<PropertyLinkType>;
-    fn mouseZoom(QWheelEvent*) -> bool;
-    fn mouseXRay(QMouseEvent*, const XRayRenderer& r) -> Option<PropertyLinkType>;
-    fn mouseSlice(QMouseEvent*, const SliceRenderer& r) -> Option<PropertyLinkType>;
-    fn mouseContour(QMouseEvent*, const ContourRenderer& r) -> Option<PropertyLinkType>;
+    auto mouseVolume(QMouseEvent*, const VolumeRenderer& r) -> Option<PropertyLinkType>;
+    auto mouseZoom(QWheelEvent*) -> bool;
+    auto mouseXRay(QMouseEvent*, const XRayRenderer& r) -> Option<PropertyLinkType>;
+    auto mouseSlice(QMouseEvent*, const SliceRenderer& r) -> Option<PropertyLinkType>;
+    auto mouseContour(QMouseEvent*, const ContourRenderer& r) -> Option<PropertyLinkType>;
 
-    fn renderWhiteSpaceSkippingMaps() -> void;
-    fn renderBoundingBox(QVector3D scale) -> void;
-    fn renderSlicePolyLines(Option<std::span<const IntersectionPolygon>> polygons, QMatrix4x4 viewProj) -> void;
-    fn renderGuiOverlay(std::invocable<> auto fun) -> void;
-    fn renderViewManipulation() -> void;
-    fn basicMouseInteraction(QMouseEvent* event) -> Option<PropertyLinkType>;
-    fn renderSliceGuiInteractions(const Volume& vol) -> void;
+    auto renderWhiteSpaceSkippingMaps() -> void;
+    auto renderBoundingBox(QVector3D scale) -> void;
+    auto renderSlicePolyLines(Option<std::span<const IntersectionPolygon>> polygons, QMatrix4x4 viewProj) -> void;
+    auto renderGuiOverlay(std::invocable<> auto fun) -> void;
+    auto renderViewManipulation() -> void;
+    auto basicMouseInteraction(QMouseEvent* event) -> Option<PropertyLinkType>;
+    auto renderSliceGuiInteractions(const Volume& vol) -> void;
     /// the second parameter is a pointer, because c++ does not support putting a reference in an Option.
     /// That means nullptr is used as the None variant.
-    fn renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight, std::invocable<QOpenGLShaderProgram&> auto fun) -> void;
-    fn renderLightWidget() -> void;
-    fn modelView() const -> QMatrix4x4;
-    fn projection() const -> const QMatrix4x4&;
+    auto renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight, std::invocable<QOpenGLShaderProgram&> auto fun) -> void;
+    auto renderLightWidget() -> void;
+    auto modelView() const -> QMatrix4x4;
+    auto projection() const -> const QMatrix4x4&;
 
 #ifdef Q_TEST
-    fn initEmpty(const EmptyRenderer& r) -> void;
-    fn renderEmpty(const EmptyRenderer& r) -> void;
-    fn renderImGuiEmpty(const EmptyRenderer& r) -> void;
-    fn reinitEmpty(const EmptyRenderer& r) -> void;
-    fn mouseEmpty(QMouseEvent*, const EmptyRenderer& r) -> bool;
+    auto initEmpty(const EmptyRenderer& r) -> void;
+    auto renderEmpty(const EmptyRenderer& r) -> void;
+    auto renderImGuiEmpty(const EmptyRenderer& r) -> void;
+    auto reinitEmpty(const EmptyRenderer& r) -> void;
+    auto mouseEmpty(QMouseEvent*, const EmptyRenderer& r) -> bool;
 #endif
 
 private:

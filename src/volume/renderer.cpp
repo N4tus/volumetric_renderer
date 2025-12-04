@@ -11,13 +11,13 @@
 #include "DataRenderer.h"
 #include "../ui/VolumeWidget.h"
 
-fn DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
+auto DataRenderer::renderVolume(const VolumeRenderer& vr) -> void {
     renderVolumetric(shader->volume_renderer, &shader->volume_renderer_shaded, [this](QOpenGLShaderProgram& s){
         s.setUniformValue("colorDensity", volume.color_density);
     });
 }
 
-fn DataRenderer::renderXRay(const XRayRenderer& xr) -> void {
+auto DataRenderer::renderXRay(const XRayRenderer& xr) -> void {
     if (xray.mode) {
         renderVolumetric(shader->xray_average, &shader->xray_average_shaded, [](auto& _){});
     } else {
@@ -25,8 +25,8 @@ fn DataRenderer::renderXRay(const XRayRenderer& xr) -> void {
     }
 }
 
-//fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderShaded) -> void {
-fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight, std::invocable<QOpenGLShaderProgram&> auto fun) -> void {
+//auto DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderShaded) -> void {
+auto DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLShaderProgram* volumeShaderLight, std::invocable<QOpenGLShaderProgram&> auto fun) -> void {
     if (!renderer_fbo) {
         return;
     }
@@ -124,7 +124,7 @@ fn DataRenderer::renderVolumetric(QOpenGLShaderProgram& volumeShader, QOpenGLSha
     }
 }
 
-fn DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
+auto DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
     if (!renderer_fbo) {
         return;
     }
@@ -219,12 +219,12 @@ fn DataRenderer::renderSlice(const SliceRenderer& sr) -> void {
     }
 }
 
-fn DataRenderer::renderContour(const ContourRenderer& cr) -> void {
+auto DataRenderer::renderContour(const ContourRenderer& cr) -> void {
 
 }
 
 
-fn DataRenderer::renderImGuiVolume(const VolumeRenderer& r) -> void {
+auto DataRenderer::renderImGuiVolume(const VolumeRenderer& r) -> void {
     renderGuiOverlay([this, r](){
         if (let& vol{ vol_tex->getVolume() }; vol && slice_positions->focus == render_index && slice_positions->shared) {
             renderSliceGuiInteractions(*vol);
@@ -234,7 +234,7 @@ fn DataRenderer::renderImGuiVolume(const VolumeRenderer& r) -> void {
     });
 }
 
-fn DataRenderer::renderImGuiXRay(const XRayRenderer& r) -> void {
+auto DataRenderer::renderImGuiXRay(const XRayRenderer& r) -> void {
     renderGuiOverlay([this, r](){
         if (let& vol{ vol_tex->getVolume() }; vol && slice_positions->focus == render_index && slice_positions->shared) {
             renderSliceGuiInteractions(*vol);
@@ -244,7 +244,7 @@ fn DataRenderer::renderImGuiXRay(const XRayRenderer& r) -> void {
     });
 }
 
-fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
+auto DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
     renderGuiOverlay([this, r](){
         renderLightWidget();
         if (let& vol{ vol_tex->getVolume() }; vol && slice_positions->focus == render_index) {
@@ -254,23 +254,23 @@ fn DataRenderer::renderImGuiSlice(const SliceRenderer& r) -> void {
     });
 }
 
-fn DataRenderer::renderImGuiContour(const ContourRenderer &r) -> void {
+auto DataRenderer::renderImGuiContour(const ContourRenderer &r) -> void {
 
 }
 
-fn DataRenderer::initVolume(const VolumeRenderer& vr) -> void {
+auto DataRenderer::initVolume(const VolumeRenderer& vr) -> void {
 
 }
 
-fn DataRenderer::initXRay(const XRayRenderer& xr) -> void {
+auto DataRenderer::initXRay(const XRayRenderer& xr) -> void {
 
 }
 
-fn DataRenderer::initSlice(const SliceRenderer& sr) -> void {
+auto DataRenderer::initSlice(const SliceRenderer& sr) -> void {
 
 }
 
-fn DataRenderer::initContour(const ContourRenderer& cr) -> void {
+auto DataRenderer::initContour(const ContourRenderer& cr) -> void {
 
 }
 
@@ -279,23 +279,23 @@ fn DataRenderer::initContour(const ContourRenderer& cr) -> void {
 
 
 
-fn DataRenderer::reinitVolume(const VolumeRenderer& vr) -> void {
+auto DataRenderer::reinitVolume(const VolumeRenderer& vr) -> void {
 
 }
 
-fn DataRenderer::reinitXRay(const XRayRenderer& xr) -> void {
+auto DataRenderer::reinitXRay(const XRayRenderer& xr) -> void {
 
 }
 
-fn DataRenderer::reinitSlice(const SliceRenderer& sr) -> void {
+auto DataRenderer::reinitSlice(const SliceRenderer& sr) -> void {
 
 }
 
-fn DataRenderer::reinitContour(const ContourRenderer& cr) -> void {
+auto DataRenderer::reinitContour(const ContourRenderer& cr) -> void {
 
 }
 
-fn DataRenderer::arcballVector(f32 x, f32 y) const -> QVector3D {
+auto DataRenderer::arcballVector(f32 x, f32 y) const -> QVector3D {
     auto p{ QVector3D(2.0f*x / static_cast<f32>(width)-1.0f, -2.0f*y / static_cast<f32>(height)+1.0f, 0.0) };
 
     let length2{ p.x()*p.x() + p.y()*p.y() };
@@ -309,11 +309,11 @@ fn DataRenderer::arcballVector(f32 x, f32 y) const -> QVector3D {
     return p;
 }
 
-fn DataRenderer::mouseVolume(QMouseEvent* event, const VolumeRenderer& vr) -> Option<PropertyLinkType> {
+auto DataRenderer::mouseVolume(QMouseEvent* event, const VolumeRenderer& vr) -> Option<PropertyLinkType> {
     return basicMouseInteraction(event);
 }
 
-fn DataRenderer::mouseZoom(QWheelEvent* event) -> bool {
+auto DataRenderer::mouseZoom(QWheelEvent* event) -> bool {
     f32 scaleFactor{ 0.01 };
 
     if(let scrollAmountI{ event->angleDelta().y() }; scrollAmountI){
@@ -333,19 +333,19 @@ fn DataRenderer::mouseZoom(QWheelEvent* event) -> bool {
     return false;
 }
 
-fn DataRenderer::mouseXRay(QMouseEvent* event, const XRayRenderer& xr) -> Option<PropertyLinkType> {
+auto DataRenderer::mouseXRay(QMouseEvent* event, const XRayRenderer& xr) -> Option<PropertyLinkType> {
     return basicMouseInteraction(event);
 }
 
-fn DataRenderer::mouseSlice(QMouseEvent* event, const SliceRenderer& sr) -> Option<PropertyLinkType> {
+auto DataRenderer::mouseSlice(QMouseEvent* event, const SliceRenderer& sr) -> Option<PropertyLinkType> {
     return basicMouseInteraction(event);
 }
 
-fn DataRenderer::mouseContour(QMouseEvent* event, const ContourRenderer& cr) -> Option<PropertyLinkType> {
+auto DataRenderer::mouseContour(QMouseEvent* event, const ContourRenderer& cr) -> Option<PropertyLinkType> {
     return None;
 }
 
-fn DataRenderer::renderWhiteSpaceSkippingMaps() -> void {
+auto DataRenderer::renderWhiteSpaceSkippingMaps() -> void {
     let volW{static_cast<f32>(vol_tex->getVolume()->width)};
     let volH{static_cast<f32>(vol_tex->getVolume()->height)};
     let volD{static_cast<f32>(vol_tex->getVolume()->depth)};
@@ -408,7 +408,7 @@ fn DataRenderer::renderWhiteSpaceSkippingMaps() -> void {
     glClearDepthf(1.0);
 }
 
-fn DataRenderer::renderBoundingBox(QVector3D scale) -> void {
+auto DataRenderer::renderBoundingBox(QVector3D scale) -> void {
     if (let& volume{ vol_tex->getVolume() }; volume) {
         shader->line_renderer.bind();
         geo_env->cube.bindScaffold();
@@ -435,7 +435,7 @@ fn DataRenderer::renderBoundingBox(QVector3D scale) -> void {
     }
 }
 
-fn DataRenderer::renderSlicePolyLines(Option<std::span<const IntersectionPolygon>> polygons, QMatrix4x4 viewProj) -> void {
+auto DataRenderer::renderSlicePolyLines(Option<std::span<const IntersectionPolygon>> polygons, QMatrix4x4 viewProj) -> void {
     if (let& volume{ vol_tex->getVolume() }; volume) {
         shader->line_renderer.bind();
 
@@ -500,7 +500,7 @@ fn DataRenderer::renderSlicePolyLines(Option<std::span<const IntersectionPolygon
     }
 }
 
-fn DataRenderer::renderViewManipulation() -> void {
+auto DataRenderer::renderViewManipulation() -> void {
     if (ImGuizmo::ViewManipulate(camera_position->data.data(), 2.0f*std::sqrt(3.0f), ImVec2(0, 0), ImVec2(128, 128), 0x10101010, view_manipulate_data)) {
         if (!animating) {
             vol_wid->startAnimation(PropertyLinkType::CAMERA_POS);
@@ -514,7 +514,7 @@ fn DataRenderer::renderViewManipulation() -> void {
     }
 }
 
-fn DataRenderer::basicMouseInteraction(QMouseEvent* event) -> Option<PropertyLinkType> {
+auto DataRenderer::basicMouseInteraction(QMouseEvent* event) -> Option<PropertyLinkType> {
     if (event->buttons() & Qt::LeftButton) {
         if (current_x != previous_x || current_y != previous_y) {
 
@@ -549,7 +549,7 @@ fn DataRenderer::basicMouseInteraction(QMouseEvent* event) -> Option<PropertyLin
     return None;
 }
 
-fn DataRenderer::renderSliceGuiInteractions(const Volume& vol) -> void {
+auto DataRenderer::renderSliceGuiInteractions(const Volume& vol) -> void {
     ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
     if (slice.showRotate) {
         let v{modelView() * slice_positions->translateMatrix * slice_positions->globalTranslationMatrix };
@@ -608,7 +608,7 @@ fn DataRenderer::renderSliceGuiInteractions(const Volume& vol) -> void {
     }
 }
 
-fn DataRenderer::renderLightWidget() -> void {
+auto DataRenderer::renderLightWidget() -> void {
     if (light->focus == render_index) {
         ImGuizmo::SetRect(0, 0, static_cast<f32>(width), static_cast<f32>(height));
         if (ImGuizmo::Manipulate(
@@ -623,7 +623,7 @@ fn DataRenderer::renderLightWidget() -> void {
     }
 }
 
-fn DataRenderer::renderGuiOverlay(std::invocable<> auto fun) -> void {
+auto DataRenderer::renderGuiOverlay(std::invocable<> auto fun) -> void {
     let imguiRef{ vol_wid->getImGuiRef() };
     QtImGui::newFrame(imguiRef);
     ImGuizmo::BeginFrame();
@@ -635,32 +635,32 @@ fn DataRenderer::renderGuiOverlay(std::invocable<> auto fun) -> void {
     QtImGui::render(imguiRef);
 }
 
-fn DataRenderer::modelView() const -> QMatrix4x4 {
+auto DataRenderer::modelView() const -> QMatrix4x4 {
     return camera_zoom->panning * camera_position->data * camera_zoom->zoom;
 }
 
-fn DataRenderer::projection() const -> const QMatrix4x4& {
+auto DataRenderer::projection() const -> const QMatrix4x4& {
     return general.projection ? perspective_matrix : orthographic_matrix;
 }
 
 #ifdef Q_TEST
-fn DataRenderer::initEmpty(const EmptyRenderer &r) -> void {
+auto DataRenderer::initEmpty(const EmptyRenderer &r) -> void {
 
 }
 
-fn DataRenderer::renderEmpty(const EmptyRenderer &r) -> void {
+auto DataRenderer::renderEmpty(const EmptyRenderer &r) -> void {
     render_update_count++;
 }
 
-fn DataRenderer::renderImGuiEmpty(const EmptyRenderer &r) -> void {
+auto DataRenderer::renderImGuiEmpty(const EmptyRenderer &r) -> void {
 
 }
 
-fn DataRenderer::reinitEmpty(const EmptyRenderer &r) -> void {
+auto DataRenderer::reinitEmpty(const EmptyRenderer &r) -> void {
 
 }
 
-fn DataRenderer::mouseEmpty(QMouseEvent* event, const EmptyRenderer& cr) -> bool {
+auto DataRenderer::mouseEmpty(QMouseEvent* event, const EmptyRenderer& cr) -> bool {
     return false;
 }
 #endif

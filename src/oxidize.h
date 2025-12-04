@@ -15,7 +15,6 @@
 using namespace ranges::views;
 
 #define let const auto
-#define fn auto
 using f32 = float;
 using f64 = double;
 using u8 = std::uint8_t;

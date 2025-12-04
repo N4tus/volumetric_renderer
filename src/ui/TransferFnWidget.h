@@ -18,29 +18,29 @@ public:
     TransferFnWidget(std::shared_ptr<UpdateDispatcher> dispatcher, std::shared_ptr<SharedProperties> properties, QWidget* parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags{});
 
 public slots:
-    fn setTransferFunction(TransFnIndex transFn, Option<LinkToken> tFnLinkToken) -> void;
-    fn update2() -> void;
-    fn addSegment() -> void;
-    fn sampleTransFn() -> void;
+    auto setTransferFunction(TransFnIndex transFn, Option<LinkToken> tFnLinkToken) -> void;
+    auto update2() -> void;
+    auto addSegment() -> void;
+    auto sampleTransFn() -> void;
 
 signals:
-    fn addedSegment() -> void;
-    fn segmentsEmpty() -> void;
+    auto addedSegment() -> void;
+    auto segmentsEmpty() -> void;
 
 
 private slots:
-    fn colorSelected(const QColor& color) -> void;
+    auto colorSelected(const QColor& color) -> void;
 
 protected:
-    fn initializeGL() -> void override;
-    fn resizeGL(i32 w, i32 h) -> void override;
-    fn paintGL() -> void override;
+    auto initializeGL() -> void override;
+    auto resizeGL(i32 w, i32 h) -> void override;
+    auto paintGL() -> void override;
 
-    fn mousePressEvent(QMouseEvent* event) -> void override;
-    fn mouseReleaseEvent(QMouseEvent* event) -> void override;
-    fn mouseMoveEvent(QMouseEvent* event) -> void override;
-    fn enterEvent(QEnterEvent* event) -> void override;
-    fn leaveEvent(QEvent* event) -> void override;
+    auto mousePressEvent(QMouseEvent* event) -> void override;
+    auto mouseReleaseEvent(QMouseEvent* event) -> void override;
+    auto mouseMoveEvent(QMouseEvent* event) -> void override;
+    auto enterEvent(QEnterEvent* event) -> void override;
+    auto leaveEvent(QEvent* event) -> void override;
 
 
 
@@ -51,6 +51,7 @@ private:
     std::shared_ptr<UpdateDispatcher> dispatcher;
     std::shared_ptr<SharedProperties> properties;
 };
+
 
 
 #endif //VIS_PROJECT_TRANSFERFNWIDGET_H

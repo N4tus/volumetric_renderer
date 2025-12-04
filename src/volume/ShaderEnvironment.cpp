@@ -8,7 +8,7 @@ ShaderEnvironment::ShaderEnvironment() : QObject{nullptr}, initialized{false}{
 
 }
 
-fn createShader(QOpenGLShaderProgram& program, const QString& name, const QString& vertex, const QString& fragment) {
+auto createShader(QOpenGLShaderProgram& program, const QString& name, const QString& vertex, const QString& fragment) {
     QString file{};
     file.push_back("shader:");
     file.push_back(vertex);
@@ -29,7 +29,7 @@ fn createShader(QOpenGLShaderProgram& program, const QString& name, const QStrin
     }
 }
 
-fn createCompute(QOpenGLShaderProgram& program, const QString& name, const QString& compute) {
+auto createCompute(QOpenGLShaderProgram& program, const QString& name, const QString& compute) {
     QString file{};
     file.push_back("shader:");
     file.push_back(compute);
@@ -42,7 +42,7 @@ fn createCompute(QOpenGLShaderProgram& program, const QString& name, const QStri
     }
 }
 
-fn ShaderEnvironment::init() -> void {
+auto ShaderEnvironment::init() -> void {
     if (!initialized) {
         initializeOpenGLFunctions();
         createShaders();
@@ -50,7 +50,7 @@ fn ShaderEnvironment::init() -> void {
     }
 }
 
-fn ShaderEnvironment::createShaders() -> void {
+auto ShaderEnvironment::createShaders() -> void {
     createShader(xray_average, "xray average", "volume", "xray_average");
     createShader(xray_average_shaded, "xray average shaded", "volume", "xray_average_shaded");
     createShader(xray_maximum, "xray maximum", "volume", "xray_maximum");
@@ -71,7 +71,7 @@ fn ShaderEnvironment::createShaders() -> void {
 }
 
 #ifdef QT_DEBUG
-fn ShaderEnvironment::reload() -> void {
+auto ShaderEnvironment::reload() -> void {
     xray_average.removeAllShaders();
     xray_average.release();
     xray_average_shaded.removeAllShaders();

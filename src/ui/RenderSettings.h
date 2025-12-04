@@ -25,31 +25,32 @@ public:
     ~RenderSettings() override;
 
 public slots:
-    fn showVolumeInfo(QString name, u32 x, u32 y, u32 z) -> void;
-    fn updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -> void;
+    auto showVolumeInfo(QString name, u32 x, u32 y, u32 z) -> void;
+    auto updateSettings(RendererIndex idx, SettingsUpdateSignal sig) -> void;
 
 signals:
-    fn updateQuality(RendererIndex idx, GeneralData event) -> void;
-    fn updateXray(RendererIndex idx, XRayData event) -> void;
-    fn updateVolume(RendererIndex idx, VolumeData event) -> void;
-    fn updateSlice(RendererIndex idx, SliceData event) -> void;
-    fn updateLight(RendererIndex idx, LightData event) -> void;
+    auto updateQuality(RendererIndex idx, GeneralData event) -> void;
+    auto updateXray(RendererIndex idx, XRayData event) -> void;
+    auto updateVolume(RendererIndex idx, VolumeData event) -> void;
+    auto updateSlice(RendererIndex idx, SliceData event) -> void;
+    auto updateLight(RendererIndex idx, LightData event) -> void;
 
 private slots:
-    fn qualityUIUpdate() -> void;
-    fn xRayUIUpdate() -> void;
-    fn volumeUIUpdate() -> void;
-    fn sliceUIUpdate() -> void;
-    fn lightUIUpdate() -> void;
+    auto qualityUIUpdate() -> void;
+    auto xRayUIUpdate() -> void;
+    auto volumeUIUpdate() -> void;
+    auto sliceUIUpdate() -> void;
+    auto lightUIUpdate() -> void;
 
 private:
-    fn enableAll(bool enabled) -> void;
+    auto enableAll(bool enabled) -> void;
 
 private:
     Ui::RenderSettings* ui;
 
     RendererIndex r_idx;
 };
+
 
 
 #endif //VIS_PROJECT_RENDERSETTINGS_H

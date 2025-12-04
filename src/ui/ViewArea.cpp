@@ -40,48 +40,48 @@ ViewArea::ViewArea(
     setHandleWidth(10);
 }
 
-fn ViewArea::newElement() -> InstanceElement* {
+auto ViewArea::newElement() -> InstanceElement* {
     return new VerticalElement{dispatcher, properties, color_store, this, render_settings};
 }
 
-fn ViewArea::addSingleElement() -> void {
+auto ViewArea::addSingleElement() -> void {
     let elem{ newElement() };
     instantiateElement(elem);
     insertWidget(1, elem);
 }
 
-fn ViewArea::setInitialWidget(VolumeWidget* widget) -> void{
+auto ViewArea::setInitialWidget(VolumeWidget* widget) -> void{
     if (!initial_widget) {
         initial_widget = widget;
     }
 }
 
-fn ViewArea::initialWidget() -> VolumeWidget* {
+auto ViewArea::initialWidget() -> VolumeWidget* {
     TRY(initial_widget)->show();
     return initial_widget;
 }
 
-fn ViewArea::takeNeedInitialWidget() -> bool {
+auto ViewArea::takeNeedInitialWidget() -> bool {
     let res{ need_initial_widget };
     need_initial_widget = false;
     return res;
 }
 
-fn ViewArea::saveVolumeWidget(VolumeWidget *volWid) -> void {
+auto ViewArea::saveVolumeWidget(VolumeWidget *volWid) -> void {
     save_layout->addWidget(volWid);
     need_initial_widget = true;
     volWid->hide();
 }
 
-fn ViewArea::volumeWidgetReady() -> void {
+auto ViewArea::volumeWidgetReady() -> void {
     emit ready();
 }
 
-fn ViewArea::setSaveLayout(QVBoxLayout* saveLayout) -> void {
+auto ViewArea::setSaveLayout(QVBoxLayout* saveLayout) -> void {
     save_layout = saveLayout;
 }
 
-fn ViewArea::transferFunctionGroup() -> QButtonGroup* {
+auto ViewArea::transferFunctionGroup() -> QButtonGroup* {
     return transfer_function_group;
 }
 
@@ -106,7 +106,7 @@ VerticalElement::VerticalElement(
     setPalette(p);
 }
 
-fn VerticalElement::instantiate() -> void {
+auto VerticalElement::instantiate() -> void {
     let layout{ new QVBoxLayout{ this } };
     layout->setContentsMargins(0, 0, 0, 0);
     let newArea{ new VerticalArea{ dispatcher, properties, color_store, area, render_settings, this} };
@@ -139,7 +139,7 @@ VerticalArea::VerticalArea(
 }
 
 
-fn VerticalArea::newElement() -> InstanceElement* {
+auto VerticalArea::newElement() -> InstanceElement* {
     let volumeElement{ new VolumeElement{dispatcher, properties, color_store, area, render_settings, this} };
     connect(this, &InstanceSplitter::contentPartial, volumeElement, &VolumeElement::putHeaderInPlace);
     connect(this, &InstanceSplitter::contentFull, volumeElement, &VolumeElement::putHeaderInPlace);
@@ -166,7 +166,7 @@ VolumeElement::VolumeElement(
     setContentsMargins(0, 0, 0, 0);
 }
 
-fn VolumeElement::putHeaderInPlace() -> void {
+auto VolumeElement::putHeaderInPlace() -> void {
     let index{ indexInSplitter() };
     if (let l{ qobject_cast<QVBoxLayout*>(layout())}; l) {
         if (index == 0) {
@@ -183,7 +183,7 @@ fn VolumeElement::putHeaderInPlace() -> void {
     }
 }
 
-fn VolumeElement::instantiate() -> void {
+auto VolumeElement::instantiate() -> void {
     QPalette p{};
     p.setColor(QPalette::Window, QColor{240, 240, 240});
     setPalette(p);

@@ -10,7 +10,7 @@
 #include "../volume/property_link.h"
 #include "LinkTokenWidget.h"
 
-fn resourceFromLinkToken(LinkToken token) -> const char* {
+auto resourceFromLinkToken(LinkToken token) -> const char* {
     static_assert(PROPERTY_LINK_COUNT == 5, "missing switch case branches.");
     switch (token.linkType()) {
         case PropertyLinkType::CAMERA_POS:
@@ -116,7 +116,7 @@ LinkTokenWidget::LinkTokenWidget(
     setToolTip(humanName(token.linkType()));
 }
 
-fn LinkTokenWidget::mouseReleaseEvent(QMouseEvent* event) -> void {
+auto LinkTokenWidget::mouseReleaseEvent(QMouseEvent* event) -> void {
     if (event->button() == Qt::RightButton) {
         if (deletable) {
             emit queryRemovable(event->globalPosition().toPoint(), token);
@@ -128,7 +128,7 @@ fn LinkTokenWidget::mouseReleaseEvent(QMouseEvent* event) -> void {
     }
 }
 
-fn LinkTokenWidget::removeQueryResult(QPoint pos, bool removable, LinkToken t) -> void {
+auto LinkTokenWidget::removeQueryResult(QPoint pos, bool removable, LinkToken t) -> void {
     if (token == t) {
         QMenu contextMenu{};
         contextMenu.addAction("change color");
@@ -148,7 +148,7 @@ fn LinkTokenWidget::removeQueryResult(QPoint pos, bool removable, LinkToken t) -
     }
 }
 
-fn LinkTokenWidget::applyColor(ColorIndex cIdx, QColor c) -> void {
+auto LinkTokenWidget::applyColor(ColorIndex cIdx, QColor c) -> void {
     if (cIdx == c_idx) {
         QPalette p{};
         p.setColor(QPalette::Window, c);
@@ -156,21 +156,21 @@ fn LinkTokenWidget::applyColor(ColorIndex cIdx, QColor c) -> void {
     }
 }
 
-fn LinkTokenWidget::clone(QWidget* parent) -> LinkTokenWidget* {
+auto LinkTokenWidget::clone(QWidget* parent) -> LinkTokenWidget* {
     return new LinkTokenWidget{c_idx, color_store, token, None, false, parent};
 }
 
-fn LinkTokenWidget::mousePressEvent(QMouseEvent* event) -> void {
+auto LinkTokenWidget::mousePressEvent(QMouseEvent* event) -> void {
     if (event->button() == Qt::LeftButton) {
         emit dragStart(this);
     }
 }
 
-fn LinkTokenWidget::serdeRepresentation() -> LinkTokenWidgetSerde {
+auto LinkTokenWidget::serdeRepresentation() -> LinkTokenWidgetSerde {
     return LinkTokenWidgetSerde{token, c_idx};
 }
 
-fn LinkTokenWidget::pixmap() -> QPixmap {
+auto LinkTokenWidget::pixmap() -> QPixmap {
     QColor c{};
     if (let color{ color_store->getColor(c_idx) }; color) {
         c = *color;
@@ -187,11 +187,11 @@ fn LinkTokenWidget::pixmap() -> QPixmap {
     return tmpMap;
 }
 
-fn LinkTokenWidget::tokenType() const -> PropertyLinkType {
+auto LinkTokenWidget::tokenType() const -> PropertyLinkType {
     return token.linkType();
 }
 
-fn ColorStore::requestNew() -> ColorIndex {
+auto ColorStore::requestNew() -> ColorIndex {
     for (auto[i, entry] : color_entries | enumerate | FILTER(it.second.free)) {
         entry.free = false;
         colors[i] = QColor{0, 0, 0, 0};
@@ -205,18 +205,18 @@ fn ColorStore::requestNew() -> ColorIndex {
 }
 
 
-fn ColorStore::colorSelected(ColorIndex cIdx, QColor newColor) -> void {
+auto ColorStore::colorSelected(ColorIndex cIdx, QColor newColor) -> void {
     if (let color{getColorFromIdx(cIdx) }; color) {
         *color = newColor;
         emit colorChanged(cIdx, newColor);
     }
 }
 
-fn ColorStore::colorPreviewSelected(ColorIndex cIdx, QColor previewColor) -> void {
+auto ColorStore::colorPreviewSelected(ColorIndex cIdx, QColor previewColor) -> void {
     emit colorChanged(cIdx, previewColor);
 }
 
-fn ColorStore::colorRestore(ColorIndex cIdx) -> void {
+auto ColorStore::colorRestore(ColorIndex cIdx) -> void {
     if (let color{getColorFromIdx(cIdx) }; color) {
         emit colorChanged(cIdx, *color);
     }
@@ -228,18 +228,18 @@ ColorStore::ColorStore() :
     color_entries{}
 { }
 
-fn ColorStore::isValid(ColorIndex cIdx) -> bool {
+auto ColorStore::isValid(ColorIndex cIdx) -> bool {
     return getColorFromIdx(cIdx) != nullptr;
 }
 
-fn ColorStore::setColor(ColorIndex cIdx, QColor c) -> void {
+auto ColorStore::setColor(ColorIndex cIdx, QColor c) -> void {
     if (let color{getColorFromIdx(cIdx) }; color) {
         *color = c;
         emit colorChanged(cIdx, c);
     }
 }
 
-fn ColorStore::getColor(ColorIndex cIdx) -> Option<QColor> {
+auto ColorStore::getColor(ColorIndex cIdx) -> Option<QColor> {
     if (let color{getColorFromIdx(cIdx) }; color) {
         return *color;
     } else {
@@ -247,7 +247,7 @@ fn ColorStore::getColor(ColorIndex cIdx) -> Option<QColor> {
     }
 }
 
-fn ColorStore::getColorFromIdx(ColorIndex cIdx) -> QColor* {
+auto ColorStore::getColorFromIdx(ColorIndex cIdx) -> QColor* {
     if (cIdx.index < color_entries.size() && !color_entries[cIdx.index].free && color_entries[cIdx.index].generation == cIdx.generation) {
         return &colors[cIdx.index];
     } else {
@@ -255,7 +255,7 @@ fn ColorStore::getColorFromIdx(ColorIndex cIdx) -> QColor* {
     }
 }
 
-fn ColorStore::openColorDialog(ColorIndex cIdx) -> void {
+auto ColorStore::openColorDialog(ColorIndex cIdx) -> void {
     if (let color{getColorFromIdx(cIdx) }; color) {
         let colorDialog{ new QColorDialog{*color}};
         connect(colorDialog, &QColorDialog::colorSelected      , [this, cIdx](QColor newColor    ){ colorSelected(cIdx, newColor);            });

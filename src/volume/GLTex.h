@@ -20,11 +20,11 @@ public:
     }
 
 
-    fn create1DImage(i32 size, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
-    fn create3DImage(i32 width, i32 height, i32 depth, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
+    auto create1DImage(i32 size, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
+    auto create3DImage(i32 width, i32 height, i32 depth, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
 
-    static fn create1DImage(QOpenGLTexture& t, i32 size, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
-    static fn create3DImage(QOpenGLTexture& t, i32 width, i32 height, i32 depth, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
+    static auto create1DImage(QOpenGLTexture& t, i32 size, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
+    static auto create3DImage(QOpenGLTexture& t, i32 width, i32 height, i32 depth, QOpenGLTexture::TextureFormat format = QOpenGLTexture::R32F) -> void;
 };
 
 
